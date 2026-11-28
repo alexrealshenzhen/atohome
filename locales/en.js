@@ -81,7 +81,7 @@ window.SITE_LOCALES = { en: {
           "title2": "Room to Thrive.",
           "description": "Advanced allergen defense, from the front door to the family room.",
           "airAction": "Explore Air Purifier ",
-          "airHeroImageAlt": "{brand} air purifier beside a family in a living room"
+          "airHeroImageAlt": "{brand} air purifier in a living room"
         }
       ],
       "controls": {

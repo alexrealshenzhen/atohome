@@ -81,7 +81,7 @@ window.SITE_LOCALES.es = {
           "title2": "Espacio para vivir mejor.",
           "description": "Protección avanzada frente a alérgenos en todos los rincones de tu hogar.",
           "airAction": "Ver purificador de aire ",
-          "airHeroImageAlt": "Purificador de aire de {brand} junto a una familia en un sal?n"
+          "airHeroImageAlt": "Purificador de aire de {brand} en un salón"
         }
       ],
       "controls": {
