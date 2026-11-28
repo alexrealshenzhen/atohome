@@ -305,16 +305,6 @@ dialog[open]{animation:dialog-in .25s ease both}
 .language-switch select{font:inherit;font-size:12px;min-height:44px;width:92px;padding:8px 6px;color:inherit;border:1px solid #ffffff65;border-radius:9px;background:transparent;cursor:pointer}
 .language-switch option{color:var(--ink);background:#fff}
 .language-switch select:focus-visible{outline:3px solid #a8c5ed;outline-offset:3px}
-.hero-slide[data-slide="3"] .hero-image{object-fit:contain;object-position:center}
-@media(max-width:700px){
-  .hero-slide[data-slide="3"]{display:flex;flex-direction:column;gap:16px;padding:118px 24px 64px;background:linear-gradient(155deg,#5c6967,#918b7c)}
-  .hero-slide[data-slide="3"]:after{display:none}
-  .hero-slide[data-slide="3"] .hero-content{position:relative;top:auto;left:auto;right:auto;transform:none;width:100%;max-width:none;flex:none;order:0}
-  .hero-slide[data-slide="3"] .hero-image{position:relative;z-index:2;order:1;flex:1;min-height:0;width:100%;height:auto;display:block;border-radius:12px;object-position:center}
-  .hero-slide[data-slide="3"] .eyebrow{font-size:9px;letter-spacing:1.1px;margin-bottom:12px}
-  .hero-slide[data-slide="3"] .hero-content h2{font-size:clamp(30px,8.8vw,38px);letter-spacing:-1.3px}
-  .hero-slide[data-slide="3"] .hero-content p{font-size:14px;line-height:1.45;margin:12px 0 16px;max-width:none}
-}
 .category-grid{max-width:1050px;margin-inline:auto}
 .category-grid>button>span:last-child{white-space:normal;line-height:1.5;justify-content:center;overflow-wrap:anywhere}
 .category-car{display:grid;place-items:center;color:#456d85;background:linear-gradient(135deg,#e5f2f5,#c2dbea)}
