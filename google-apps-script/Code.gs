@@ -40,9 +40,9 @@ function doGet(event) {
     try {
       assertOwner_();
       MailApp.getRemainingDailyQuota();
-      return HtmlService.createHtmlOutput('atohome inquiry v3 ready');
+      return HtmlService.createHtmlOutput('atohome inquiry v4 ready');
     } catch (error) {
-      return HtmlService.createHtmlOutput('atohome inquiry v3 unavailable. Run setupInquiry from the editor.');
+      return HtmlService.createHtmlOutput('atohome inquiry v4 unavailable. Run setupInquiry from the editor.');
     }
   }
   return HtmlService.createHtmlOutput('atohome newsletter endpoint. Submit from https://atohome.cn.');
@@ -59,13 +59,14 @@ function doPost(event) {
 
   const reply = code => formReply_(origin, requestId, code, type);
   if (!event.postData || event.postData.length > (inquiry ? 24000 : 4096) || values.website) return reply('invalid');
-  const email = normalizeEmail_(values.email);
-  if (!email) return reply('invalid');
+  const rawEmail = typeof values.email === 'string' ? values.email.trim() : '';
+  const email = rawEmail ? normalizeEmail_(rawEmail) : null;
+  if ((rawEmail && !email) || (!inquiry && !email)) return reply('invalid');
   let selections;
   let contactDetails;
   if (inquiry) {
     selections = inquirySelections_(values.selections);
-    if (!selections || !['en', 'es'].includes(values.language) || typeof values.message !== 'string' || values.message.length > 2000) return reply('invalid');
+    if (!selections || !selections.messenger.length || !['en', 'es'].includes(values.language) || typeof values.message !== 'string' || values.message.length > 2000) return reply('invalid');
     contactDetails = inquiryContactDetails_(values.contactDetails, selections);
     if (!contactDetails) return reply('invalid');
   } else if (values.source !== 'newsletter' || values.consent !== 'yes') return reply('invalid');
@@ -78,7 +79,8 @@ function doPost(event) {
     if (!locked) return reply('busy');
     assertOwner_();
     const cache = CacheService.getScriptCache();
-    const key = (inquiry ? 'inquiry:' : 'newsletter:') + Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, email)
+    const identity = inquiry && !email ? JSON.stringify({selections: selections, contactDetails: contactDetails, message: values.message.trim()}) : email;
+    const key = (inquiry ? 'inquiry:' : 'newsletter:') + Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, identity)
       .map(value => ('0' + ((value + 256) % 256).toString(16)).slice(-2)).join('');
     if (cache.get(key)) return reply('rate_limited');
     if (inquiry ? MailApp.getRemainingDailyQuota() < 1 : !reserveDailyRequest_()) return reply('daily_limit');
@@ -110,22 +112,24 @@ function inquirySelections_(raw) {
     if (!Array.isArray(selected) || selected.length > Object.keys(options).length || new Set(selected).size !== selected.length) return null;
     if (!selected.every(value => typeof value === 'string' && Object.prototype.hasOwnProperty.call(options, value))) return null;
   }
-  return groups.some(id => selections[id].length) ? selections : null;
+  return selections;
 }
 
 function inquiryContactDetails_(raw, selections) {
-  if (typeof raw !== 'string' || raw.length > 2000) return null;
-  let contacts;
-  try {contacts = JSON.parse(raw);}
-  catch {return null;}
+  let contacts = {};
+  if (raw !== undefined && raw !== '') {
+    if (typeof raw !== 'string' || raw.length > 2000) return null;
+    try {contacts = JSON.parse(raw);}
+    catch {return null;}
+  }
   if (!contacts || typeof contacts !== 'object' || Array.isArray(contacts)) return null;
-  const required = selections.messenger.filter(id => id !== 'email');
+  const channels = selections.messenger.filter(id => id !== 'email');
   const keys = Object.keys(contacts);
-  if (keys.length !== required.length || !required.every(id => keys.includes(id))) return null;
+  if (!keys.every(id => channels.includes(id))) return null;
   const result = {};
-  for (const id of required) {
-    const value = contacts[id];
-    if (typeof value !== 'string' || !value.trim() || value.length > 200 || /[\x00-\x1f\x7f]/.test(value)) return null;
+  for (const id of channels) {
+    const value = Object.hasOwn(contacts, id) ? contacts[id] : '';
+    if (typeof value !== 'string' || value.length > 200 || /[\x00-\x1f\x7f]/.test(value)) return null;
     result[id] = value.trim();
   }
   return result;
@@ -134,19 +138,21 @@ function inquiryContactDetails_(raw, selections) {
 function sendInquiry_(email, values, selections, contactDetails) {
   const sections = Object.entries(INQUIRY_GROUPS).filter(([id]) => selections[id].length).map(([id, group]) => {
     const labels = Object.keys(group.options).filter(value => selections[id].includes(value)).map(value => {
-      const contact = id === 'messenger' ? ': ' + (value === 'email' ? email : contactDetails[value]) : '';
+      const detail = id === 'messenger' ? (value === 'email' ? email : contactDetails[value]) : '';
+      const contact = detail ? ': ' + detail : '';
       return '- ' + group.options[value] + contact;
     });
     return group.question + '\n' + labels.join('\n');
   });
   if (values.message.trim()) sections.push('Others:\n' + values.message.trim());
-  MailApp.sendEmail({
+  const mail = {
     to: NEWSLETTER.owner,
-    replyTo: email,
     subject: '[atohome] Product inquiry',
     name: 'atohome website',
-    body: sections.join('\n\n') + '\n\nReply email: ' + email + '\nLanguage: ' + values.language,
-  });
+    body: sections.concat(email ? ['Reply email: ' + email] : [], ['Language: ' + values.language]).join('\n\n'),
+  };
+  if (email) mail.replyTo = email;
+  MailApp.sendEmail(mail);
 }
 
 function assertOwner_() {

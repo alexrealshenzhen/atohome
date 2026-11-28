@@ -271,7 +271,8 @@ window.SITE_LOCALES.es = {
       "inquiry": {
         "title": "Cuéntanos qué necesitas.",
         "description": "Comparte tus ideas y déjanos un mensaje.",
-        "emailNote": "Usaremos tu correo para responder a tu consulta.",
+        "emailLabel": "Correo electrónico (opcional)",
+        "emailNote": "Opcional. Si lo indicas, podremos responderte a esta dirección.",
         "productLabel": "¿Qué categoría y modelo de producto te interesan?",
         "products": {
           "airPurifier": "Purificador de aire",
@@ -295,11 +296,11 @@ window.SITE_LOCALES.es = {
           "telegram": "Telegram"
         },
         "contactDetails": {
-          "wechat": "Datos de contacto de Wechat",
-          "whatsapp": "Número de WhatsApp",
-          "tel": "Número de teléfono",
-          "facebook": "Perfil o nombre de usuario de Facebook",
-          "telegram": "Nombre de usuario o número de Telegram"
+          "wechat": "Datos de contacto de Wechat (opcional)",
+          "whatsapp": "Número de WhatsApp (opcional)",
+          "tel": "Número de teléfono (opcional)",
+          "facebook": "Perfil o nombre de usuario de Facebook (opcional)",
+          "telegram": "Nombre de usuario o número de Telegram (opcional)"
         },
         "messageLabel": "Otros (escribe abajo)",
         "messagePlaceholder": "Comparte tus ideas y déjanos un mensaje.",
@@ -434,9 +435,8 @@ window.SITE_LOCALES.es = {
       "submitting": "Enviando…",
       "sending": "Enviando tu mensaje…",
       "success": "Tu mensaje se ha enviado. Gracias por compartir tus requisitos.",
-      "invalidEmail": "Introduce un correo válido para que podamos responderte.",
-      "selectOptions": "Selecciona al menos un producto, una configuración o un medio de contacto.",
-      "contactRequired": "Introduce los datos de contacto de cada medio que hayas seleccionado.",
+      "invalidEmail": "Introduce un correo válido.",
+      "selectContact": "Selecciona al menos un medio de contacto antes de enviar.",
       "tooLong": "Tu mensaje debe tener un máximo de 2000 caracteres.",
       "invalid": "Revisa tu correo, la consulta seleccionada y el mensaje.",
       "unavailable": "El envío de mensajes aún no está disponible. Escríbenos a info.atohome@gmail.com.",

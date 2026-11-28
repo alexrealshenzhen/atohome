@@ -70,12 +70,10 @@
     if (!url) return notice('unavailable');
     if (!window.isSecureContext || !window.crypto?.getRandomValues) return notice('secureContext', true);
     email.value = email.value.trim();
-    if (!email.validity.valid) return invalid('invalidEmail', email);
+    if (email.value && !email.validity.valid) return invalid('invalidEmail', email);
     const selections = Object.fromEntries(groups.map(group => [group.dataset.inquiryGroup,
       [...group.querySelectorAll(':checked')].map(input => input.value)]));
-    if (!Object.values(selections).some(values => values.length)) return invalid('selectOptions', checkboxes[0]);
-    const missingContact = contactFields.find(({option, input}) => option.checked && !input.value.trim());
-    if (missingContact) return invalid('contactRequired', missingContact.input);
+    if (!selections.messenger.length) return notice('selectContact', true);
     const contactDetails = Object.fromEntries(contactFields
       .filter(({option}) => option.checked)
       .map(({group, input}) => [group.dataset.inquiryContact, input.value.trim()]));

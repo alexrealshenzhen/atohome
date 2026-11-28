@@ -16,7 +16,7 @@ const selectedContacts = {
 const selections = values => JSON.stringify(values);
 const inquire = (h, overrides = {}, length) => h.post({
   source: 'inquiry',
-  selections: selections({product: ['air_purifier'], configuration: [], messenger: []}),
+  selections: selections({product: ['air_purifier'], configuration: [], messenger: ['wechat']}),
   contactDetails: '{}',
   message: '',
   language: 'en',
@@ -76,12 +76,10 @@ test('all thirteen user-specified choices fit alongside the full message limit',
   for (const detail of Object.values(contactDetails)) assert.ok(mail.body.includes(detail), detail);
 });
 
-test('missing, unselected, oversized or multiline messenger details are rejected', () => {
+test('unselected, malformed, oversized or multiline messenger details are rejected', () => {
   const invalidContacts = [
-    '{}',
     JSON.stringify({...selectedContacts, whatsapp: 'unselected-account'}),
     JSON.stringify({...selectedContacts, email: 'unexpected@example.com'}),
-    JSON.stringify({...selectedContacts, wechat: '  '}),
     JSON.stringify({...selectedContacts, wechat: 'x'.repeat(201)}),
     JSON.stringify({...selectedContacts, wechat: 'account\ninjected line'}),
   ];
@@ -92,6 +90,39 @@ test('missing, unselected, oversized or multiline messenger details are rejected
   }
 });
 
+test('email, selected contact details and all options may be omitted independently', () => {
+  const h = harness();
+  const choices = {product: [], configuration: [], messenger: ['wechat', 'email']};
+  const values = {email: '', selections: selections(choices), contactDetails: '{}'};
+  assert.match(inquire(h, values), /"code":"sent"/);
+  const mail = h.changes[0].sendMail;
+  assert.equal(mail.replyTo, undefined);
+  assert.ok(mail.body.split('\n').includes('- Wechat'));
+  assert.ok(mail.body.split('\n').includes('- Email'));
+  assert.ok(!mail.body.includes('Reply email:'));
+  assert.match(inquire(h, values), /"code":"rate_limited"/);
+});
+
+test('a contact method is required, but every field value remains optional', () => {
+  const empty = harness();
+  assert.match(inquire(empty, {selections: selections(emptySelections), email: '', contactDetails: '{}'}), /"code":"invalid"/);
+  assert.equal(empty.changes.length, 0);
+
+  const emailOnly = harness();
+  const emailChoice = {...emptySelections, messenger: ['email']};
+  assert.match(inquire(emailOnly, {selections: selections(emailChoice), message: '', contactDetails: '{}'}), /"code":"sent"/);
+  assert.ok(emailOnly.changes[0].sendMail.body.includes('Reply email: new@example.com'));
+
+  const contactChoice = {...emptySelections, messenger: ['wechat']};
+  const selectedWithoutDetails = harness();
+  assert.match(inquire(selectedWithoutDetails, {selections: selections(contactChoice), email: '', contactDetails: '{}'}), /"code":"sent"/);
+  assert.ok(selectedWithoutDetails.changes[0].sendMail.body.split('\n').includes('- Wechat'));
+
+  const messageOnly = harness();
+  assert.match(inquire(messageOnly, {selections: selections(contactChoice), email: '', contactDetails: '{}', message: 'Please contact me.'}), /"code":"sent"/);
+  assert.ok(messageOnly.changes[0].sendMail.body.includes('Please contact me.'));
+});
+
 test('choosing Email includes the reply address as the contact detail', () => {
   const h = harness();
   const choices = {product: ['air_purifier'], configuration: [], messenger: ['email']};
@@ -99,7 +130,7 @@ test('choosing Email includes the reply address as the contact detail', () => {
   assert.ok(h.changes[0].sendMail.body.includes('- Email: new@example.com'));
 });
 
-test('malformed, duplicate, empty or unknown selections and oversized messages never send', () => {
+test('malformed, duplicate or unknown selections and oversized messages never send', () => {
   const invalidSelections = [
     '',
     'not json',
@@ -165,6 +196,6 @@ test('the retired footer topic protocol cannot send or save contacts', () => {
 test('mail setup and readiness do not send mail or change contacts', () => {
   const h = harness();
   h.context.setupInquiry();
-  assert.match(h.context.doGet({parameter: {action: 'inquiry-health'}}).html, /atohome inquiry v3 ready/);
+  assert.match(h.context.doGet({parameter: {action: 'inquiry-health'}}).html, /atohome inquiry v4 ready/);
   assert.equal(h.changes.length, 0);
 });

@@ -271,7 +271,8 @@ window.SITE_LOCALES = { en: {
       "inquiry": {
         "title": "Tell us what you need.",
         "description": "Kindly share your ideas and leave us a message.",
-        "emailNote": "Your email address lets us reply to your request.",
+        "emailLabel": "Email address (optional)",
+        "emailNote": "Optional. If provided, we can reply to this address.",
         "productLabel": "What product category and model are you interested in?",
         "products": {
           "airPurifier": "Air Purifier",
@@ -295,11 +296,11 @@ window.SITE_LOCALES = { en: {
           "telegram": "Telegram"
         },
         "contactDetails": {
-          "wechat": "Wechat contact details",
-          "whatsapp": "WhatsApp number",
-          "tel": "Phone number",
-          "facebook": "Facebook profile or username",
-          "telegram": "Telegram username or phone number"
+          "wechat": "Wechat contact details (optional)",
+          "whatsapp": "WhatsApp number (optional)",
+          "tel": "Phone number (optional)",
+          "facebook": "Facebook profile or username (optional)",
+          "telegram": "Telegram username or phone number (optional)"
         },
         "messageLabel": "Others (Enter below)",
         "messagePlaceholder": "Kindly share your ideas and leave us a message.",
@@ -434,9 +435,8 @@ window.SITE_LOCALES = { en: {
       "submitting": "Sending…",
       "sending": "Sending your message…",
       "success": "Your message has been sent. Thank you for sharing your requirements.",
-      "invalidEmail": "Enter a valid email address so we can reply.",
-      "selectOptions": "Select at least one product, configuration or contact option.",
-      "contactRequired": "Enter the contact details for each messaging option you selected.",
+      "invalidEmail": "Enter a valid email address.",
+      "selectContact": "Select at least one contact method before sending.",
       "tooLong": "Your message must be 2000 characters or fewer.",
       "invalid": "Please check your email address, selected request and message.",
       "unavailable": "Message delivery is not available yet. Please contact us at info.atohome@gmail.com.",

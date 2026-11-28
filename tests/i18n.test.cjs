@@ -164,8 +164,12 @@ test('inquiry options agree with the mail allowlist and the main subscription re
     const wrapper = html.match(new RegExp(`<div class="inquiry-contact" data-inquiry-contact="${channel}" hidden>([\\s\\S]*?)</div>`));
     assert.ok(wrapper, `${channel} input starts hidden`);
     assert.match(wrapper[1], new RegExp(`for="inquiry-contact-${channel}"`));
-    assert.match(wrapper[1], new RegExp(`id="inquiry-contact-${channel}"[^>]*disabled required`));
+    assert.match(wrapper[1], new RegExp(`id="inquiry-contact-${channel}"[^>]*disabled`));
+    assert.doesNotMatch(wrapper[1], /\brequired\b/);
   }
+  const emailInput = html.match(/<input id="inquiry-email"[^>]*>/)?.[0];
+  assert.ok(emailInput);
+  assert.doesNotMatch(emailInput, /\brequired\b/);
   const {harness: googleHarness} = require('./helpers/google-harness.cjs');
   const groups = vm.runInContext('INQUIRY_GROUPS', googleHarness().context);
   for (const [id, group] of Object.entries(groups)) {
@@ -182,9 +186,11 @@ test('inquiry options agree with the mail allowlist and the main subscription re
     assert.equal(window.SITE_LOCALES[language].copy.footer.inquiry.topics, undefined);
     assert.equal(window.SITE_LOCALES[language].copy.footer.inquiry.messageLabel,
       language === 'en' ? 'Others (Enter below)' : 'Otros (escribe abajo)');
+    assert.match(window.SITE_LOCALES[language].copy.footer.inquiry.emailLabel, /\(.*opcional.*\)|optional/);
     for (const channel of ['wechat', 'whatsapp', 'tel', 'facebook', 'telegram']) {
-      assert.ok(window.SITE_LOCALES[language].copy.footer.inquiry.contactDetails[channel]);
+      assert.match(window.SITE_LOCALES[language].copy.footer.inquiry.contactDetails[channel], /\(.*opcional.*\)|optional/);
     }
+    assert.ok(window.SITE_LOCALES[language].ui.inquiry.selectContact);
   }
   assert.ok(JSON.parse(read('google-apps-script/appsscript.json')).oauthScopes.includes('https://www.googleapis.com/auth/script.send_mail'));
 });
@@ -199,11 +205,12 @@ test('Pages includes all runtime scripts and language resources', () => {
   assert.match(workflow, /cp -R assets _site\/assets/);
 });
 
-test('inquiry v3 submits messenger details through the shared Google endpoint', () => {
+test('inquiry v4 submits optional messenger details through the shared Google endpoint', () => {
   const {window} = harness();
   const appScript = read('google-apps-script/Code.gs');
-  assert.match(appScript, /atohome inquiry v3 ready/);
+  assert.match(appScript, /atohome inquiry v4 ready/);
   assert.match(appScript, /inquiryContactDetails_\(values\.contactDetails, selections\)/);
   assert.match(read('inquiry.js'), /contactDetails: JSON\.stringify\(contactDetails\)/);
+  assert.match(read('inquiry.js'), /if \(!selections\.messenger\.length\) return notice\('selectContact'/);
   assert.equal(window.SITE_CONFIG.inquiry.endpoint, window.SITE_CONFIG.newsletter.endpoint);
 });
