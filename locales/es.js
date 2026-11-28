@@ -294,10 +294,17 @@ window.SITE_LOCALES.es = {
           "facebook": "Facebook",
           "telegram": "Telegram"
         },
-        "messageLabel": "Tu mensaje (opcional)",
+        "contactDetails": {
+          "wechat": "Datos de contacto de Wechat",
+          "whatsapp": "Número de WhatsApp",
+          "tel": "Número de teléfono",
+          "facebook": "Perfil o nombre de usuario de Facebook",
+          "telegram": "Nombre de usuario o número de Telegram"
+        },
+        "messageLabel": "Otros (escribe abajo)",
         "messagePlaceholder": "Comparte tus ideas y déjanos un mensaje.",
         "action": "Enviar mensaje",
-        "privacyNote": "Tu correo, las opciones seleccionadas y el mensaje se enviarán a {contactEmail}. No te suscribe a las novedades por correo."
+        "privacyNote": "Tu correo, los datos de contacto, las opciones seleccionadas y el mensaje se enviarán a {contactEmail}. No te suscribe a las novedades por correo."
       }
     },
     "shop": {
@@ -429,6 +436,7 @@ window.SITE_LOCALES.es = {
       "success": "Tu mensaje se ha enviado. Gracias por compartir tus requisitos.",
       "invalidEmail": "Introduce un correo válido para que podamos responderte.",
       "selectOptions": "Selecciona al menos un producto, una configuración o un medio de contacto.",
+      "contactRequired": "Introduce los datos de contacto de cada medio que hayas seleccionado.",
       "tooLong": "Tu mensaje debe tener un máximo de 2000 caracteres.",
       "invalid": "Revisa tu correo, la consulta seleccionada y el mensaje.",
       "unavailable": "El envío de mensajes aún no está disponible. Escríbenos a info.atohome@gmail.com.",

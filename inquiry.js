@@ -10,6 +10,11 @@
   const counter = document.querySelector('#inquiry-counter');
   const groups = [...form.querySelectorAll('[data-inquiry-group]')];
   const checkboxes = [...form.querySelectorAll('[data-inquiry-option]')];
+  const contactFields = [...form.querySelectorAll('[data-inquiry-contact]')].map(group => ({
+    group,
+    input: group.querySelector('input'),
+    option: checkboxes.find(input => input.value === group.dataset.inquiryContact),
+  }));
   let pending = false;
   let messageKey = '';
   let messageError = false;
@@ -29,6 +34,12 @@
     editor.disabled = !hasSelection || pending;
     email.readOnly = pending;
     checkboxes.forEach(input => {input.disabled = pending;});
+    contactFields.forEach(({group, input, option}) => {
+      const selected = option.checked;
+      group.hidden = !selected;
+      input.disabled = !selected || pending;
+      input.readOnly = pending;
+    });
     const available = Boolean(window.GoogleForms.endpoint(config().endpoint));
     button.disabled = pending || !available;
     button.textContent = text(pending ? 'ui.inquiry.submitting' : 'copy.footer.inquiry.action');
@@ -63,12 +74,17 @@
     const selections = Object.fromEntries(groups.map(group => [group.dataset.inquiryGroup,
       [...group.querySelectorAll(':checked')].map(input => input.value)]));
     if (!Object.values(selections).some(values => values.length)) return invalid('selectOptions', checkboxes[0]);
+    const missingContact = contactFields.find(({option, input}) => option.checked && !input.value.trim());
+    if (missingContact) return invalid('contactRequired', missingContact.input);
+    const contactDetails = Object.fromEntries(contactFields
+      .filter(({option}) => option.checked)
+      .map(({group, input}) => [group.dataset.inquiryContact, input.value.trim()]));
     const message = editor.value;
     if (message.length > editor.maxLength) return invalid('tooLong', editor);
     pending = true;
     notice('sending');
     render();
-    const fields = {source: 'inquiry', email: email.value, selections: JSON.stringify(selections), message, language: window.StoreI18n.language, website: form.elements.website.value};
+    const fields = {source: 'inquiry', email: email.value, selections: JSON.stringify(selections), contactDetails: JSON.stringify(contactDetails), message, language: window.StoreI18n.language, website: form.elements.website.value};
     window.GoogleForms.post({url, type: 'atohome-inquiry', fields, timeoutMs: config().timeoutMs, title: text('ui.inquiry.frameTitle')})
       .then(code => {
         pending = false;

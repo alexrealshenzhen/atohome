@@ -2,9 +2,9 @@
 
 ## 页尾多选需求留言
 
-页尾留言与 Stay Informed 订阅独立。产品、配置、联系渠道三组复选框都可多选；联系渠道包括 Wechat、WhatsApp、Email、Tel、Facebook 和 Telegram。勾选任意选项后显示一个共用留言框，留言可选、最多 2000 字；所有已选项按三个问题分组，与留言一起通过 MailApp 发到固定的 `info.atohome@gmail.com`。访客邮箱必填并放在回复地址中，不写通讯录、不发给访客、不自动订阅。
+页尾需求留言与 Stay Informed 订阅独立。产品、配置、联系渠道三组复选框都可多选；联系渠道包括 Wechat、WhatsApp、Email、Tel、Facebook 和 Telegram。访客邮箱在联系渠道问题内填写并作为回复地址；选择非 Email 渠道后显示该渠道对应的必填联系方式。勾选任意选项后显示一个共用留言框，标题为 Others (Enter below)，留言可选、最多 2000 字；所有已选项、联系方式和留言一起通过 MailApp 发到固定的 `info.atohome@gmail.com`。不写通讯录、不发给访客、不自动订阅。
 
-前端 POST 的 `selections` 为三个数组组成的 JSON：`product`、`configuration`、`messenger`。服务端校验固定选项 ID、拒绝重复或未知选项，至少勾选一项；邮件只使用服务端白名单中的英文标签，不接受客户端指定收件人。旧单选 `topic` 协议已删除，不保留回退。
+前端 POST 的 `selections` 为三个数组组成的 JSON：`product`、`configuration`、`messenger`；`contactDetails` 按已选即时通讯渠道传递填写内容，Email 使用必填的访客邮箱。服务端校验固定选项 ID、拒绝重复或未知选项、拒绝缺少联系方式的已选渠道，并要求至少选择一个选项；邮件只使用服务端白名单中的英文标签，不接受客户端指定收件人。无联系方式的旧 v2 请求不兼容，旧单选 `topic` 协议已删除，不保留回退。
 
 ### 更新现有 Google 项目
 
@@ -12,14 +12,14 @@
 2. 清单 `appsscript.json` 与已有留言版本相同；多选更新不新增权限。若此前尚未授权 MailApp，再使用本目录清单启用 `https://www.googleapis.com/auth/script.send_mail`。
 3. 在编辑器运行 **setupInquiry**，核对账号和剩余发送配额，必要时完成 Google 授权。此步骤不发送测试邮件或改动联系人。
 4. 进入 **部署 → 管理部署 → 编辑现有网络应用 → 选择新版本 → 部署**。执行身份保持“我”，访问权限保持“任何人”。更新现有部署可保留原 `/exec` 地址；仅保存编辑器代码不会更新线上版本。
-5. 打开该 `/exec` 地址并追加 `?action=inquiry-health`，应显示 **`atohome inquiry v2 ready`**。若仍是 v1，只更新了编辑器、尚未将新代码发布至该 Web App；若 unavailable，则需检查执行账号或授权。
-6. 健康检查通过后，把正式 `/exec` 地址填写到 `site.config.js` 的 **inquiry.endpoint** 并部署前端。该地址可直接复用当前 newsletter.endpoint；尚未验证时保持空值，避免把旧脚本的拒绝响应误当成邮件发送成功。
+5. 打开该 `/exec` 地址并追加 `?action=inquiry-health`，应显示 **`atohome inquiry v3 ready`**。若仍是 v2，只更新了编辑器、尚未将新代码发布至该 Web App；若 unavailable，则需检查执行账号或授权。
+6. 健康检查通过后部署前端。`inquiry.endpoint` 会复用 `newsletter.endpoint` 指向的同一 Apps Script 地址；发布前先确认该地址的健康检查显示 v3，避免向旧版本提交不完整的联系方式。
 
 本机没有 Google 项目部署凭据；GitHub 推送只发布前端，不会更新 Apps Script。请在自己的 Google 账号完成以上授权，不要分享密码或 OAuth 令牌。
 
 ### 留言验收
 
-- 每组同时选择多个选项，特别是 Facebook 和 Telegram；确认收件箱正文按三个问题列出全部已选标签，回复地址为访客邮箱。
+- 每组同时选择多个选项，特别是 Facebook 和 Telegram；为每个已选的非 Email 联系渠道填写账号或号码，确认收件箱正文汇总全部选项和联系方式，Email 仍使用访客邮箱作为回复地址。
 - 任一选项被勾选后出现唯一留言框；取消全部选择后隐藏，再次勾选保留草稿。至少选择一项；空留言可提交，2000 字可提交，2001 字拒绝。选项本身不占用留言的 2000 字额度。
 - 页面仅在 Google 返回 `sent` 后显示成功；失败或超时保留草稿，不根据 iframe 加载完成推断成功。
 - 同一邮箱一分钟内限制重复请求；实际邮件配额从 MailApp 查询，配额不足明确返回上限提示。公开端点不接受客户端指定收件人。

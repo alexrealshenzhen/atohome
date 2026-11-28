@@ -323,12 +323,15 @@ html[lang=es] .technology h2{white-space:normal}
 .footer-inquiry .inquiry-intro p{margin:24px 0 0;max-width:430px;line-height:1.7}
 .inquiry-form{display:grid;gap:12px;text-align:left}
 .inquiry-label,.inquiry-topics legend{font-size:14px;font-weight:600}
-.inquiry-form input[type=email],.inquiry-form textarea{width:100%;min-width:0;border:1px solid #bed3dc;border-radius:10px;padding:13px 15px;background:#fff;color:var(--ink);font:inherit;font-size:16px;line-height:1.5}
-.inquiry-form input[type=email]{min-height:48px}
+.inquiry-form input[type=email],.inquiry-form input[type=text],.inquiry-form input[type=tel],.inquiry-form textarea{width:100%;min-width:0;border:1px solid #bed3dc;border-radius:10px;padding:13px 15px;background:#fff;color:var(--ink);font:inherit;font-size:16px;line-height:1.5}
+.inquiry-form input[type=email],.inquiry-form input[type=text],.inquiry-form input[type=tel]{min-height:48px}
 .inquiry-form textarea{resize:vertical;min-height:145px}
-.inquiry-form input[type=email]:read-only{opacity:.75}
+.inquiry-form input:read-only{opacity:.75}
 .inquiry-topics{min-width:0;border:0;padding:0;margin:9px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .inquiry-topics legend{margin-bottom:11px}
+.inquiry-topics>.inquiry-label,.inquiry-topics>input,.inquiry-topics>small,.inquiry-contact{grid-column:1/-1}
+.inquiry-contact{display:grid;gap:8px}
+.inquiry-contact[hidden]{display:none}
 .inquiry-option{display:flex;align-items:center;gap:11px;min-height:48px;padding:12px 14px;border:1px solid #bed9df55;border-radius:10px;background:#ffffff06;font-size:14px;line-height:1.55;cursor:pointer}
 .inquiry-option:has(input:checked){border-color:#b8d8ef;background:#b8d8ef18}
 .inquiry-option:focus-within{outline:2px solid #b8d8ef;outline-offset:2px}

@@ -154,6 +154,18 @@ test('inquiry options agree with the mail allowlist and the main subscription re
   assert.equal([...html.matchAll(/data-inquiry\s/g)].length, 1);
   assert.ok(!/type="radio" name="topic"/.test(html));
   assert.match(html, /name="message"[^>]*maxlength="2000"/);
+  const messengerStart = html.indexOf('data-inquiry-group="messenger"');
+  const messengerEnd = html.indexOf('</fieldset>', messengerStart);
+  const emailLabel = html.indexOf('for="inquiry-email"');
+  assert.ok(emailLabel > messengerStart && emailLabel < messengerEnd, 'Reply email belongs to the contact preference group');
+  const channels = [...html.matchAll(/data-inquiry-contact="([^"]+)"/g)].map(match => match[1]).sort();
+  assert.equal(channels.join(','), 'facebook,tel,telegram,wechat,whatsapp');
+  for (const channel of channels) {
+    const wrapper = html.match(new RegExp(`<div class="inquiry-contact" data-inquiry-contact="${channel}" hidden>([\\s\\S]*?)</div>`));
+    assert.ok(wrapper, `${channel} input starts hidden`);
+    assert.match(wrapper[1], new RegExp(`for="inquiry-contact-${channel}"`));
+    assert.match(wrapper[1], new RegExp(`id="inquiry-contact-${channel}"[^>]*disabled required`));
+  }
   const {harness: googleHarness} = require('./helpers/google-harness.cjs');
   const groups = vm.runInContext('INQUIRY_GROUPS', googleHarness().context);
   for (const [id, group] of Object.entries(groups)) {
@@ -168,6 +180,11 @@ test('inquiry options agree with the mail allowlist and the main subscription re
   for (const language of ['en', 'es']) {
     assert.equal(window.SITE_LOCALES[language].copy.footer.newsletter, undefined);
     assert.equal(window.SITE_LOCALES[language].copy.footer.inquiry.topics, undefined);
+    assert.equal(window.SITE_LOCALES[language].copy.footer.inquiry.messageLabel,
+      language === 'en' ? 'Others (Enter below)' : 'Otros (escribe abajo)');
+    for (const channel of ['wechat', 'whatsapp', 'tel', 'facebook', 'telegram']) {
+      assert.ok(window.SITE_LOCALES[language].copy.footer.inquiry.contactDetails[channel]);
+    }
   }
   assert.ok(JSON.parse(read('google-apps-script/appsscript.json')).oauthScopes.includes('https://www.googleapis.com/auth/script.send_mail'));
 });
@@ -180,4 +197,13 @@ test('Pages includes all runtime scripts and language resources', () => {
   }
   assert.match(workflow, /cp -R locales _site\/locales/);
   assert.match(workflow, /cp -R assets _site\/assets/);
+});
+
+test('inquiry v3 submits messenger details through the shared Google endpoint', () => {
+  const {window} = harness();
+  const appScript = read('google-apps-script/Code.gs');
+  assert.match(appScript, /atohome inquiry v3 ready/);
+  assert.match(appScript, /inquiryContactDetails_\(values\.contactDetails, selections\)/);
+  assert.match(read('inquiry.js'), /contactDetails: JSON\.stringify\(contactDetails\)/);
+  assert.equal(window.SITE_CONFIG.inquiry.endpoint, window.SITE_CONFIG.newsletter.endpoint);
 });

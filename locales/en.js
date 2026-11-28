@@ -294,10 +294,17 @@ window.SITE_LOCALES = { en: {
           "facebook": "Facebook",
           "telegram": "Telegram"
         },
-        "messageLabel": "Your message (optional)",
+        "contactDetails": {
+          "wechat": "Wechat contact details",
+          "whatsapp": "WhatsApp number",
+          "tel": "Phone number",
+          "facebook": "Facebook profile or username",
+          "telegram": "Telegram username or phone number"
+        },
+        "messageLabel": "Others (Enter below)",
         "messagePlaceholder": "Kindly share your ideas and leave us a message.",
         "action": "Send message",
-        "privacyNote": "Your email, selected options and message will be sent to {contactEmail}. This does not subscribe you to email updates."
+        "privacyNote": "Your email, contact details, selected options and other message will be sent to {contactEmail}. This does not subscribe you to email updates."
       }
     },
     "shop": {
@@ -429,6 +436,7 @@ window.SITE_LOCALES = { en: {
       "success": "Your message has been sent. Thank you for sharing your requirements.",
       "invalidEmail": "Enter a valid email address so we can reply.",
       "selectOptions": "Select at least one product, configuration or contact option.",
+      "contactRequired": "Enter the contact details for each messaging option you selected.",
       "tooLong": "Your message must be 2000 characters or fewer.",
       "invalid": "Please check your email address, selected request and message.",
       "unavailable": "Message delivery is not available yet. Please contact us at info.atohome@gmail.com.",

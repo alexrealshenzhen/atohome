@@ -133,7 +133,10 @@ window.SITE_CONFIG = {
   ],
   "defaultLanguage": "en",
   "inquiry": {
-    "endpoint": "",
+    "endpoint": "https://script.google.com/macros/s/AKfycbwGG7xN2KxuNpwe9cBiXy8McQezSDf6Movdsqjr2zckDyHrnbVcmXpAr7wyYNf5-j53/exec",
     "timeoutMs": 60000
   }
 };
+
+// Both forms use the same deployed Google Apps Script endpoint.
+window.SITE_CONFIG.inquiry.endpoint = window.SITE_CONFIG.newsletter.endpoint;
