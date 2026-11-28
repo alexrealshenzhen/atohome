@@ -15,7 +15,6 @@ window.SITE_CONFIG = {
   },
   "media": {
     "airHero": "assets/air-hero.webp",
-    "airHeroMobile": "assets/air-hero-mobile.webp",
     "allergySolution": "assets/allergy-solution.webp",
     "appHealth": "assets/app-health.webp",
     "appHome": "assets/app-home.webp",

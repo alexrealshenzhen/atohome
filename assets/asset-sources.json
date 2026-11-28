@@ -26,15 +26,8 @@
   },
   {
     "name": "air-hero",
-    "source": "user-provided",
-    "originalFile": "轮播图-1.png",
+    "url": "https://levoit.com/cdn/shop/files/B_Desktop_Hero_Banner.png?width=1600",
     "local": "assets/air-hero.webp"
-  },
-  {
-    "name": "air-hero-mobile",
-    "source": "user-provided crop; complete purifier retained",
-    "originalFile": "轮播图-1.png",
-    "local": "assets/air-hero-mobile.webp"
   },
   {
     "name": "living-room",
