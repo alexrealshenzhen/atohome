@@ -133,7 +133,7 @@ window.SITE_CONFIG = {
   ],
   "defaultLanguage": "en",
   "inquiry": {
-    "endpoint": "https://script.google.com/macros/s/AKfycbwGG7xN2KxuNpwe9cBiXy8McQezSDf6Movdsqjr2zckDyHrnbVcmXpAr7wyYNf5-j53/exec",
+    "endpoint": "",
     "timeoutMs": 60000
   }
 };

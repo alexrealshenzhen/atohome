@@ -51,6 +51,8 @@ python -m http.server 4173
 
 Stay Informed 邮件订阅将邮箱保存到 `info.atohome@gmail.com` 的 Google 通讯录，并加入 `atohome Subscribers` 标签。只有 Google 脚本确认保存后才显示成功。未配置 `newsletter.endpoint` 时订阅明确未开放；后续邮件由运营人员在 Gmail 发送，退订请求通过联系邮箱人工处理。
 
-页尾为需求留言：单选产品、配置、即时通讯或 Other；选择 Other 后显示最多 2000 字的编辑框。Google 脚本将问题原文或留言正文发到 `info.atohome@gmail.com`，访客邮箱作为回复地址，不添加到订阅名单。`inquiry.endpoint` 仅在邮件权限授权并更新脚本部署后填写；未配置时明确禁用发送。两种表单共用受来源和随机请求 ID 校验的传输。授权、更新部署与验收步骤见 [Google 表单接入](google-apps-script/README.md)，无需邮箱密码、SMTP、数据库或独立服务器。
+页尾为需求留言：产品类别、配置需求、联系渠道三组均可多选，联系渠道包含 Facebook 与 Telegram。勾选任意选项后显示一个共用留言框；留言可选，最多 2000 字，选项不占用留言字数。Google 脚本验证固定选项后，将分组汇总和留言作为一封邮件发到 `info.atohome@gmail.com`，访客邮箱作为回复地址，不添加到订阅名单。`inquiry.endpoint` 只在对应 Google 部署返回 `atohome inquiry v2 ready` 后启用；尚未更新脚本时不向旧单选接口发送新请求。两种表单共用受来源和随机请求 ID 校验的传输。更新部署与验收步骤见 [Google 表单接入](google-apps-script/README.md)，无需邮箱密码、SMTP、数据库或独立服务器。
+
+当前发布状态：多选界面已准备，`inquiry.endpoint` 留空等待 Google Web App 更新至 v2；主页面 Stay Informed 仍使用原订阅端点。更新同一 Google 部署可保留原 `/exec` URL，无需新增 OAuth 权限。
 
 素材来源记录于 `assets/asset-sources.json`。品牌、字体和图片权利归原权利人，商用前须确认授权。

@@ -109,13 +109,26 @@
       <label class="inquiry-label" for="inquiry-email"><!--copy:ui.shared.emailLabel--></label>
       <input id="inquiry-email" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="inquiry-email-note inquiry-feedback" data-config-placeholder="ui.shared.emailPlaceholder">
       <small id="inquiry-email-note"><!--copy:copy.footer.inquiry.emailNote--></small>
-      <fieldset class="inquiry-topics"><legend><!--copy:copy.footer.inquiry.topicLabel--></legend>
-        <label class="inquiry-option"><input type="radio" name="topic" value="product" required aria-describedby="inquiry-feedback"><span><!--copy:copy.footer.inquiry.topics.product--></span></label>
-        <label class="inquiry-option"><input type="radio" name="topic" value="configuration" aria-describedby="inquiry-feedback"><span><!--copy:copy.footer.inquiry.topics.configuration--></span></label>
-        <label class="inquiry-option"><input type="radio" name="topic" value="messenger" aria-describedby="inquiry-feedback"><span><!--copy:copy.footer.inquiry.topics.messenger--></span></label>
-        <label class="inquiry-option"><input type="radio" name="topic" value="other" aria-controls="inquiry-other" aria-describedby="inquiry-feedback"><span><!--copy:copy.footer.inquiry.topics.other--></span></label>
+      <fieldset class="inquiry-topics" data-inquiry-group="product" aria-describedby="inquiry-feedback"><legend><!--copy:copy.footer.inquiry.productLabel--></legend>
+        <label class="inquiry-option"><input type="checkbox" name="product" value="air_purifier" data-inquiry-option><span><!--copy:copy.footer.inquiry.products.airPurifier--></span></label>
+        <label class="inquiry-option"><input type="checkbox" name="product" value="car_air_purifier" data-inquiry-option><span><!--copy:copy.footer.inquiry.products.carAirPurifier--></span></label>
+        <label class="inquiry-option"><input type="checkbox" name="product" value="hair_dryer" data-inquiry-option><span><!--copy:copy.footer.inquiry.products.hairDryer--></span></label>
+        <label class="inquiry-option"><input type="checkbox" name="product" value="filters_accessories" data-inquiry-option><span><!--copy:copy.footer.inquiry.products.filtersAccessories--></span></label>
       </fieldset>
-      <div id="inquiry-other" class="inquiry-other" hidden>
+      <fieldset class="inquiry-topics" data-inquiry-group="configuration" aria-describedby="inquiry-feedback"><legend><!--copy:copy.footer.inquiry.configurationLabel--></legend>
+        <label class="inquiry-option"><input type="checkbox" name="configuration" value="wifi" data-inquiry-option><span><!--copy:copy.footer.inquiry.configurations.wifi--></span></label>
+        <label class="inquiry-option"><input type="checkbox" name="configuration" value="negative_ion" data-inquiry-option><span><!--copy:copy.footer.inquiry.configurations.negativeIon--></span></label>
+        <label class="inquiry-option"><input type="checkbox" name="configuration" value="uv_functions" data-inquiry-option><span><!--copy:copy.footer.inquiry.configurations.uvFunctions--></span></label>
+      </fieldset>
+      <fieldset class="inquiry-topics" data-inquiry-group="messenger" aria-describedby="inquiry-feedback"><legend><!--copy:copy.footer.inquiry.messengerLabel--></legend>
+        <label class="inquiry-option"><input type="checkbox" name="messenger" value="wechat" data-inquiry-option><span><!--copy:copy.footer.inquiry.messengers.wechat--></span></label>
+        <label class="inquiry-option"><input type="checkbox" name="messenger" value="whatsapp" data-inquiry-option><span><!--copy:copy.footer.inquiry.messengers.whatsapp--></span></label>
+        <label class="inquiry-option"><input type="checkbox" name="messenger" value="email" data-inquiry-option><span><!--copy:copy.footer.inquiry.messengers.email--></span></label>
+        <label class="inquiry-option"><input type="checkbox" name="messenger" value="tel" data-inquiry-option><span><!--copy:copy.footer.inquiry.messengers.tel--></span></label>
+        <label class="inquiry-option"><input type="checkbox" name="messenger" value="facebook" data-inquiry-option><span><!--copy:copy.footer.inquiry.messengers.facebook--></span></label>
+        <label class="inquiry-option"><input type="checkbox" name="messenger" value="telegram" data-inquiry-option><span><!--copy:copy.footer.inquiry.messengers.telegram--></span></label>
+      </fieldset>
+      <div id="inquiry-message-box" class="inquiry-message" hidden>
         <label class="inquiry-label" for="inquiry-message"><!--copy:copy.footer.inquiry.messageLabel--></label>
         <textarea id="inquiry-message" name="message" rows="5" maxlength="2000" disabled aria-describedby="inquiry-counter inquiry-feedback" data-config-placeholder="copy.footer.inquiry.messagePlaceholder"></textarea>
         <span id="inquiry-counter" class="inquiry-counter" aria-live="polite"></span>

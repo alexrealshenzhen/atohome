@@ -272,17 +272,32 @@ window.SITE_LOCALES = { en: {
         "title": "Tell us what you need.",
         "description": "Kindly share your ideas and leave us a message.",
         "emailNote": "Your email address lets us reply to your request.",
-        "topicLabel": "What would you like to discuss?",
-        "topics": {
-          "product": "What product category and model are you interested in?",
-          "configuration": "What are your configuration requirements? WiFi, negative ion and UV functions are available as options.",
-          "messenger": "Which instant messenger do you prefer us to contact you on?",
-          "other": "Other"
+        "productLabel": "What product category and model are you interested in?",
+        "products": {
+          "airPurifier": "Air Purifier",
+          "carAirPurifier": "Car Air Purifier",
+          "hairDryer": "Hair Dryer",
+          "filtersAccessories": "Filters & Accessories"
         },
-        "messageLabel": "Your requirements or message",
-        "messagePlaceholder": "Tell us what you have in mind (up to 2000 characters).",
+        "configurationLabel": "What are your configuration requirements? WiFi, negative ion and UV functions are available as options.",
+        "configurations": {
+          "wifi": "WiFi",
+          "negativeIon": "negative ion",
+          "uvFunctions": "UV functions"
+        },
+        "messengerLabel": "Which instant messenger do you prefer us to contact you on?",
+        "messengers": {
+          "wechat": "Wechat",
+          "whatsapp": "WhatsApp",
+          "email": "Email",
+          "tel": "Tel",
+          "facebook": "Facebook",
+          "telegram": "Telegram"
+        },
+        "messageLabel": "Your message (optional)",
+        "messagePlaceholder": "Kindly share your ideas and leave us a message.",
         "action": "Send message",
-        "privacyNote": "Your email and selected request or message will be sent to {contactEmail}. Sending a message does not subscribe you to email updates."
+        "privacyNote": "Your email, selected options and message will be sent to {contactEmail}. This does not subscribe you to email updates."
       }
     },
     "shop": {
@@ -413,8 +428,7 @@ window.SITE_LOCALES = { en: {
       "sending": "Sending your message…",
       "success": "Your message has been sent. Thank you for sharing your requirements.",
       "invalidEmail": "Enter a valid email address so we can reply.",
-      "selectTopic": "Choose a request type, or select Other to write a message.",
-      "messageRequired": "Please enter your requirements or message.",
+      "selectOptions": "Select at least one product, configuration or contact option.",
       "tooLong": "Your message must be 2000 characters or fewer.",
       "invalid": "Please check your email address, selected request and message.",
       "unavailable": "Message delivery is not available yet. Please contact us at info.atohome@gmail.com.",

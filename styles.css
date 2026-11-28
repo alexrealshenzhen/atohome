@@ -326,15 +326,16 @@ html[lang=es] .technology h2{white-space:normal}
 .inquiry-form input[type=email],.inquiry-form textarea{width:100%;min-width:0;border:1px solid #bed3dc;border-radius:10px;padding:13px 15px;background:#fff;color:var(--ink);font:inherit;font-size:16px;line-height:1.5}
 .inquiry-form input[type=email]{min-height:48px}
 .inquiry-form textarea{resize:vertical;min-height:145px}
-.inquiry-form input:read-only{opacity:.75}
-.inquiry-topics{min-width:0;border:0;padding:0;margin:9px 0 0;display:grid;gap:8px}
+.inquiry-form input[type=email]:read-only{opacity:.75}
+.inquiry-topics{min-width:0;border:0;padding:0;margin:9px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .inquiry-topics legend{margin-bottom:11px}
-.inquiry-option{display:flex;align-items:flex-start;gap:11px;padding:12px 14px;border:1px solid #bed9df55;border-radius:10px;background:#ffffff06;font-size:14px;line-height:1.55;cursor:pointer}
+.inquiry-option{display:flex;align-items:center;gap:11px;min-height:48px;padding:12px 14px;border:1px solid #bed9df55;border-radius:10px;background:#ffffff06;font-size:14px;line-height:1.55;cursor:pointer}
+.inquiry-option:has(input:checked){border-color:#b8d8ef;background:#b8d8ef18}
 .inquiry-option:focus-within{outline:2px solid #b8d8ef;outline-offset:2px}
-.inquiry-option input[type=radio]{width:18px;height:18px;min-width:18px;flex:none;padding:0;margin:2px 0 0;accent-color:#bad5ee;cursor:pointer}
+.inquiry-option input[type=checkbox]{width:18px;height:18px;min-width:18px;flex:none;padding:0;margin:2px 0 0;accent-color:#bad5ee;cursor:pointer}
 .inquiry-option input:disabled{cursor:wait}
-.inquiry-other{display:grid;gap:8px}
-.inquiry-other[hidden]{display:none}
+.inquiry-message{display:grid;gap:8px}
+.inquiry-message[hidden]{display:none}
 .inquiry-counter{display:block;text-align:right;font-size:12px;color:#d0e0e7}
 .inquiry-honeypot{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
 .inquiry-form [aria-invalid=true]{outline:2px solid #f2b4a9;outline-offset:1px}

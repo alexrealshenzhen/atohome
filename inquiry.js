@@ -4,11 +4,12 @@
   const form = document.querySelector('[data-inquiry]');
   const email = form.elements.email;
   const editor = form.elements.message;
-  const other = document.querySelector('#inquiry-other');
+  const messageBox = document.querySelector('#inquiry-message-box');
   const feedback = document.querySelector('#inquiry-feedback');
   const button = form.querySelector('[type=submit]');
   const counter = document.querySelector('#inquiry-counter');
-  const radios = [...form.querySelectorAll('[name=topic]')];
+  const groups = [...form.querySelectorAll('[data-inquiry-group]')];
+  const checkboxes = [...form.querySelectorAll('[data-inquiry-option]')];
   let pending = false;
   let messageKey = '';
   let messageError = false;
@@ -23,12 +24,11 @@
   }
 
   function render() {
-    const isOther = form.elements.topic.value === 'other';
-    other.hidden = !isOther;
-    editor.disabled = !isOther || pending;
-    editor.required = isOther;
+    const hasSelection = checkboxes.some(input => input.checked);
+    messageBox.hidden = !hasSelection;
+    editor.disabled = !hasSelection || pending;
     email.readOnly = pending;
-    radios.forEach(radio => {radio.disabled = pending;});
+    checkboxes.forEach(input => {input.disabled = pending;});
     const available = Boolean(window.GoogleForms.endpoint(config().endpoint));
     button.disabled = pending || !available;
     button.textContent = text(pending ? 'ui.inquiry.submitting' : 'copy.footer.inquiry.action');
@@ -47,14 +47,10 @@
   form.addEventListener('input', event => {
     if (pending) return;
     event.target.removeAttribute('aria-invalid');
+    if (event.target.type === 'checkbox') checkboxes.forEach(input => input.removeAttribute('aria-invalid'));
     notice('');
     render();
   });
-  radios.forEach(radio => radio.addEventListener('change', () => {
-    radios.forEach(input => input.removeAttribute('aria-invalid'));
-    render();
-    if (radio.value === 'other' && radio.checked) editor.focus();
-  }));
 
   form.addEventListener('submit', event => {
     event.preventDefault();
@@ -64,15 +60,15 @@
     if (!window.isSecureContext || !window.crypto?.getRandomValues) return notice('secureContext', true);
     email.value = email.value.trim();
     if (!email.validity.valid) return invalid('invalidEmail', email);
-    const topic = form.elements.topic.value;
-    if (!topic) return invalid('selectTopic', radios[0]);
-    const message = topic === 'other' ? editor.value : '';
-    if (topic === 'other' && !message.trim()) return invalid('messageRequired', editor);
+    const selections = Object.fromEntries(groups.map(group => [group.dataset.inquiryGroup,
+      [...group.querySelectorAll(':checked')].map(input => input.value)]));
+    if (!Object.values(selections).some(values => values.length)) return invalid('selectOptions', checkboxes[0]);
+    const message = editor.value;
     if (message.length > editor.maxLength) return invalid('tooLong', editor);
     pending = true;
     notice('sending');
     render();
-    const fields = {source: 'inquiry', email: email.value, topic, message, language: window.StoreI18n.language, website: form.elements.website.value};
+    const fields = {source: 'inquiry', email: email.value, selections: JSON.stringify(selections), message, language: window.StoreI18n.language, website: form.elements.website.value};
     window.GoogleForms.post({url, type: 'atohome-inquiry', fields, timeoutMs: config().timeoutMs, title: text('ui.inquiry.frameTitle')})
       .then(code => {
         pending = false;

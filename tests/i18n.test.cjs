@@ -147,20 +147,28 @@ test('unknown language, missing text and unknown placeholders fail explicitly', 
   assert.throws(() => i18n.format('{unknown}'), /Unknown placeholder/);
 });
 
-test('footer uses the four enquiry topics while the main subscription remains separate', () => {
+test('inquiry options agree with the mail allowlist and the main subscription remains separate', () => {
   const {window} = harness();
   const html = read('index.html');
   assert.equal([...html.matchAll(/data-newsletter=/g)].length, 1);
-  assert.equal([...html.matchAll(/data-inquiry/g)].length, 1);
-  assert.deepEqual([...html.matchAll(/type="radio" name="topic" value="([^"]+)"/g)].map(match => match[1]), ['product', 'configuration', 'messenger', 'other']);
+  assert.equal([...html.matchAll(/data-inquiry\s/g)].length, 1);
+  assert.ok(!/type="radio" name="topic"/.test(html));
   assert.match(html, /name="message"[^>]*maxlength="2000"/);
+  const {harness: googleHarness} = require('./helpers/google-harness.cjs');
+  const groups = vm.runInContext('INQUIRY_GROUPS', googleHarness().context);
+  for (const [id, group] of Object.entries(groups)) {
+    const options = [...html.matchAll(/type="checkbox" name="([^"]+)" value="([^"]+)" data-inquiry-option><span><!--copy:([^>]+)-->/g)].filter(match => match[1] === id);
+    assert.deepEqual(options.map(match => match[2]), Object.keys(group.options));
+    for (const option of options) {
+      let label = window.SITE_LOCALES.en;
+      for (const key of option[3].split('.')) label = label[key];
+      assert.equal(label, group.options[option[2]], option[2]);
+    }
+  }
   for (const language of ['en', 'es']) {
     assert.equal(window.SITE_LOCALES[language].copy.footer.newsletter, undefined);
-    assert.deepEqual(Object.keys(window.SITE_LOCALES[language].copy.footer.inquiry.topics), ['product', 'configuration', 'messenger', 'other']);
+    assert.equal(window.SITE_LOCALES[language].copy.footer.inquiry.topics, undefined);
   }
-  const {harness: googleHarness} = require('./helpers/google-harness.cjs');
-  const topics = vm.runInContext('INQUIRY_TOPICS', googleHarness().context);
-  for (const [id, text] of Object.entries(topics)) assert.equal(window.SITE_LOCALES.en.copy.footer.inquiry.topics[id], text);
   assert.ok(JSON.parse(read('google-apps-script/appsscript.json')).oauthScopes.includes('https://www.googleapis.com/auth/script.send_mail'));
 });
 

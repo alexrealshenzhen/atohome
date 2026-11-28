@@ -8,10 +8,19 @@ const NEWSLETTER = Object.freeze({
   retryAfter: 60,
 });
 
-const INQUIRY_TOPICS = Object.freeze({
-  product: 'What product category and model are you interested in?',
-  configuration: 'What are your configuration requirements? WiFi, negative ion and UV functions are available as options.',
-  messenger: 'Which instant messenger do you prefer us to contact you on?',
+const INQUIRY_GROUPS = Object.freeze({
+  product: {
+    question: 'What product category and model are you interested in?',
+    options: {air_purifier: 'Air Purifier', car_air_purifier: 'Car Air Purifier', hair_dryer: 'Hair Dryer', filters_accessories: 'Filters & Accessories'},
+  },
+  configuration: {
+    question: 'What are your configuration requirements? WiFi, negative ion and UV functions are available as options.',
+    options: {wifi: 'WiFi', negative_ion: 'negative ion', uv_functions: 'UV functions'},
+  },
+  messenger: {
+    question: 'Which instant messenger do you prefer us to contact you on?',
+    options: {wechat: 'Wechat', whatsapp: 'WhatsApp', email: 'Email', tel: 'Tel', facebook: 'Facebook', telegram: 'Telegram'},
+  },
 });
 
 // Run once from the editor to authorize the account and create the label.
@@ -31,9 +40,9 @@ function doGet(event) {
     try {
       assertOwner_();
       MailApp.getRemainingDailyQuota();
-      return HtmlService.createHtmlOutput('atohome inquiry v1 ready');
+      return HtmlService.createHtmlOutput('atohome inquiry v2 ready');
     } catch (error) {
-      return HtmlService.createHtmlOutput('atohome inquiry v1 unavailable. Run setupInquiry from the editor.');
+      return HtmlService.createHtmlOutput('atohome inquiry v2 unavailable. Run setupInquiry from the editor.');
     }
   }
   return HtmlService.createHtmlOutput('atohome newsletter endpoint. Submit from https://atohome.cn.');
@@ -52,10 +61,10 @@ function doPost(event) {
   if (!event.postData || event.postData.length > (inquiry ? 24000 : 4096) || values.website) return reply('invalid');
   const email = normalizeEmail_(values.email);
   if (!email) return reply('invalid');
+  let selections;
   if (inquiry) {
-    const validTopic = values.topic === 'other' || Object.prototype.hasOwnProperty.call(INQUIRY_TOPICS, values.topic);
-    if (!validTopic || !['en', 'es'].includes(values.language) || typeof values.message !== 'string' || values.message.length > 2000) return reply('invalid');
-    if (values.topic === 'other' && !values.message.trim()) return reply('invalid');
+    selections = inquirySelections_(values.selections);
+    if (!selections || !['en', 'es'].includes(values.language) || typeof values.message !== 'string' || values.message.length > 2000) return reply('invalid');
   } else if (values.source !== 'newsletter' || values.consent !== 'yes') return reply('invalid');
 
   let lock;
@@ -72,7 +81,7 @@ function doPost(event) {
     if (inquiry ? MailApp.getRemainingDailyQuota() < 1 : !reserveDailyRequest_()) return reply('daily_limit');
     cache.put(key, '1', NEWSLETTER.retryAfter);
 
-    if (inquiry) sendInquiry_(email, values);
+    if (inquiry) sendInquiry_(email, values, selections);
     else saveSubscriber_(email, subscriberGroup_().resourceName);
     return reply(inquiry ? 'sent' : 'subscribed');
   } catch (error) {
@@ -85,14 +94,34 @@ function doPost(event) {
   }
 }
 
-function sendInquiry_(email, values) {
-  const message = values.topic === 'other' ? values.message.trim() : INQUIRY_TOPICS[values.topic];
+function inquirySelections_(raw) {
+  if (typeof raw !== 'string' || raw.length > 2000) return null;
+  let selections;
+  try {selections = JSON.parse(raw);}
+  catch {return null;}
+  const groups = Object.keys(INQUIRY_GROUPS);
+  if (!selections || typeof selections !== 'object' || Array.isArray(selections) || Object.keys(selections).length !== groups.length) return null;
+  for (const id of groups) {
+    const selected = selections[id];
+    const options = INQUIRY_GROUPS[id].options;
+    if (!Array.isArray(selected) || selected.length > Object.keys(options).length || new Set(selected).size !== selected.length) return null;
+    if (!selected.every(value => typeof value === 'string' && Object.prototype.hasOwnProperty.call(options, value))) return null;
+  }
+  return groups.some(id => selections[id].length) ? selections : null;
+}
+
+function sendInquiry_(email, values, selections) {
+  const sections = Object.entries(INQUIRY_GROUPS).filter(([id]) => selections[id].length).map(([id, group]) => {
+    const labels = Object.keys(group.options).filter(value => selections[id].includes(value)).map(value => '- ' + group.options[value]);
+    return group.question + '\n' + labels.join('\n');
+  });
+  if (values.message.trim()) sections.push('Message:\n' + values.message.trim());
   MailApp.sendEmail({
     to: NEWSLETTER.owner,
     replyTo: email,
     subject: '[atohome] Product inquiry',
     name: 'atohome website',
-    body: message + '\n\nReply email: ' + email + '\nLanguage: ' + values.language,
+    body: sections.join('\n\n') + '\n\nReply email: ' + email + '\nLanguage: ' + values.language,
   });
 }
 

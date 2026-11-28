@@ -272,17 +272,32 @@ window.SITE_LOCALES.es = {
         "title": "Cuéntanos qué necesitas.",
         "description": "Comparte tus ideas y déjanos un mensaje.",
         "emailNote": "Usaremos tu correo para responder a tu consulta.",
-        "topicLabel": "¿Sobre qué te gustaría hablar?",
-        "topics": {
-          "product": "¿Qué categoría y modelo de producto te interesan?",
-          "configuration": "¿Cuáles son tus requisitos de configuración? Las funciones WiFi, de iones negativos y UV están disponibles como opciones.",
-          "messenger": "¿Qué aplicación de mensajería instantánea prefieres que utilicemos para contactarte?",
-          "other": "Otro"
+        "productLabel": "¿Qué categoría y modelo de producto te interesan?",
+        "products": {
+          "airPurifier": "Purificador de aire",
+          "carAirPurifier": "Purificador de aire para coche",
+          "hairDryer": "Secador de pelo",
+          "filtersAccessories": "Filtros y accesorios"
         },
-        "messageLabel": "Tus requisitos o mensaje",
-        "messagePlaceholder": "Cuéntanos qué tienes en mente (máximo 2000 caracteres).",
+        "configurationLabel": "¿Cuáles son tus requisitos de configuración? WiFi, iones negativos y funciones UV están disponibles como opciones.",
+        "configurations": {
+          "wifi": "WiFi",
+          "negativeIon": "Iones negativos",
+          "uvFunctions": "Funciones UV"
+        },
+        "messengerLabel": "¿Qué medio prefieres para que nos pongamos en contacto contigo?",
+        "messengers": {
+          "wechat": "Wechat",
+          "whatsapp": "WhatsApp",
+          "email": "Correo electrónico",
+          "tel": "Teléfono",
+          "facebook": "Facebook",
+          "telegram": "Telegram"
+        },
+        "messageLabel": "Tu mensaje (opcional)",
+        "messagePlaceholder": "Comparte tus ideas y déjanos un mensaje.",
         "action": "Enviar mensaje",
-        "privacyNote": "Tu correo y la consulta seleccionada o tu mensaje se enviarán a {contactEmail}. Enviar un mensaje no te suscribe a las novedades por correo."
+        "privacyNote": "Tu correo, las opciones seleccionadas y el mensaje se enviarán a {contactEmail}. No te suscribe a las novedades por correo."
       }
     },
     "shop": {
@@ -413,8 +428,7 @@ window.SITE_LOCALES.es = {
       "sending": "Enviando tu mensaje…",
       "success": "Tu mensaje se ha enviado. Gracias por compartir tus requisitos.",
       "invalidEmail": "Introduce un correo válido para que podamos responderte.",
-      "selectTopic": "Elige un tipo de consulta o selecciona Otro para escribir un mensaje.",
-      "messageRequired": "Escribe tus requisitos o tu mensaje.",
+      "selectOptions": "Selecciona al menos un producto, una configuración o un medio de contacto.",
       "tooLong": "Tu mensaje debe tener un máximo de 2000 caracteres.",
       "invalid": "Revisa tu correo, la consulta seleccionada y el mensaje.",
       "unavailable": "El envío de mensajes aún no está disponible. Escríbenos a info.atohome@gmail.com.",
