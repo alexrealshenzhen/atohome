@@ -1,55 +1,6 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const crypto = require('node:crypto');
-const fs = require('node:fs');
-const vm = require('node:vm');
-const source = fs.readFileSync(require('node:path').join(__dirname, '../google-apps-script/Code.gs'), 'utf8');
-
-function harness(options = {}) {
-  const contacts = options.contacts || [];
-  const properties = new Map();
-  const cache = new Map();
-  const changes = [];
-  let released = 0;
-  const group = {resourceName: 'contactGroups/subscribers', name: 'atohome Subscribers', groupType: 'USER_CONTACT_GROUP'};
-  const context = {
-    console: {log() {}, error(message) {changes.push({error: message});}},
-    Session: {getEffectiveUser: () => ({getEmail: () => options.owner || 'info.atohome@gmail.com'})},
-    LockService: {getScriptLock: () => ({tryLock: () => !options.busy, releaseLock: () => released++})},
-    CacheService: {getScriptCache: () => ({get: key => cache.get(key), put: (key, value) => cache.set(key, value)})},
-    PropertiesService: {getScriptProperties: () => ({getProperty: key => properties.get(key), setProperties: values => Object.entries(values).forEach(([key, value]) => properties.set(key, value))})},
-    Utilities: {DigestAlgorithm: {SHA_256:'sha256'}, computeDigest: (_, value) => [...crypto.createHash('sha256').update(value).digest()], formatDate: () => '2026-11-28'},
-    HtmlService: {XFrameOptionsMode: {ALLOWALL:'ALLOWALL'}, createHtmlOutput: html => ({html, setXFrameOptionsMode() {return this;}})},
-    People: {
-      ContactGroups: {
-        list: () => ({contactGroups: options.noGroup ? [] : [group]}),
-        create: body => {changes.push({createGroup:body}); return group;},
-        Members: {modify: (body, name) => {changes.push({membership: body, group:name}); return options.membershipMissing ? {notFoundResourceNames: body.resourceNamesToAdd} : {}; }},
-      },
-      People: {
-        Connections: {list: (_, params) => {
-          if (options.failRead) throw new Error('Failed to read contacts for private@example.com');
-          if (options.paginate && !params.pageToken) return {connections:[], nextPageToken:'page-2'};
-          return {connections:contacts};
-        }},
-        createContact: body => {
-          if (options.failCreate) throw new Error('Google rejected private@example.com');
-          changes.push({createContact:body});
-          return {resourceName:'people/new-contact', memberships:options.missingCreatedLabel ? [] : body.memberships};
-        },
-      },
-    },
-  };
-  vm.createContext(context);
-  vm.runInContext(source, context);
-  function post(overrides = {}) {
-    return context.doPost({postData:{length:100}, parameter: {
-      origin:'https://atohome.cn', requestId:'a'.repeat(32), email:' New@Example.com ',
-      source:'newsletter', consent:'yes', website:'', ...overrides,
-    }}).html;
-  }
-  return {context, post, changes, properties, cache, released: () => released};
-}
+const {harness} = require('./helpers/google-harness.cjs');
 
 test('new signup creates one normalized contact with subscriber membership', () => {
   const h = harness();
@@ -124,7 +75,7 @@ test('setup creates the label only; responses send no address and use an exact t
   h.context.setupNewsletter();
   assert.equal(h.changes.length, 1);
   assert.equal(h.changes[0].createGroup.contactGroup.name, 'atohome Subscribers');
-  const result = h.context.subscriptionReply_('https://atohome.cn', 'a'.repeat(32), 'subscribed').html;
+  const result = h.context.formReply_('https://atohome.cn', 'a'.repeat(32), 'subscribed', 'atohome-newsletter').html;
   assert.ok(!result.includes('new@example.com'));
   assert.match(result, /window.top.postMessage/);
   assert.match(result, /,"https:\/\/atohome.cn"/);

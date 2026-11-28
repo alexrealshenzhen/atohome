@@ -1,4 +1,31 @@
-# Gmail 通讯录订阅接入
+# Google 表单接入：订阅与需求留言
+
+## 本轮新增：页尾需求留言
+
+页尾留言与 Stay Informed 订阅独立。三个预设问题或 Other 自定义内容通过 MailApp 发到固定的 `info.atohome@gmail.com`；访客邮箱放在回复地址中。留言不写入通讯录、不发给访客、不自动订阅。Other 最多 2000 字；服务端同时校验长度和编码后的请求大小。
+
+### 更新现有 Google 项目
+
+1. 用 `info.atohome@gmail.com` 打开原 Apps Script 项目，将本目录当前的 `Code.gs` 全部复制到项目中。
+2. 在项目设置显示 `appsscript.json`，用本目录当前清单替换。清单保留 People API 与联系人权限，并新增 `https://www.googleapis.com/auth/script.send_mail` 发信权限。
+3. 在编辑器运行 **setupInquiry**，完成 Google 的新增权限授权。此步骤只核对账号和剩余发送配额，不发送测试邮件或改动联系人。
+4. 进入 **部署 → 管理部署 → 编辑现有网络应用 → 选择新版本 → 部署**。执行身份保持“我”，访问权限保持“任何人”。更新现有部署可保留原 `/exec` 地址；仅保存编辑器代码不会更新线上版本。
+5. 打开该 `/exec` 地址并追加 `?action=inquiry-health`，应显示 `atohome inquiry v1 ready`。若显示旧订阅提示或 unavailable，尚未更新或授权成功。
+6. 健康检查通过后，把正式 `/exec` 地址填写到 `site.config.js` 的 **inquiry.endpoint** 并部署前端。该地址可以与原 newsletter.endpoint 相同；尚未验证时保持空值，避免把旧脚本的拒绝响应误当成邮件发送成功。
+
+本机没有 Google 项目部署凭据；GitHub 推送只发布前端，不会更新 Apps Script。请在自己的 Google 账号完成以上授权，不要分享密码或 OAuth 令牌。
+
+### 留言验收
+
+- 分别提交三个预设选项，确认收件箱正文为对应问题原文，回复地址为访客邮箱。
+- 选择 Other：编辑框出现，测试 2000 字、空白及 2001 字限制；非 Other 时旧草稿不会随请求发送。
+- 页面仅在 Google 返回 `sent` 后显示成功；失败或超时保留草稿，不根据 iframe 加载完成推断成功。
+- 同一邮箱一分钟内限制重复请求；实际邮件配额从 MailApp 查询，配额不足明确返回上限提示。公开端点不接受客户端指定收件人。
+- 确认页尾留言未新增订阅联系人，原 Stay Informed 订阅仍可使用。
+
+自动测试使用模拟 MailApp，不发送真实邮件；真实投递须在更新部署后单独验收。
+
+## 原有 Stay Informed 订阅
 
 网站提交的邮箱保存到 **info.atohome@gmail.com** 的 Google 通讯录，并加入 **atohome Subscribers** 标签。已有联系人只增加标签，不修改姓名、备注或其他标签；重复订阅复用联系人。此版本直接保存，不发送确认邮件或欢迎邮件，不使用 SMTP、邮箱密码、QQ 授权码、独立数据库或服务器。
 

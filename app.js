@@ -363,26 +363,18 @@ function newsletterFeedback(form, key, error = false) {
 }
 
 function newsletterEndpoint() {
-  const value = configured('newsletter.endpoint');
-  if (!value) return null;
-  try {
-    const url = new URL(value);
-    if (url.origin === 'https://script.google.com' && /^\/macros\/s\/[a-zA-Z0-9_-]+\/exec$/.test(url.pathname) && !url.search && !url.hash) return url.href;
-  } catch { /* Invalid configuration disables this form explicitly. */ }
-  return null;
+  return window.GoogleForms.endpoint(configured('newsletter.endpoint'));
 }
 
 function finishNewsletter(code) {
   const pending = newsletterPending;
   if (!pending) return;
   newsletterPending = null;
-  clearTimeout(pending.timer);
-  pending.frame.remove();
   pending.form.removeAttribute('aria-busy');
   for (const form of newsletterForms) {
     const button = form.querySelector('button[type="submit"]');
     button.disabled = false;
-    button.innerHTML = `${escapeHtml(text(form.dataset.newsletter === 'footer' ? 'copy.footer.newsletter.action' : 'copy.newsletter.action'))}${icon('arrow')}`;
+    button.innerHTML = `${escapeHtml(text('copy.newsletter.action'))}${icon('arrow')}`;
   }
   pending.form.elements.email.readOnly = false;
   pending.form.elements.consent.disabled = false;
@@ -391,14 +383,6 @@ function finishNewsletter(code) {
   if (code === 'subscribed') pending.form.reset();
 }
 
-window.addEventListener('message', event => {
-  if (!newsletterPending || event.data?.type !== 'atohome-newsletter' || event.data.requestId !== newsletterPending.id) return;
-  let origin;
-  try { origin = new URL(event.origin); } catch { return; }
-  if (origin.protocol !== 'https:' || origin.port || !(origin.hostname === 'script.googleusercontent.com' || /^[a-z0-9-]+-script\.googleusercontent\.com$/.test(origin.hostname))) return;
-  if (!['subscribed', 'invalid', 'rate_limited', 'daily_limit', 'busy', 'failed'].includes(event.data.code)) return;
-  finishNewsletter(event.data.code);
-});
 
 for (const form of newsletterForms) {
   if (!newsletterEndpoint()) {
@@ -437,38 +421,16 @@ for (const form of newsletterForms) {
       form.elements.consent.focus();
       return;
     }
-    const id = [...crypto.getRandomValues(new Uint8Array(16))].map(value => value.toString(16).padStart(2, '0')).join('');
-    const frame = document.createElement('iframe');
-    frame.name = `newsletter-${id}`;
-    frame.title = text('ui.newsletter.frameTitle');
-    frame.hidden = true;
-    document.body.append(frame);
-    const transport = document.createElement('form');
-    transport.method = 'POST';
-    transport.action = endpoint;
-    transport.target = frame.name;
-    transport.hidden = true;
-    for (const [name, value] of Object.entries({email: input.value, source: form.dataset.newsletter, consent: 'yes', website: form.elements.website.value, origin: location.origin, requestId: id})) {
-      const field = document.createElement('input');
-      field.type = 'hidden';
-      field.name = name;
-      field.value = value;
-      transport.append(field);
-    }
-    newsletterForms.forEach(item => {
-      const button = item.querySelector('button[type="submit"]');
-      button.disabled = true;
-    });
+    newsletterForms.forEach(item => {item.querySelector('button[type="submit"]').disabled = true;});
     form.querySelector('button[type="submit"]').textContent = text('ui.newsletter.submitting');
     form.setAttribute('aria-busy', 'true');
     input.readOnly = true;
     form.elements.consent.disabled = true;
     newsletterFeedback(form, 'sending');
-    newsletterPending = {id, form, frame, timer: setTimeout(() => finishNewsletter('timeout'), configured('newsletter.timeoutMs'))};
-    document.body.append(transport);
-    try { HTMLFormElement.prototype.submit.call(transport); }
-    catch { finishNewsletter('failed'); }
-    finally { transport.remove(); }
+    newsletterPending = {form};
+    window.GoogleForms.post({url: endpoint, type: 'atohome-newsletter', fields: {email: input.value, source: 'newsletter', consent: 'yes', website: form.elements.website.value}, timeoutMs: configured('newsletter.timeoutMs'), title: text('ui.newsletter.frameTitle')})
+      .then(finishNewsletter)
+      .catch(error => {console.error('Newsletter transport failed:', error.name); finishNewsletter('failed');});
   });
 }
 

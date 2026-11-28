@@ -216,15 +216,6 @@ window.SITE_LOCALES = { en: {
       "label3": " 30-day money-back guarantee"
     },
     "footer": {
-      "newsletter": {
-        "title": "Get the Latest News",
-        "title2": "From {brand}",
-        "description": "Join our email list for updates, exclusive offers, and tips delivered straight to your inbox.",
-        "action": "Subscribe ",
-        "note": "By subscribing you agree to our ",
-        "note2": " and ",
-        "note3": "."
-      },
       "brand": {
         "description": "Make yourself at home.",
         "socialAction": "◎",
@@ -275,6 +266,22 @@ window.SITE_LOCALES = { en: {
       "legal": {
         "note": "© 2026 {brand}. Independent website recreation.",
         "label": "English"
+      },
+      "inquiry": {
+        "title": "Tell us what you need.",
+        "description": "Kindly share your ideas and leave us a message.",
+        "emailNote": "Your email address lets us reply to your request.",
+        "topicLabel": "What would you like to discuss?",
+        "topics": {
+          "product": "What product category and model are you interested in?",
+          "configuration": "What are your configuration requirements? WiFi, negative ion and UV functions are available as options.",
+          "messenger": "Which instant messenger do you prefer us to contact you on?",
+          "other": "Other"
+        },
+        "messageLabel": "Your requirements or message",
+        "messagePlaceholder": "Tell us what you have in mind (up to 2000 characters).",
+        "action": "Send message",
+        "privacyNote": "Your email and selected request or message will be sent to {contactEmail}. Sending a message does not subscribe you to email updates."
       }
     },
     "shop": {
@@ -399,6 +406,25 @@ window.SITE_LOCALES = { en: {
     "language": {
       "label": "Language",
       "saveFailed": "Your language changed, but this browser could not save your preference."
+    },
+    "inquiry": {
+      "submitting": "Sending…",
+      "sending": "Sending your message…",
+      "success": "Your message has been sent. Thank you for sharing your requirements.",
+      "invalidEmail": "Enter a valid email address so we can reply.",
+      "selectTopic": "Choose a request type, or select Other to write a message.",
+      "messageRequired": "Please enter your requirements or message.",
+      "tooLong": "Your message must be 2000 characters or fewer.",
+      "invalid": "Please check your email address, selected request and message.",
+      "unavailable": "Message delivery is not available yet. Please contact us at info.atohome@gmail.com.",
+      "failed": "We couldn't send your message. Please try again.",
+      "rateLimited": "Please wait a minute before sending another message.",
+      "dailyLimit": "The message service has reached today's sending limit. Please try again tomorrow.",
+      "busy": "The message service is busy. Please try again shortly.",
+      "timeout": "We couldn't confirm whether your message was sent. Please wait a minute before trying again.",
+      "secureContext": "Open the website over HTTPS to send a message.",
+      "frameTitle": "Message delivery response",
+      "counter": "{count} / {limit} characters"
     }
   },
   "info": {
@@ -436,11 +462,11 @@ window.SITE_LOCALES = { en: {
     },
     "privacy": {
       "title": "Your privacy matters.",
-      "copy": "Your shopping bag and favorites stay in this browser. When email subscriptions are available and you subscribe, your email is stored in the Google Contacts of {contactEmail} under the atohome Subscribers label, so we can share product news and offers. We do not save your email in browser storage. Google processes the subscription request. To unsubscribe or request removal, email {contactEmail}."
+      "copy": "Your cart and favorites stay in this browser. The Stay Informed subscription saves your email in Google Contacts under the atohome Subscribers label when you consent. The footer enquiry sends your reply email and selected request or message to {contactEmail} through Google, and does not add you to the subscriber list. We do not save your email or message in browser storage. To ask about your information or unsubscribe, email {contactEmail}."
     },
     "terms": {
       "title": "About this storefront preview.",
-      "copy": "This storefront does not process purchases or accounts. Product prices, ratings, and availability shown in the preview are illustrative. Subscribing, when available, gives {brand} permission to save your email as a Google contact and send product news and offers. You can unsubscribe by emailing {contactEmail}."
+      "copy": "This storefront does not process purchases or accounts. Subscribing to Stay Informed allows {brand} to save your email as a Google contact and send product updates. The footer message form is for product enquiries and does not subscribe you to marketing. You can contact {contactEmail} about your enquiry or subscription."
     }
   },
   "promotion": {

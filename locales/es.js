@@ -216,15 +216,6 @@ window.SITE_LOCALES.es = {
       "label3": " Devolución del dinero en 30 días"
     },
     "footer": {
-      "newsletter": {
-        "title": "Recibe las últimas noticias",
-        "title2": "de {brand}",
-        "description": "Suscríbete para recibir novedades, ofertas exclusivas y consejos en tu correo.",
-        "action": "Suscribirme ",
-        "note": "Al suscribirte, aceptas nuestros ",
-        "note2": " y nuestra ",
-        "note3": "."
-      },
       "brand": {
         "description": "Siéntete como en casa.",
         "socialAction": "◎",
@@ -275,6 +266,22 @@ window.SITE_LOCALES.es = {
       "legal": {
         "note": "© 2026 {brand}. Recreación independiente del sitio web.",
         "label": "Español"
+      },
+      "inquiry": {
+        "title": "Cuéntanos qué necesitas.",
+        "description": "Comparte tus ideas y déjanos un mensaje.",
+        "emailNote": "Usaremos tu correo para responder a tu consulta.",
+        "topicLabel": "¿Sobre qué te gustaría hablar?",
+        "topics": {
+          "product": "¿Qué categoría y modelo de producto te interesan?",
+          "configuration": "¿Cuáles son tus requisitos de configuración? Las funciones WiFi, de iones negativos y UV están disponibles como opciones.",
+          "messenger": "¿Qué aplicación de mensajería instantánea prefieres que utilicemos para contactarte?",
+          "other": "Otro"
+        },
+        "messageLabel": "Tus requisitos o mensaje",
+        "messagePlaceholder": "Cuéntanos qué tienes en mente (máximo 2000 caracteres).",
+        "action": "Enviar mensaje",
+        "privacyNote": "Tu correo y la consulta seleccionada o tu mensaje se enviarán a {contactEmail}. Enviar un mensaje no te suscribe a las novedades por correo."
       }
     },
     "shop": {
@@ -399,6 +406,25 @@ window.SITE_LOCALES.es = {
     "language": {
       "label": "Idioma",
       "saveFailed": "Se ha cambiado el idioma, pero el navegador no ha podido guardar tu preferencia."
+    },
+    "inquiry": {
+      "submitting": "Enviando…",
+      "sending": "Enviando tu mensaje…",
+      "success": "Tu mensaje se ha enviado. Gracias por compartir tus requisitos.",
+      "invalidEmail": "Introduce un correo válido para que podamos responderte.",
+      "selectTopic": "Elige un tipo de consulta o selecciona Otro para escribir un mensaje.",
+      "messageRequired": "Escribe tus requisitos o tu mensaje.",
+      "tooLong": "Tu mensaje debe tener un máximo de 2000 caracteres.",
+      "invalid": "Revisa tu correo, la consulta seleccionada y el mensaje.",
+      "unavailable": "El envío de mensajes aún no está disponible. Escríbenos a info.atohome@gmail.com.",
+      "failed": "No hemos podido enviar tu mensaje. Inténtalo de nuevo.",
+      "rateLimited": "Espera un minuto antes de enviar otro mensaje.",
+      "dailyLimit": "Se ha alcanzado el límite diario de mensajes. Inténtalo mañana.",
+      "busy": "El servicio de mensajes está ocupado. Inténtalo en unos instantes.",
+      "timeout": "No hemos podido confirmar si se ha enviado tu mensaje. Espera un minuto antes de volver a intentarlo.",
+      "secureContext": "Abre el sitio con HTTPS para enviar un mensaje.",
+      "frameTitle": "Respuesta del envío del mensaje",
+      "counter": "{count} / {limit} caracteres"
     }
   },
   "info": {
@@ -436,11 +462,11 @@ window.SITE_LOCALES.es = {
     },
     "privacy": {
       "title": "Tu privacidad importa.",
-      "copy": "Tu cesta y tus favoritos se guardan en este navegador. Cuando las suscripciones estén disponibles y te suscribas, tu correo se guardará en los Contactos de Google de {contactEmail}, bajo la etiqueta atohome Subscribers, para enviarte novedades y ofertas. No guardamos tu correo en el almacenamiento del navegador. Google procesa la solicitud. Para darte de baja o solicitar la eliminación, escribe a {contactEmail}."
+      "copy": "Tu cesta y tus favoritos se guardan en este navegador. La suscripción Stay Informed guarda tu correo en los Contactos de Google con la etiqueta atohome Subscribers cuando das tu consentimiento. El formulario de consulta del pie envía tu correo y la consulta seleccionada o tu mensaje a {contactEmail} a través de Google, y no te añade a la lista de suscriptores. No guardamos tu correo ni tus mensajes en el almacenamiento del navegador. Para consultar tus datos o darte de baja, escribe a {contactEmail}."
     },
     "terms": {
       "title": "Acerca de esta tienda de demostración.",
-      "copy": "Esta tienda no tramita compras ni cuentas. Los precios, valoraciones y disponibilidad de la demostración son ilustrativos. Al suscribirte, cuando esté disponible, autorizas a {brand} a guardar tu correo como contacto de Google y enviarte novedades y ofertas. Puedes darte de baja escribiendo a {contactEmail}."
+      "copy": "Esta tienda no tramita compras ni cuentas. La suscripción Stay Informed autoriza a {brand} a guardar tu correo como contacto de Google y enviarte novedades. El formulario del pie es para consultas sobre productos y no te suscribe a comunicaciones comerciales. Puedes escribir a {contactEmail} sobre tu consulta o suscripción."
     }
   },
   "promotion": {

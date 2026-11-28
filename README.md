@@ -27,6 +27,7 @@ python -m http.server 4173
 | `promotion` / `technology` | 活动截止时间、结束文案及技术切换图片 |
 | `links` / `format` | 品牌外链、金额显示语言与币种 |
 | `newsletter` | Google Apps Script 订阅地址、超时时间与联系邮箱 |
+| `inquiry` | 页尾需求留言的 Google Apps Script 地址与超时时间 |
 
 图片地址支持相对路径和 HTTP(S) URL；本地素材放在 `assets/`。`products[].image` 和 `technology.images[].image` 引用 `media` 中的键名。图片替代文字由对应区块、技术配置和 `ui.product.imageAlt` 管理。
 
@@ -48,6 +49,8 @@ python -m http.server 4173
 
 本站未接入账号或支付服务。购物车与收藏仅保存在当前浏览器。
 
-邮件订阅将邮箱保存到 `info.atohome@gmail.com` 的 Google 通讯录，并加入 `atohome Subscribers` 标签。两个入口共用流程，只有 Google 脚本确认保存后才显示成功。部署步骤与名单管理见 [Gmail 订阅接入](google-apps-script/README.md)。未配置 `newsletter.endpoint` 时订阅明确未开放；无需邮箱密码、SMTP、数据库或独立服务器。后续邮件由运营人员在 Gmail 发送，退订请求通过联系邮箱人工处理。
+Stay Informed 邮件订阅将邮箱保存到 `info.atohome@gmail.com` 的 Google 通讯录，并加入 `atohome Subscribers` 标签。只有 Google 脚本确认保存后才显示成功。未配置 `newsletter.endpoint` 时订阅明确未开放；后续邮件由运营人员在 Gmail 发送，退订请求通过联系邮箱人工处理。
+
+页尾为需求留言：单选产品、配置、即时通讯或 Other；选择 Other 后显示最多 2000 字的编辑框。Google 脚本将问题原文或留言正文发到 `info.atohome@gmail.com`，访客邮箱作为回复地址，不添加到订阅名单。`inquiry.endpoint` 仅在邮件权限授权并更新脚本部署后填写；未配置时明确禁用发送。两种表单共用受来源和随机请求 ID 校验的传输。授权、更新部署与验收步骤见 [Google 表单接入](google-apps-script/README.md)，无需邮箱密码、SMTP、数据库或独立服务器。
 
 素材来源记录于 `assets/asset-sources.json`。品牌、字体和图片权利归原权利人，商用前须确认授权。

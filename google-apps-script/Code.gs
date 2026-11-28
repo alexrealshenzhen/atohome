@@ -8,6 +8,12 @@ const NEWSLETTER = Object.freeze({
   retryAfter: 60,
 });
 
+const INQUIRY_TOPICS = Object.freeze({
+  product: 'What product category and model are you interested in?',
+  configuration: 'What are your configuration requirements? WiFi, negative ion and UV functions are available as options.',
+  messenger: 'Which instant messenger do you prefer us to contact you on?',
+});
+
 // Run once from the editor to authorize the account and create the label.
 function setupNewsletter() {
   assertOwner_();
@@ -15,44 +21,79 @@ function setupNewsletter() {
   console.log('Newsletter label ready: ' + group.resourceName);
 }
 
-function doGet() {
+function setupInquiry() {
+  assertOwner_();
+  console.log('Inquiry mail authorization ready. Remaining daily quota: ' + MailApp.getRemainingDailyQuota());
+}
+
+function doGet(event) {
+  if (event && event.parameter && event.parameter.action === 'inquiry-health') {
+    try {
+      assertOwner_();
+      MailApp.getRemainingDailyQuota();
+      return HtmlService.createHtmlOutput('atohome inquiry v1 ready');
+    } catch (error) {
+      return HtmlService.createHtmlOutput('atohome inquiry v1 unavailable. Run setupInquiry from the editor.');
+    }
+  }
   return HtmlService.createHtmlOutput('atohome newsletter endpoint. Submit from https://atohome.cn.');
 }
 
 function doPost(event) {
   const values = event && event.parameter ? event.parameter : {};
+  const inquiry = values.source === 'inquiry';
+  const type = inquiry ? 'atohome-inquiry' : 'atohome-newsletter';
   const origin = NEWSLETTER.origins.includes(values.origin) ? values.origin : null;
   const requestId = typeof values.requestId === 'string' && /^[a-f0-9]{32}$/.test(values.requestId) ? values.requestId : null;
   // Never post data to an origin supplied by an untrusted request.
   if (!origin || !requestId) return HtmlService.createHtmlOutput('Invalid subscription request.');
 
-  if (!event.postData || event.postData.length > 4096 || !/^(newsletter|footer)$/.test(values.source || '') || values.consent !== 'yes' || values.website) {
-    return subscriptionReply_(origin, requestId, 'invalid');
-  }
+  const reply = code => formReply_(origin, requestId, code, type);
+  if (!event.postData || event.postData.length > (inquiry ? 24000 : 4096) || values.website) return reply('invalid');
   const email = normalizeEmail_(values.email);
-  if (!email) return subscriptionReply_(origin, requestId, 'invalid');
+  if (!email) return reply('invalid');
+  if (inquiry) {
+    const validTopic = values.topic === 'other' || Object.prototype.hasOwnProperty.call(INQUIRY_TOPICS, values.topic);
+    if (!validTopic || !['en', 'es'].includes(values.language) || typeof values.message !== 'string' || values.message.length > 2000) return reply('invalid');
+    if (values.topic === 'other' && !values.message.trim()) return reply('invalid');
+  } else if (values.source !== 'newsletter' || values.consent !== 'yes') return reply('invalid');
 
-  const lock = LockService.getScriptLock();
-  if (!lock.tryLock(10000)) return subscriptionReply_(origin, requestId, 'busy');
+  let lock;
+  let locked = false;
   try {
+    lock = LockService.getScriptLock();
+    locked = lock.tryLock(10000);
+    if (!locked) return reply('busy');
     assertOwner_();
     const cache = CacheService.getScriptCache();
-    const key = 'newsletter:' + Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, email)
+    const key = (inquiry ? 'inquiry:' : 'newsletter:') + Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, email)
       .map(value => ('0' + ((value + 256) % 256).toString(16)).slice(-2)).join('');
-    if (cache.get(key)) return subscriptionReply_(origin, requestId, 'rate_limited');
-    if (!reserveDailyRequest_()) return subscriptionReply_(origin, requestId, 'daily_limit');
+    if (cache.get(key)) return reply('rate_limited');
+    if (inquiry ? MailApp.getRemainingDailyQuota() < 1 : !reserveDailyRequest_()) return reply('daily_limit');
     cache.put(key, '1', NEWSLETTER.retryAfter);
 
-    saveSubscriber_(email, subscriberGroup_().resourceName);
-    return subscriptionReply_(origin, requestId, 'subscribed');
+    if (inquiry) sendInquiry_(email, values);
+    else saveSubscriber_(email, subscriberGroup_().resourceName);
+    return reply(inquiry ? 'sent' : 'subscribed');
   } catch (error) {
     // Service errors can include addresses. Keep diagnostics without logging PII.
     const message = String(error.message || error).replace(/[^\s@]+@[^\s@]+/g, '[email]').slice(0, 250);
-    console.error(JSON.stringify({ event: 'newsletter_save_failed', requestId: requestId, message: message }));
-    return subscriptionReply_(origin, requestId, 'failed');
+    console.error(JSON.stringify({ event: inquiry ? 'inquiry_send_failed' : 'newsletter_save_failed', requestId: requestId, message: message }));
+    return reply('failed');
   } finally {
-    lock.releaseLock();
+    if (locked) lock.releaseLock();
   }
+}
+
+function sendInquiry_(email, values) {
+  const message = values.topic === 'other' ? values.message.trim() : INQUIRY_TOPICS[values.topic];
+  MailApp.sendEmail({
+    to: NEWSLETTER.owner,
+    replyTo: email,
+    subject: '[atohome] Product inquiry',
+    name: 'atohome website',
+    body: message + '\n\nReply email: ' + email + '\nLanguage: ' + values.language,
+  });
 }
 
 function assertOwner_() {
@@ -122,8 +163,8 @@ function saveSubscriber_(email, groupName) {
   if (!created.resourceName || !labeled) throw new Error('Contact creation did not confirm the subscriber label.');
 }
 
-function subscriptionReply_(origin, requestId, code) {
-  const message = JSON.stringify({ type: 'atohome-newsletter', requestId: requestId, code: code })
+function formReply_(origin, requestId, code, type) {
+  const message = JSON.stringify({ type: type, requestId: requestId, code: code })
     .replace(/</g, '\\u003c');
   const target = JSON.stringify(origin);
   // HtmlService runs in Google's sandboxed frame. The site validates its origin

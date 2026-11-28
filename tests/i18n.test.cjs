@@ -147,9 +147,26 @@ test('unknown language, missing text and unknown placeholders fail explicitly', 
   assert.throws(() => i18n.format('{unknown}'), /Unknown placeholder/);
 });
 
+test('footer uses the four enquiry topics while the main subscription remains separate', () => {
+  const {window} = harness();
+  const html = read('index.html');
+  assert.equal([...html.matchAll(/data-newsletter=/g)].length, 1);
+  assert.equal([...html.matchAll(/data-inquiry/g)].length, 1);
+  assert.deepEqual([...html.matchAll(/type="radio" name="topic" value="([^"]+)"/g)].map(match => match[1]), ['product', 'configuration', 'messenger', 'other']);
+  assert.match(html, /name="message"[^>]*maxlength="2000"/);
+  for (const language of ['en', 'es']) {
+    assert.equal(window.SITE_LOCALES[language].copy.footer.newsletter, undefined);
+    assert.deepEqual(Object.keys(window.SITE_LOCALES[language].copy.footer.inquiry.topics), ['product', 'configuration', 'messenger', 'other']);
+  }
+  const {harness: googleHarness} = require('./helpers/google-harness.cjs');
+  const topics = vm.runInContext('INQUIRY_TOPICS', googleHarness().context);
+  for (const [id, text] of Object.entries(topics)) assert.equal(window.SITE_LOCALES.en.copy.footer.inquiry.topics[id], text);
+  assert.ok(JSON.parse(read('google-apps-script/appsscript.json')).oauthScopes.includes('https://www.googleapis.com/auth/script.send_mail'));
+});
+
 test('Pages includes all runtime scripts and language resources', () => {
   const workflow = read('.github/workflows/pages.yml');
-  for (const file of ['index.html', 'styles.css', 'app.js', 'i18n.js', 'site.config.js', 'CNAME', '.nojekyll']) {
+  for (const file of ['index.html', 'styles.css', 'app.js', 'i18n.js', 'google-form.js', 'inquiry.js', 'site.config.js', 'CNAME', '.nojekyll']) {
     assert.ok(workflow.includes(file), `Missing publication entry: ${file}`);
     assert.ok(fs.existsSync(path.join(root, file)));
   }

@@ -298,7 +298,7 @@ dialog[open]{animation:dialog-in .25s ease both}
 .form-feedback[data-state=error]{background:#fff0ed;color:#922f2f!important;border:1px solid #e9b3a9}
 .footer-newsletter .form-feedback{background:#e7f3f3;color:#174950!important}
 .footer-newsletter .form-feedback[data-state=error]{background:#fff0ed;color:#922f2f!important}
-.newsletter .page-width>.newsletter-unsubscribe,.footer-newsletter .newsletter-unsubscribe{font-size:12px;line-height:1.7;margin:14px 0 0;color:inherit}
+.newsletter .page-width>.newsletter-unsubscribe{font-size:12px;line-height:1.7;margin:14px 0 0;color:inherit}
 .newsletter-unsubscribe a{text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 .newsletter-input-row>input:read-only{opacity:.75}
 .language-switch{display:inline-flex;align-items:center;flex-shrink:0}
@@ -329,4 +329,26 @@ dialog[open]{animation:dialog-in .25s ease both}
 @media(max-width:900px){.category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.header-actions{gap:5px}.language-switch select{width:88px}}
 @media(max-width:700px){.site-header{gap:8px;padding-inline:12px}.header-actions{gap:1px}.header-divider{display:none}.language-switch select{width:78px;font-size:11px;padding:6px 3px}.category-grid>button>span:last-child{font-size:14px}.hero-content h1,.hero-content h2{font-size:clamp(38px,11vw,53px)}.technology h2{white-space:normal}.trending .heading-row>.button{max-width:100px}.footer-column a,.footer-column>button{overflow-wrap:anywhere}}
 html[lang=es] .technology h2{white-space:normal}
-@media(max-width:700px){.newsletter-input-row{flex-direction:column;gap:10px}.newsletter-input-row>input{width:100%;flex:auto;font-size:16px;padding:13px 14px}.newsletter-input-row>.button{width:100%;justify-content:center;font-size:14px}.newsletter-form{padding:16px;gap:10px}.newsletter-form .newsletter-consent{font-size:12px}.footer-form{padding:0}.footer-form .newsletter-input-row>input{font-size:16px}.footer-form .newsletter-input-row>.button{font-size:14px}.newsletter .newsletter-unsubscribe,.footer-newsletter .newsletter-unsubscribe{font-size:12px}}
+@media(max-width:700px){.newsletter-input-row{flex-direction:column;gap:10px}.newsletter-input-row>input{width:100%;flex:auto;font-size:16px;padding:13px 14px}.newsletter-input-row>.button{width:100%;justify-content:center;font-size:14px}.newsletter-form{padding:16px;gap:10px}.newsletter-form .newsletter-consent{font-size:12px}.footer-form{padding:0}.newsletter .newsletter-unsubscribe{font-size:12px}}
+
+.footer-inquiry .inquiry-intro p{margin:24px 0 0;max-width:430px;line-height:1.7}
+.inquiry-form{display:grid;gap:12px;text-align:left}
+.inquiry-label,.inquiry-topics legend{font-size:14px;font-weight:600}
+.inquiry-form input[type=email],.inquiry-form textarea{width:100%;min-width:0;border:1px solid #bed3dc;border-radius:10px;padding:13px 15px;background:#fff;color:var(--ink);font:inherit;font-size:16px;line-height:1.5}
+.inquiry-form input[type=email]{min-height:48px}
+.inquiry-form textarea{resize:vertical;min-height:145px}
+.inquiry-form input:read-only{opacity:.75}
+.inquiry-topics{min-width:0;border:0;padding:0;margin:9px 0 0;display:grid;gap:8px}
+.inquiry-topics legend{margin-bottom:11px}
+.inquiry-option{display:flex;align-items:flex-start;gap:11px;padding:12px 14px;border:1px solid #bed9df55;border-radius:10px;background:#ffffff06;font-size:14px;line-height:1.55;cursor:pointer}
+.inquiry-option:focus-within{outline:2px solid #b8d8ef;outline-offset:2px}
+.inquiry-option input[type=radio]{width:18px;height:18px;min-width:18px;flex:none;padding:0;margin:2px 0 0;accent-color:#bad5ee;cursor:pointer}
+.inquiry-option input:disabled{cursor:wait}
+.inquiry-other{display:grid;gap:8px}
+.inquiry-other[hidden]{display:none}
+.inquiry-counter{display:block;text-align:right;font-size:12px;color:#d0e0e7}
+.inquiry-honeypot{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.inquiry-form [aria-invalid=true]{outline:2px solid #f2b4a9;outline-offset:1px}
+.inquiry-form .button{justify-self:start;font-size:14px;min-height:48px;margin-top:3px}
+.footer-inquiry .inquiry-privacy{display:block;font-size:12px;line-height:1.7}
+@media(max-width:700px){.inquiry-option{padding:12px;font-size:13px}.inquiry-form .button{width:100%;justify-content:center}.footer-inquiry .inquiry-intro p{margin-top:18px}}

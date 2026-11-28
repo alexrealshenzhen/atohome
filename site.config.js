@@ -132,5 +132,9 @@ window.SITE_CONFIG = {
     "hair-dryer",
     "filters"
   ],
-  "defaultLanguage": "en"
+  "defaultLanguage": "en",
+  "inquiry": {
+    "endpoint": "",
+    "timeoutMs": 60000
+  }
 };
