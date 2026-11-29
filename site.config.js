@@ -30,7 +30,6 @@ window.SITE_CONFIG = {
     "livingRoom": "assets/living-room.webp",
     "petHero": "assets/pet-hero.webp",
     "petSolution": "assets/pet-solution.webp",
-    "saleBanner": "assets/sale-banner.webp",
     "sleepSolution": "assets/sleep-solution.webp",
     "techFilter": "assets/tech-filter.webp",
     "techQuiet": "assets/tech-quiet.webp",
@@ -39,8 +38,27 @@ window.SITE_CONFIG = {
     "jh05": "assets/jh05.webp",
     "jh06": "assets/jh06.webp",
     "jh08": "assets/jh08.webp",
+    "jh01": "assets/jh01.webp",
+    "jh06Pro": "assets/jh06-pro.webp",
+    "jh12": "assets/jh12.webp",
+    "jh16": "assets/jh16.webp",
     "hairDryerRed": "assets/hair-dryer-red.webp",
-    "hairDryerBlue": "assets/hair-dryer-blue.webp"
+    "hairDryerBlue": "assets/hair-dryer-blue.webp",
+    "factoryPhoto01": "assets/factory-01.webp",
+    "factoryPhoto02": "assets/factory-02.webp",
+    "factoryPhoto03": "assets/factory-03.webp",
+    "factoryPhoto04": "assets/factory-04.webp",
+    "factoryPhoto05": "assets/factory-05.webp",
+    "factoryPhoto06": "assets/factory-06.webp",
+    "factoryPhoto07": "assets/factory-07.webp",
+    "factoryPhoto08": "assets/factory-08.webp",
+    "factoryPhoto09": "assets/factory-09.webp",
+    "factoryVideo01": "assets/factory-video-01.mp4",
+    "factoryVideo02": "assets/factory-video-02.mp4",
+    "factoryVideo03": "assets/factory-video-03.mp4",
+    "factoryVideo01Poster": "assets/factory-video-01-poster.webp",
+    "factoryVideo02Poster": "assets/factory-video-02-poster.webp",
+    "factoryVideo03Poster": "assets/factory-video-03-poster.webp"
   },
   "featuredProducts": [
     "jh02",
@@ -48,7 +66,34 @@ window.SITE_CONFIG = {
     "jh06",
     "jh08"
   ],
+  "factoryGallery": {
+    "photos": [
+      {"image": "factoryPhoto01"},
+      {"image": "factoryPhoto02"},
+      {"image": "factoryPhoto03"},
+      {"image": "factoryPhoto04"},
+      {"image": "factoryPhoto05"},
+      {"image": "factoryPhoto06"},
+      {"image": "factoryPhoto07"},
+      {"image": "factoryPhoto08"},
+      {"image": "factoryPhoto09"}
+    ],
+    "videos": [
+      {"video": "factoryVideo01", "poster": "factoryVideo01Poster"},
+      {"video": "factoryVideo02", "poster": "factoryVideo02Poster"},
+      {"video": "factoryVideo03", "poster": "factoryVideo03Poster"}
+    ]
+  },
   "products": [
+    {
+      "id": "jh01",
+      "category": "air",
+      "image": "jh01",
+      "price": null,
+      "regular": null,
+      "rating": null,
+      "reviews": null
+    },
     {
       "id": "jh02",
       "category": "air",
@@ -77,9 +122,36 @@ window.SITE_CONFIG = {
       "reviews": null
     },
     {
+      "id": "jh06-pro",
+      "category": "air",
+      "image": "jh06Pro",
+      "price": null,
+      "regular": null,
+      "rating": null,
+      "reviews": null
+    },
+    {
       "id": "jh08",
       "category": "air",
       "image": "jh08",
+      "price": null,
+      "regular": null,
+      "rating": null,
+      "reviews": null
+    },
+    {
+      "id": "jh12",
+      "category": "air",
+      "image": "jh12",
+      "price": null,
+      "regular": null,
+      "rating": null,
+      "reviews": null
+    },
+    {
+      "id": "jh16",
+      "category": "air",
+      "image": "jh16",
       "price": null,
       "regular": null,
       "rating": null,
@@ -104,9 +176,6 @@ window.SITE_CONFIG = {
       "reviews": null
     }
   ],
-  "promotion": {
-    "endsAt": "2026-12-01T00:00:00-08:00"
-  },
   "technology": {
     "images": [
       {
@@ -127,6 +196,7 @@ window.SITE_CONFIG = {
   },
   "categoryIds": [
     "air",
+    "pet-air",
     "car-air",
     "hair-dryer",
     "filters"

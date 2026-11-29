@@ -56,7 +56,6 @@
       ...shared,
       meta: local.meta, categories: local.categories, copy: local.copy, ui: local.ui, info: local.info,
       format: {...shared.format, ...local.format},
-      promotion: {...shared.promotion, ...local.promotion},
       technology: {images: shared.technology.images.map((image, index) => ({...image, alt: local.technology.alts[index]}))},
       products: shared.products.map(product => ({...product, ...local.productText[product.id]})),
     };

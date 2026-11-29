@@ -12,6 +12,7 @@ window.SITE_LOCALES = { en: {
   "categories": {
     "all": "Shop All",
     "air": "Air Purifier",
+    "pet-air": "Pet Air Purifier",
     "car-air": "Car Air Purifier",
     "hair-dryer": "Hair Dryer",
     "filters": "Filters & Accessories",
@@ -22,13 +23,8 @@ window.SITE_LOCALES = { en: {
       "link": "Skip to content"
     },
     "announcement": {
-      "label": "Our Holiday Bundles are here: ",
-      "label2": "Shop Now",
-      "label3": "Explore brands:",
-      "link": "cosori",
-      "link2": "etekcity",
-      "link3": "VeSync",
-      "supportAction": "Support"
+      "label": "OEM & ODM AVAILABLE",
+      "label2": "REACH US"
     },
     "navigation": {
       "exploreToggle": "Explore ",
@@ -104,17 +100,48 @@ window.SITE_LOCALES = { en: {
       "description4": "Monitors real-time indoor air quality",
       "livingRoomImageAlt": "A white dog sleeping comfortably beside an air purifier in a sunlit living room"
     },
-    "promotion": {
-      "label": "days",
-      "label2": ":",
-      "label3": "hours",
-      "label4": "minutes",
-      "label5": "seconds",
-      "title": "Black Friday Savings Are On",
-      "description": "Make room for more comfort. Shop {brand} favorites for less,",
-      "description2": "with more deals arriving through Nov 30.",
-      "allAction": "Shop Black Friday ",
-      "countdownAriaLabel": "Time remaining in Black Friday promotion"
+    "factoryGallery": {
+      "eyebrow": "THE PEOPLE BEHIND THE PROCESS",
+      "title": "A closer look",
+      "title2": "at how we make it",
+      "description": "Two factories based in Shenzhen, China. Specialized in indoor air purifiers, car air purifiers, filters and hair dryers.",
+      "fact1Value": "22",
+      "fact1Label": "Injection molding machines",
+      "fact2Value": "3",
+      "fact2Label": "Production lines",
+      "fact3Value": "1999",
+      "fact3Label": "Trusted since",
+      "note": "From the first component to final inspection",
+      "photoHeading": "Inside our factories",
+      "photoMeta": "Photo story · 09 frames",
+      "videoHeading": "Watch the process",
+      "photoCount": "Factory images · {current} of {total}",
+      "videoCount": "Factory films · {current} / {total}",
+      "photoPrevious": "Previous factory photo",
+      "photoNext": "Next factory photo",
+      "videoPrevious": "Previous factory videos",
+      "videoNext": "Next factory videos",
+      "openPhoto": "Open selected factory photo",
+      "closePhoto": "Close factory photo viewer",
+      "showPhoto": "Show factory photo {index}: {title}",
+      "playVideo": "Play {title}",
+      "videoError": "This video could not be played. Please try again.",
+      "photos": [
+        {"title": "Product display", "alt": "Factory product display with air care components"},
+        {"title": "Injection molding workshop", "alt": "An injection molding workshop with industrial molding machines"},
+        {"title": "Quality inspection", "alt": "A quality inspection station on the factory floor"},
+        {"title": "Filter production", "alt": "Filter material moving through a production machine"},
+        {"title": "Component assembly", "alt": "A worker assembling components at a factory station"},
+        {"title": "Packing area", "alt": "Packed cartons prepared in the factory packing area"},
+        {"title": "Container loading", "alt": "A shipping container being prepared for loading"},
+        {"title": "Shipping detail", "alt": "Shipping information on a container door"},
+        {"title": "Ready for delivery", "alt": "Finished product cartons ready for delivery"}
+      ],
+      "videos": [
+        {"title": "Product showcase", "alt": "Video showing the air purifier and its packaging"},
+        {"title": "Filter processing", "alt": "Factory video showing filter component processing"},
+        {"title": "Packing line", "alt": "Factory video showing final product packing"}
+      ]
     },
     "solutions": {
       "eyebrow": "YOUR HOME. YOUR KIND OF COMFORT.",
@@ -151,6 +178,7 @@ window.SITE_LOCALES = { en: {
       "title": "Shop by Category",
       "allAction": "Shop all ",
       "airAlt": "Air purifier",
+      "petAirAlt": "Pet air purifier",
       "hairDryerAlt": "Hair dryer with styling attachments"
     },
     "technology": {
@@ -235,7 +263,7 @@ window.SITE_LOCALES = { en: {
       },
       "columns": [
         {
-          "link": "Sales"
+          "link": "Our factories"
         },
         {
           "title": "Our Brands",
@@ -495,13 +523,6 @@ window.SITE_LOCALES = { en: {
       "copy": "This storefront does not process purchases or accounts. Subscribing to Stay Informed allows {brand} to save your email as a Google contact and send product updates. The footer message form is for product enquiries and does not subscribe you to marketing. You can contact {contactEmail} about your enquiry or subscription."
     }
   },
-  "promotion": {
-    "expired": {
-      "title": "More Comfort. Every Season.",
-      "description": "The Black Friday event has ended. Explore everyday essentials for a more comfortable home.",
-      "action": "Explore the Collection"
-    }
-  },
   "technology": {
     "alts": [
       "Replacing a {brand} air purifier filter",
@@ -717,6 +738,106 @@ window.SITE_LOCALES = { en: {
         "Real-time PM2.5 monitoring and temperature display.",
         "Filter-replacement reminder after 2,000 hours.",
         "Negative-ion and UV functions are optional."
+      ]
+    },
+    "jh01": {
+      "name": "JH01 Air Purifier",
+      "badge": "100 m³/h CADR",
+      "summary": "10–15 m² · Compact H11 HEPA filtration",
+      "description": "The JH01 is a compact air purifier for 10–15 m² rooms, combining 100 m³/h CADR with three-stage filtration and low, middle and high fan speeds.",
+      "specifications": [
+        {"label": "CADR", "value": "100 m³/h"},
+        {"label": "Air volume", "value": "120 m³/h"},
+        {"label": "Applicable area", "value": "10–15 m²"},
+        {"label": "Rated voltage", "value": "220–240 V, 50–60 Hz"},
+        {"label": "Maximum power", "value": "47 W"},
+        {"label": "Maximum noise", "value": "≤35–55 dB"},
+        {"label": "Product dimensions", "value": "280 × 153 × 495 mm"},
+        {"label": "Net / gross weight", "value": "1.8 kg / 2.3 kg"}
+      ],
+      "features": [
+        "Three-stage pre-filter, H11 HEPA and activated-carbon filtration.",
+        "Low, middle and high fan speeds.",
+        "Timer: 1–8 hours.",
+        "Filter-replacement reminder after 3,000 hours.",
+        "Negative-ion function is optional."
+      ]
+    },
+    "jh06-pro": {
+      "name": "JH06 Pro Air Purifier",
+      "badge": "300 m³/h CADR",
+      "summary": "30–50 m² · Custom color option",
+      "description": "The JH06 Pro combines a CADR of 300 m³/h with H11 HEPA filtration, PM2.5 monitoring and temperature display for 30–50 m² rooms, with custom-color spray painting available.",
+      "specifications": [
+        {"label": "CADR", "value": "300 m³/h"},
+        {"label": "Air volume", "value": "220 m³/h"},
+        {"label": "Applicable area", "value": "30–50 m²"},
+        {"label": "Color", "value": "White"},
+        {"label": "Material", "value": "ABS"},
+        {"label": "Rated voltage", "value": "220–240 V, 50–60 Hz"},
+        {"label": "Maximum power", "value": "≤40 W"},
+        {"label": "Maximum noise", "value": "≤35 dB"},
+        {"label": "Product dimensions", "value": "330 × 200 × 630 mm"},
+        {"label": "Package dimensions", "value": "375 × 238 × 670 mm"},
+        {"label": "Net / gross weight", "value": "4.5 kg / 5.1 kg"}
+      ],
+      "features": [
+        "Three-stage pre-filter, H11 HEPA and activated-carbon filtration.",
+        "Sleep, middle and high fan speeds.",
+        "Timer: 1–8 hours.",
+        "Filter-replacement reminder after 2,000 hours.",
+        "Real-time PM2.5 monitoring and temperature display.",
+        "Negative-ion function included; UV sterilization is optional.",
+        "Spray painting is available for custom colors."
+      ]
+    },
+    "jh12": {
+      "name": "JH12 Air Purifier",
+      "badge": "300 m³/h CADR",
+      "summary": "40–60 m² · LCD display and UVC",
+      "description": "The JH12 combines 300 m³/h CADR with an LCD touch display, PM2.5 monitoring, UVC sterilization and wireless remote control for 40–60 m² spaces.",
+      "specifications": [
+        {"label": "CADR", "value": "300 m³/h"},
+        {"label": "Air volume", "value": "350 m³/h"},
+        {"label": "Applicable area", "value": "40–60 m²"},
+        {"label": "Rated voltage", "value": "AC 220–240 V, 50–60 Hz"},
+        {"label": "Maximum power", "value": "47 W"},
+        {"label": "Noise level", "value": "24–50 dB"},
+        {"label": "Product dimensions", "value": "370 × 180 × 567 mm"},
+        {"label": "Package dimensions", "value": "440 × 250 × 665 mm"},
+        {"label": "Net / gross weight", "value": "4.5 kg / 5 kg"}
+      ],
+      "features": [
+        "LCD digital display with touch control for power, timing, mode, negative ion, UV sterilization and speed.",
+        "PM2.5 and indoor-temperature displays with a three-color air-quality indicator.",
+        "Efficient composite filter with 40 mm HEPA, carbon and PCO layers.",
+        "Sleep, middle and high fan speeds with a super-quiet sleep mode.",
+        "Timer: 1–12 hours; HEPA filter-replacement reminder after 3,000 hours.",
+        "Wireless remote control, large copper motor, 6 W UVC, magnetic front-door lock and front-cover safety switch."
+      ]
+    },
+    "jh16": {
+      "name": "JH16 Air Purifier",
+      "badge": "300 m³/h CADR",
+      "summary": "30–65 m² · Humidification support",
+      "description": "The JH16 combines 300 m³/h CADR with H11 HEPA filtration, humidification support and a 1–12 hour timer for spaces up to 65 m².",
+      "specifications": [
+        {"label": "CADR", "value": "300 m³/h"},
+        {"label": "Air volume", "value": "330 m³/h"},
+        {"label": "Applicable area", "value": "30–65 m²"},
+        {"label": "Rated voltage", "value": "AC 110–120 / 220–240 V, 50–60 Hz"},
+        {"label": "Maximum power", "value": "47 W"},
+        {"label": "Maximum noise", "value": "≤35–55 dB"},
+        {"label": "Product dimensions", "value": "287 × 287 × 596 mm"},
+        {"label": "Package dimensions", "value": "330 × 330 × 630 mm"},
+        {"label": "Net / gross weight", "value": "4.5 kg / 5.2 kg"}
+      ],
+      "features": [
+        "Three-stage pre-filter, H11 HEPA and activated-carbon filtration.",
+        "Sleep, middle and high fan speeds.",
+        "Timer: 1–12 hours; HEPA filter-replacement reminder after 3,000 hours.",
+        "Humidification support.",
+        "Negative-ion and UVC functions are optional."
       ]
     },
     "hair-dryer-red": {

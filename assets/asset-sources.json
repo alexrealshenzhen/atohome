@@ -189,5 +189,45 @@
     "source": "User-supplied product photography",
     "local": "assets/jh08.webp",
     "specifications_source": "User-supplied four-model product specification document"
+  },
+  {
+    "name": "jh01",
+    "source": "E:/ai-img/新-空气净化器-JH01.png",
+    "local": "assets/jh01.webp",
+    "variant": "Converted to local WebP for the product catalog",
+    "specifications_source": "E:/ai-img/8个型号.docx"
+  },
+  {
+    "name": "jh06-pro",
+    "source": "E:/ai-img/空气净化器-JH06-Pro.png",
+    "local": "assets/jh06-pro.webp",
+    "variant": "Converted to local WebP for the product catalog",
+    "specifications_source": "E:/ai-img/8个型号.docx"
+  },
+  {
+    "name": "jh12",
+    "source": "E:/ai-img/空气净化器-JH12.png",
+    "local": "assets/jh12.webp",
+    "variant": "Converted to local WebP for the product catalog",
+    "specifications_source": "E:/ai-img/8个型号.docx"
+  },
+  {
+    "name": "jh16",
+    "source": "E:/ai-img/空气净化器-JH16.png",
+    "local": "assets/jh16.webp",
+    "variant": "Converted to local WebP for the product catalog",
+    "specifications_source": "E:/ai-img/8个型号.docx"
+  },
+  {
+    "name": "factory-photos",
+    "source": "User-provided factory photos: 1.JPG through 8.JPG and 9.jpeg",
+    "local": "assets/factory-01.webp through assets/factory-09.webp",
+    "variant": "Converted from the nine supplied JPEG images to local WebP for the factory gallery"
+  },
+  {
+    "name": "factory-videos",
+    "source": "User-provided factory videos: 1.mp4, 2.mp4 and 3.mp4",
+    "local": "assets/factory-video-01.mp4 through assets/factory-video-03.mp4",
+    "variant": "Local MP4 copies with WebP first-frame posters for the factory gallery"
   }
 ]

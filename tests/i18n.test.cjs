@@ -30,19 +30,44 @@ function harness({url = 'https://atohome.cn/', saved, mutate} = {}) {
   return {window, values, events, i18n: window.StoreI18n};
 }
 
-test('catalog retains four canonical categories, valid product IDs and four JH featured products', () => {
+test('catalog retains five canonical categories, valid product IDs and four JH featured products', () => {
   const {window} = harness();
   const config = window.SITE_CONFIG;
-  assert.deepEqual(Array.from(config.categoryIds), ['air', 'car-air', 'hair-dryer', 'filters']);
+  assert.deepEqual(Array.from(config.categoryIds), ['air', 'pet-air', 'car-air', 'hair-dryer', 'filters']);
   assert.equal(new Set(config.products.map(product => product.id)).size, config.products.length);
   assert.ok(config.products.every(product => config.categoryIds.includes(product.category)));
   assert.deepEqual(Array.from(config.featuredProducts), ['jh02', 'jh05', 'jh06', 'jh08']);
   assert.ok(config.featuredProducts.every(id => config.products.some(product => product.id === id)));
   assert.equal(config.products.filter(product => product.category === 'car-air').length, 0);
   for (const language of ['en', 'es']) {
-    assert.deepEqual(Object.keys(window.SITE_LOCALES[language].categories).sort(), ['air', 'all', 'car-air', 'favorites', 'filters', 'hair-dryer']);
+    assert.deepEqual(Object.keys(window.SITE_LOCALES[language].categories).sort(), ['air', 'all', 'car-air', 'favorites', 'filters', 'hair-dryer', 'pet-air']);
   }
   assert.equal(window.SITE_LOCALES.en.categories.filters, 'Filters & Accessories');
+});
+
+test('new JH models use local media, complete translations and explicit no-price state', () => {
+  const {window} = harness();
+  const ids = ['jh01', 'jh06-pro', 'jh12', 'jh16'];
+  assert.deepEqual(Array.from(window.SITE_CONFIG.products.filter(product => ids.includes(product.id)).map(product => product.id)), ids);
+  for (const product of window.SITE_CONFIG.products.filter(product => ids.includes(product.id))) {
+    assert.equal(product.category, 'air');
+    for (const field of ['price', 'regular', 'rating', 'reviews']) assert.equal(product[field], null);
+    assert.ok(fs.statSync(path.join(root, window.SITE_CONFIG.media[product.image])).size > 0);
+    for (const language of ['en', 'es']) {
+      const text = window.SITE_LOCALES[language].productText[product.id];
+      assert.ok(text.name && text.summary && text.description);
+      assert.ok(text.specifications.length > 0);
+      assert.ok(text.features.length > 0);
+    }
+  }
+});
+
+test('announcement reaches the footer inquiry and removes the old brand-family block', () => {
+  const html = read('index.html');
+  assert.match(html, /<a href="#inquiry">[\s\S]*copy:copy\.announcement\.label/);
+  assert.match(html, /id="inquiry"/);
+  assert.doesNotMatch(html, /class="brand-family"/);
+  assert.doesNotMatch(read('styles.css'), /brand-family|top-divider/);
 });
 
 test('removed demo air purifiers cannot appear in the catalog or either language', () => {
@@ -201,7 +226,7 @@ test('inquiry options agree with the mail allowlist and the main subscription re
 
 test('Pages includes all runtime scripts and language resources', () => {
   const workflow = read('.github/workflows/pages.yml');
-  for (const file of ['index.html', 'styles.css', 'app.js', 'i18n.js', 'google-form.js', 'inquiry.js', 'site.config.js', 'CNAME', '.nojekyll']) {
+  for (const file of ['index.html', 'styles.css', 'app.js', 'i18n.js', 'google-form.js', 'inquiry.js', 'factory-gallery.js', 'site.config.js', 'CNAME', '.nojekyll']) {
     assert.ok(workflow.includes(file), `Missing publication entry: ${file}`);
     assert.ok(fs.existsSync(path.join(root, file)));
   }

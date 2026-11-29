@@ -36,11 +36,11 @@ function imageUrl(key) {
 function applyConfiguration() {
   if (!config || typeof config !== 'object') configurationError('site.config.js must define window.SITE_CONFIG');
   for (const [key, value] of Object.entries(configured('media'))) {
-    if (typeof value !== 'string' || !value.trim()) configurationError(`Invalid image "media.${key}"`);
+    if (typeof value !== 'string' || !value.trim()) configurationError(`Invalid asset "media.${key}"`);
     let url;
     try { url = new URL(value, document.baseURI); }
-    catch { configurationError(`Invalid image URL "media.${key}"`); }
-    if (!['http:', 'https:', 'file:'].includes(url.protocol)) configurationError(`Unsupported image URL "media.${key}"`);
+    catch { configurationError(`Invalid asset URL "media.${key}"`); }
+    if (!['http:', 'https:', 'file:'].includes(url.protocol)) configurationError(`Unsupported asset URL "media.${key}"`);
   }
   const ids = new Set();
   for (const product of configured('products')) {
@@ -60,7 +60,6 @@ function applyConfiguration() {
   }
   const featured = configured('featuredProducts');
   if (!Array.isArray(featured) || !featured.length || new Set(featured).size !== featured.length || !featured.every(id => ids.has(id))) configurationError('featuredProducts must reference unique existing product IDs');
-  document.documentElement.style.setProperty('--promotion-background', `url(${JSON.stringify(imageUrl('saleBanner'))})`);
 }
 
 applyConfiguration();
@@ -564,28 +563,11 @@ document.querySelectorAll('[data-tech]').forEach(button => button.addEventListen
   image.alt = formatCopy(item.alt);
 }));
 
-const promotionEnd = new Date(configured('promotion.endsAt')).getTime();
-function updateCountdown() {
-  const remaining = Math.max(0, Math.floor((promotionEnd - Date.now()) / 1000));
-  const values = [Math.floor(remaining / 86400), Math.floor(remaining / 3600) % 24, Math.floor(remaining / 60) % 60, remaining % 60];
-  ['days', 'hours', 'minutes', 'seconds'].forEach((unit, i) => {
-    document.querySelector(`#count-${unit}`).textContent = String(values[i]).padStart(2, '0');
-  });
-  if (remaining === 0) {
-    document.querySelector('#promo-title').textContent = text('promotion.expired.title');
-    document.querySelector('.promo-banner>p').textContent = text('promotion.expired.description');
-    document.querySelector('.promo-banner>.button').innerHTML = `${escapeHtml(text('promotion.expired.action'))} ${icon('arrow')}`;
-  }
-}
-
-if (!Number.isFinite(promotionEnd)) configurationError('Invalid promotion.endsAt');
 showSlide(0);
 document.querySelector('#cart-total').textContent = money(0);
 restoreState();
 renderTrending();
 updateBagCount();
-updateCountdown();
-setInterval(updateCountdown, 1000);
 
 window.addEventListener('site-language-change', () => {
   config = window.StoreI18n.configuration();
@@ -600,7 +582,6 @@ window.addEventListener('site-language-change', () => {
   updateBagCount();
   showSlide(currentSlide);
   updatePauseButton();
-  updateCountdown();
   mobileToggle.setAttribute('aria-label', text(mobileToggle.getAttribute('aria-expanded') === 'true' ? 'ui.navigation.close' : 'ui.navigation.open'));
   const activeTech = Number(document.querySelector('.tech-item.is-active button').dataset.tech);
   const technologyImage = document.querySelector('#technology-image');

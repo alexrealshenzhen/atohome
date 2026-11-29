@@ -24,12 +24,14 @@ python -m http.server 4173
 | `products` / `categoryIds` / `featuredProducts` | 共享商品数据、分类 ID 与首页推荐商品 ID |
 | 语言文件 `categories` / `productText` | 分类名称与按稳定 ID 关联的商品文案 |
 | 语言文件 `ui` / `info` | 按钮、交互提示、无障碍标签及说明弹窗 |
-| `promotion` / `technology` | 活动截止时间、结束文案及技术切换图片 |
+| `factoryGallery` / `technology` | 工厂图片与视频轮播列表、技术切换图片 |
 | `links` / `format` | 品牌外链、金额显示语言与币种 |
 | `newsletter` | Google Apps Script 订阅地址、超时时间与联系邮箱 |
 | `inquiry` | 页尾需求留言的 Google Apps Script 地址与超时时间 |
 
 图片地址支持相对路径和 HTTP(S) URL；本地素材放在 `assets/`。`products[].image` 和 `technology.images[].image` 引用 `media` 中的键名。图片替代文字由对应区块、技术配置和 `ui.product.imageAlt` 管理。
+
+工厂区采用左侧介绍、右侧上方大图与缩略图、下方视频轮播。`factoryGallery.photos` 配置 9 张图片；`factoryGallery.videos` 配置 3–5 个视频，每项使用 `video` 和 `poster` 引用 `media` 中的键名。对应标题、替代文字和控件文案在语言文件 `copy.factoryGallery` 中维护，数组顺序须与共享配置一致。图片支持按钮、键盘、触摸切换及放大查看；视频点击播放、保留原比例，切换时暂停，手机和平板每次展示一条。
 
 文案中的 `{brand}` 自动引用 `brand.name`；`{name}`、`{count}` 等占位符由交互提供，修改时请保留。商品 `id` 和分类键应保持稳定，以兼容已有购物车、收藏和导航。页面结构与样式分别由 `index.html` 和 `styles.css` 维护。
 

@@ -12,6 +12,7 @@ window.SITE_LOCALES.es = {
   "categories": {
     "all": "Ver todo",
     "air": "Purificador de aire",
+    "pet-air": "Purificador de aire para mascotas",
     "car-air": "Purificador de aire para coche",
     "hair-dryer": "Secador de pelo",
     "filters": "Filtros y accesorios",
@@ -22,13 +23,8 @@ window.SITE_LOCALES.es = {
       "link": "Saltar al contenido"
     },
     "announcement": {
-      "label": "Ya están aquí nuestros packs de Navidad: ",
-      "label2": "Ver productos",
-      "label3": "Descubre las marcas:",
-      "link": "cosori",
-      "link2": "etekcity",
-      "link3": "VeSync",
-      "supportAction": "Ayuda"
+      "label": "OEM Y ODM DISPONIBLES",
+      "label2": "CONTÁCTANOS"
     },
     "navigation": {
       "exploreToggle": "Descubre ",
@@ -104,17 +100,48 @@ window.SITE_LOCALES.es = {
       "description4": "Controla la calidad del aire interior en tiempo real",
       "livingRoomImageAlt": "Un perro blanco duerme junto a un purificador de aire en un salón luminoso"
     },
-    "promotion": {
-      "label": "días",
-      "label2": ":",
-      "label3": "horas",
-      "label4": "minutos",
-      "label5": "segundos",
-      "title": "Ya están aquí las ofertas de Black Friday",
-      "description": "Disfruta de más bienestar con tus favoritos de {brand} por menos,",
-      "description2": "con nuevas ofertas hasta el 30 de noviembre.",
-      "allAction": "Ver Black Friday ",
-      "countdownAriaLabel": "Tiempo restante de la promoción de Black Friday"
+    "factoryGallery": {
+      "eyebrow": "LAS PERSONAS DETRÁS DEL PROCESO",
+      "title": "Así lo hacemos",
+      "title2": "desde la primera pieza",
+      "description": "Dos fábricas ubicadas en Shenzhen, China. Especializadas en purificadores de aire para interiores, automóviles, filtros y secadores de pelo.",
+      "fact1Value": "22",
+      "fact1Label": "Máquinas de moldeo",
+      "fact2Value": "3",
+      "fact2Label": "Líneas de producción",
+      "fact3Value": "1999",
+      "fact3Label": "De confianza desde",
+      "note": "De la primera pieza a la inspección final",
+      "photoHeading": "Dentro de nuestras fábricas",
+      "photoMeta": "Historia visual · 09 imágenes",
+      "videoHeading": "Mira el proceso",
+      "photoCount": "Imágenes de fábrica · {current} de {total}",
+      "videoCount": "Vídeos de fábrica · {current} / {total}",
+      "photoPrevious": "Foto de fábrica anterior",
+      "photoNext": "Foto de fábrica siguiente",
+      "videoPrevious": "Vídeos de fábrica anteriores",
+      "videoNext": "Vídeos de fábrica siguientes",
+      "openPhoto": "Abrir la foto de fábrica seleccionada",
+      "closePhoto": "Cerrar el visor de fotos de fábrica",
+      "showPhoto": "Mostrar foto de fábrica {index}: {title}",
+      "playVideo": "Reproducir {title}",
+      "videoError": "No se pudo reproducir este vídeo. Inténtalo de nuevo.",
+      "photos": [
+        {"title": "Exposición de productos", "alt": "Exposición de productos y componentes para el cuidado del aire"},
+        {"title": "Taller de moldeo por inyección", "alt": "Un taller de moldeo por inyección con máquinas industriales"},
+        {"title": "Inspección de calidad", "alt": "Una estación de inspección de calidad en la fábrica"},
+        {"title": "Producción de filtros", "alt": "Material de filtro avanzando por una máquina de producción"},
+        {"title": "Montaje de componentes", "alt": "Una persona montando componentes en una estación de fábrica"},
+        {"title": "Zona de embalaje", "alt": "Cajas preparadas en la zona de embalaje de la fábrica"},
+        {"title": "Carga de contenedores", "alt": "Un contenedor preparado para la carga"},
+        {"title": "Detalle de envío", "alt": "Información de envío en la puerta de un contenedor"},
+        {"title": "Listos para entregar", "alt": "Cajas de productos terminados listas para su entrega"}
+      ],
+      "videos": [
+        {"title": "Presentación del producto", "alt": "Vídeo del purificador de aire y su embalaje"},
+        {"title": "Procesamiento de filtros", "alt": "Vídeo de fábrica sobre el procesamiento de componentes del filtro"},
+        {"title": "Línea de embalaje", "alt": "Vídeo de fábrica sobre el embalaje del producto final"}
+      ]
     },
     "solutions": {
       "eyebrow": "TU HOGAR. TU FORMA DE SENTIRTE BIEN.",
@@ -151,6 +178,7 @@ window.SITE_LOCALES.es = {
       "title": "Compra por categoría",
       "allAction": "Ver todo ",
       "airAlt": "Purificador de aire",
+      "petAirAlt": "Purificador de aire para mascotas",
       "hairDryerAlt": "Secador de pelo con accesorios de peinado"
     },
     "technology": {
@@ -235,7 +263,7 @@ window.SITE_LOCALES.es = {
       },
       "columns": [
         {
-          "link": "Ofertas"
+          "link": "Nuestras fábricas"
         },
         {
           "title": "Nuestras marcas",
@@ -495,13 +523,6 @@ window.SITE_LOCALES.es = {
       "copy": "Esta tienda no tramita compras ni cuentas. La suscripción Stay Informed autoriza a {brand} a guardar tu correo como contacto de Google y enviarte novedades. El formulario del pie es para consultas sobre productos y no te suscribe a comunicaciones comerciales. Puedes escribir a {contactEmail} sobre tu consulta o suscripción."
     }
   },
-  "promotion": {
-    "expired": {
-      "title": "Más bienestar. En cada estación.",
-      "description": "El evento de Black Friday ha terminado. Descubre productos para disfrutar de un hogar más cómodo.",
-      "action": "Explorar la colección"
-    }
-  },
   "technology": {
     "alts": [
       "Sustitución del filtro de un purificador de aire de {brand}",
@@ -717,6 +738,106 @@ window.SITE_LOCALES.es = {
         "Control de PM2.5 en tiempo real y pantalla de temperatura.",
         "Aviso de cambio de filtro tras 2000 horas.",
         "Funciones de iones negativos y UV opcionales."
+      ]
+    },
+    "jh01": {
+      "name": "JH01 — Purificador de aire",
+      "badge": "100 m³/h CADR",
+      "summary": "10–15 m² · Filtración HEPA H11 compacta",
+      "description": "El JH01 es un purificador compacto para habitaciones de 10–15 m², con un CADR de 100 m³/h, filtración de tres etapas y velocidades baja, media y alta.",
+      "specifications": [
+        {"label": "CADR", "value": "100 m³/h"},
+        {"label": "Flujo de aire", "value": "120 m³/h"},
+        {"label": "Superficie recomendada", "value": "10–15 m²"},
+        {"label": "Tensión nominal", "value": "220–240 V, 50–60 Hz"},
+        {"label": "Potencia máxima", "value": "47 W"},
+        {"label": "Ruido máximo", "value": "≤35–55 dB"},
+        {"label": "Dimensiones del producto", "value": "280 × 153 × 495 mm"},
+        {"label": "Peso neto / bruto", "value": "1.8 kg / 2.3 kg"}
+      ],
+      "features": [
+        "Filtración de tres etapas: prefiltro, HEPA H11 y carbón activado.",
+        "Velocidades baja, media y alta.",
+        "Temporizador de 1–8 horas.",
+        "Aviso de cambio de filtro tras 3000 horas.",
+        "Función de iones negativos opcional."
+      ]
+    },
+    "jh06-pro": {
+      "name": "JH06 Pro — Purificador de aire",
+      "badge": "300 m³/h CADR",
+      "summary": "30–50 m² · Opción de color personalizado",
+      "description": "El JH06 Pro combina un CADR de 300 m³/h con filtración HEPA H11, control de PM2.5 y pantalla de temperatura para habitaciones de 30–50 m², con pintura pulverizada en colores personalizados.",
+      "specifications": [
+        {"label": "CADR", "value": "300 m³/h"},
+        {"label": "Flujo de aire", "value": "220 m³/h"},
+        {"label": "Superficie recomendada", "value": "30–50 m²"},
+        {"label": "Color", "value": "Blanco"},
+        {"label": "Material", "value": "ABS"},
+        {"label": "Tensión nominal", "value": "220–240 V, 50–60 Hz"},
+        {"label": "Potencia máxima", "value": "≤40 W"},
+        {"label": "Ruido máximo", "value": "≤35 dB"},
+        {"label": "Dimensiones del producto", "value": "330 × 200 × 630 mm"},
+        {"label": "Dimensiones del embalaje", "value": "375 × 238 × 670 mm"},
+        {"label": "Peso neto / bruto", "value": "4.5 kg / 5.1 kg"}
+      ],
+      "features": [
+        "Filtración de tres etapas: prefiltro, HEPA H11 y carbón activado.",
+        "Velocidades de aire: descanso, media y alta.",
+        "Temporizador de 1–8 horas.",
+        "Aviso de cambio de filtro tras 2000 horas.",
+        "Control de PM2.5 en tiempo real y pantalla de temperatura.",
+        "Función de iones negativos incluida; esterilización UV opcional.",
+        "Pintura pulverizada disponible para colores personalizados."
+      ]
+    },
+    "jh12": {
+      "name": "JH12 — Purificador de aire",
+      "badge": "300 m³/h CADR",
+      "summary": "40–60 m² · Pantalla LCD y UVC",
+      "description": "El JH12 combina un CADR de 300 m³/h con pantalla táctil LCD, control de PM2.5, esterilización UVC y mando a distancia para espacios de 40–60 m².",
+      "specifications": [
+        {"label": "CADR", "value": "300 m³/h"},
+        {"label": "Flujo de aire", "value": "350 m³/h"},
+        {"label": "Superficie recomendada", "value": "40–60 m²"},
+        {"label": "Tensión nominal", "value": "AC 220–240 V, 50–60 Hz"},
+        {"label": "Potencia máxima", "value": "47 W"},
+        {"label": "Nivel de ruido", "value": "24–50 dB"},
+        {"label": "Dimensiones del producto", "value": "370 × 180 × 567 mm"},
+        {"label": "Dimensiones del embalaje", "value": "440 × 250 × 665 mm"},
+        {"label": "Peso neto / bruto", "value": "4.5 kg / 5 kg"}
+      ],
+      "features": [
+        "Pantalla digital LCD con control táctil de encendido, temporizador, modo, iones negativos, esterilización UV y velocidad.",
+        "Pantallas de PM2.5 y temperatura interior con indicador de calidad del aire en tres colores.",
+        "Filtro compuesto eficiente con capas HEPA de 40 mm, carbón y PCO.",
+        "Velocidades de descanso, media y alta con modo de descanso muy silencioso.",
+        "Temporizador de 1–12 horas y aviso de cambio del filtro HEPA tras 3000 horas.",
+        "Mando a distancia inalámbrico, motor de cobre grande, UVC de 6 W, cierre magnético de la puerta frontal e interruptor de seguridad de la cubierta frontal."
+      ]
+    },
+    "jh16": {
+      "name": "JH16 — Purificador de aire",
+      "badge": "300 m³/h CADR",
+      "summary": "30–65 m² · Función de humidificación",
+      "description": "El JH16 combina un CADR de 300 m³/h con filtración HEPA H11, función de humidificación y temporizador de 1–12 horas para espacios de hasta 65 m².",
+      "specifications": [
+        {"label": "CADR", "value": "300 m³/h"},
+        {"label": "Flujo de aire", "value": "330 m³/h"},
+        {"label": "Superficie recomendada", "value": "30–65 m²"},
+        {"label": "Tensión nominal", "value": "AC 110–120 / 220–240 V, 50–60 Hz"},
+        {"label": "Potencia máxima", "value": "47 W"},
+        {"label": "Ruido máximo", "value": "≤35–55 dB"},
+        {"label": "Dimensiones del producto", "value": "287 × 287 × 596 mm"},
+        {"label": "Dimensiones del embalaje", "value": "330 × 330 × 630 mm"},
+        {"label": "Peso neto / bruto", "value": "4.5 kg / 5.2 kg"}
+      ],
+      "features": [
+        "Filtración de tres etapas: prefiltro, HEPA H11 y carbón activado.",
+        "Velocidades de aire: descanso, media y alta.",
+        "Temporizador de 1–12 horas y aviso de cambio del filtro HEPA tras 3000 horas.",
+        "Función de humidificación.",
+        "Funciones de iones negativos y UVC opcionales."
       ]
     },
     "hair-dryer-red": {
