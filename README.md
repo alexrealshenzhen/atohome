@@ -51,8 +51,8 @@ python -m http.server 4173
 
 Stay Informed 邮件订阅将邮箱保存到 `info.atohome@gmail.com` 的 Google 通讯录，并加入 `atohome Subscribers` 标签。只有 Google 脚本确认保存后才显示成功。未配置 `newsletter.endpoint` 时订阅明确未开放；后续邮件由运营人员在 Gmail 发送，退订请求通过联系邮箱人工处理。
 
-页尾为需求留言：产品类别、配置需求、联系渠道三组均可多选，且至少勾选一个联系渠道；邮箱、所选渠道的账号或号码、以及 “Others (Enter below)” 都可选填，留言最多 2000 字。填写邮箱时用作回复地址，未填写时不设置邮件回复地址。Google 脚本验证固定选项后，将填写内容汇总到一封邮件并发送至 `info.atohome@gmail.com`，不添加到订阅名单。`inquiry.endpoint` 与 `newsletter.endpoint` 共用同一个 Apps Script 地址；须先确认 Web App 已更新至 v4，避免旧脚本拒绝选填邮箱或联系方式。两种表单共用受来源和随机请求 ID 校验的传输。更新部署与验收步骤见 [Google 表单接入](google-apps-script/README.md)，无需邮箱密码、SMTP、数据库或独立服务器。
+页尾需求表单按三列显示选项。产品包括 Indoor Air Purifier、Pet Air Purifier、Car Air Purifier、Hair Dryer、Filters & Accessories；配置为 WiFi、N-ion、UVC，两组可多选或留空。第 3 个问题内邮箱必填，WhatsApp、Wechat、Line、Tel、Facebook、Telegram 六种渠道可额外选择一种，也可通过清除按钮取消；选择后必须填写非空账号或号码，最多 200 字。“Others (Enter below)” 始终可填写，选填、最多 2000 字。Google 脚本将所选需求、联系方式和留言汇总到一封邮件发送至 `info.atohome@gmail.com`，访客邮箱用作回复地址，不添加到订阅名单。`inquiry.endpoint` 与 `newsletter.endpoint` 共用同一个 Apps Script 地址，须先更新 Web App 至 v5 后再发布前端。两种表单共用受来源和随机请求 ID 校验的传输。更新部署与验收步骤见 [Google 表单接入](google-apps-script/README.md)。
 
-当前前端留言表单复用 `newsletter.endpoint` 指向的 Google Web App；脚本更新到 v4 后使用现有 `/exec` 地址即可，无需新增 OAuth 权限。
+当前前端留言表单复用 `newsletter.endpoint` 指向的 Google Web App；脚本更新到 v5 后使用现有 `/exec` 地址即可，无需新增 OAuth 权限。
 
 素材来源记录于 `assets/asset-sources.json`。品牌、字体和图片权利归原权利人，商用前须确认授权。

@@ -107,50 +107,56 @@
   <div>
     <form class="inquiry-form footer-form" data-inquiry novalidate aria-describedby="inquiry-feedback">
       <fieldset class="inquiry-topics" data-inquiry-group="product" aria-describedby="inquiry-feedback"><legend><!--copy:copy.footer.inquiry.productLabel--></legend>
-        <label class="inquiry-option"><input type="checkbox" name="product" value="air_purifier" data-inquiry-option><span><!--copy:copy.footer.inquiry.products.airPurifier--></span></label>
+        <label class="inquiry-option"><input type="checkbox" name="product" value="indoor_air_purifier" data-inquiry-option><span><!--copy:copy.footer.inquiry.products.indoorAirPurifier--></span></label>
+        <label class="inquiry-option"><input type="checkbox" name="product" value="pet_air_purifier" data-inquiry-option><span><!--copy:copy.footer.inquiry.products.petAirPurifier--></span></label>
         <label class="inquiry-option"><input type="checkbox" name="product" value="car_air_purifier" data-inquiry-option><span><!--copy:copy.footer.inquiry.products.carAirPurifier--></span></label>
         <label class="inquiry-option"><input type="checkbox" name="product" value="hair_dryer" data-inquiry-option><span><!--copy:copy.footer.inquiry.products.hairDryer--></span></label>
         <label class="inquiry-option"><input type="checkbox" name="product" value="filters_accessories" data-inquiry-option><span><!--copy:copy.footer.inquiry.products.filtersAccessories--></span></label>
       </fieldset>
       <fieldset class="inquiry-topics" data-inquiry-group="configuration" aria-describedby="inquiry-feedback"><legend><!--copy:copy.footer.inquiry.configurationLabel--></legend>
         <label class="inquiry-option"><input type="checkbox" name="configuration" value="wifi" data-inquiry-option><span><!--copy:copy.footer.inquiry.configurations.wifi--></span></label>
-        <label class="inquiry-option"><input type="checkbox" name="configuration" value="negative_ion" data-inquiry-option><span><!--copy:copy.footer.inquiry.configurations.negativeIon--></span></label>
-        <label class="inquiry-option"><input type="checkbox" name="configuration" value="uv_functions" data-inquiry-option><span><!--copy:copy.footer.inquiry.configurations.uvFunctions--></span></label>
+        <label class="inquiry-option"><input type="checkbox" name="configuration" value="n_ion" data-inquiry-option><span><!--copy:copy.footer.inquiry.configurations.nIon--></span></label>
+        <label class="inquiry-option"><input type="checkbox" name="configuration" value="uvc" data-inquiry-option><span><!--copy:copy.footer.inquiry.configurations.uvc--></span></label>
       </fieldset>
       <fieldset class="inquiry-topics" data-inquiry-group="messenger" aria-describedby="inquiry-feedback"><legend><!--copy:copy.footer.inquiry.messengerLabel--></legend>
-        <label class="inquiry-option"><input type="checkbox" name="messenger" value="wechat" data-inquiry-option><span><!--copy:copy.footer.inquiry.messengers.wechat--></span></label>
-        <label class="inquiry-option"><input type="checkbox" name="messenger" value="whatsapp" data-inquiry-option><span><!--copy:copy.footer.inquiry.messengers.whatsapp--></span></label>
-        <label class="inquiry-option"><input type="checkbox" name="messenger" value="email" data-inquiry-option><span><!--copy:copy.footer.inquiry.messengers.email--></span></label>
-        <label class="inquiry-option"><input type="checkbox" name="messenger" value="tel" data-inquiry-option><span><!--copy:copy.footer.inquiry.messengers.tel--></span></label>
-        <label class="inquiry-option"><input type="checkbox" name="messenger" value="facebook" data-inquiry-option><span><!--copy:copy.footer.inquiry.messengers.facebook--></span></label>
-        <label class="inquiry-option"><input type="checkbox" name="messenger" value="telegram" data-inquiry-option><span><!--copy:copy.footer.inquiry.messengers.telegram--></span></label>
         <label class="inquiry-label" for="inquiry-email"><!--copy:copy.footer.inquiry.emailLabel--></label>
-        <input id="inquiry-email" name="email" type="email" autocomplete="email" maxlength="254" aria-describedby="inquiry-email-note inquiry-feedback" data-config-placeholder="ui.shared.emailPlaceholder">
+        <input id="inquiry-email" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="inquiry-email-note inquiry-feedback" data-config-placeholder="ui.shared.emailPlaceholder">
         <small id="inquiry-email-note"><!--copy:copy.footer.inquiry.emailNote--></small>
+        <label class="inquiry-option"><input type="radio" name="messenger" value="whatsapp" data-inquiry-option><span><!--copy:copy.footer.inquiry.messengers.whatsapp--></span></label>
+        <label class="inquiry-option"><input type="radio" name="messenger" value="wechat" data-inquiry-option><span><!--copy:copy.footer.inquiry.messengers.wechat--></span></label>
+        <label class="inquiry-option"><input type="radio" name="messenger" value="line" data-inquiry-option><span><!--copy:copy.footer.inquiry.messengers.line--></span></label>
+        <label class="inquiry-option"><input type="radio" name="messenger" value="tel" data-inquiry-option><span><!--copy:copy.footer.inquiry.messengers.tel--></span></label>
+        <label class="inquiry-option"><input type="radio" name="messenger" value="facebook" data-inquiry-option><span><!--copy:copy.footer.inquiry.messengers.facebook--></span></label>
+        <label class="inquiry-option"><input type="radio" name="messenger" value="telegram" data-inquiry-option><span><!--copy:copy.footer.inquiry.messengers.telegram--></span></label>
+        <button id="inquiry-clear-contact" class="inline-link inquiry-clear-contact" type="button" hidden data-config-text="copy.footer.inquiry.clearContact"></button>
         <div class="inquiry-contact" data-inquiry-contact="wechat" hidden>
           <label class="inquiry-label" for="inquiry-contact-wechat"><!--copy:copy.footer.inquiry.contactDetails.wechat--></label>
-          <input id="inquiry-contact-wechat" name="contactDetailsWechat" type="text" maxlength="200" autocomplete="off" disabled aria-describedby="inquiry-feedback">
+          <input id="inquiry-contact-wechat" name="contactDetailsWechat" type="text" maxlength="200" autocomplete="off" disabled required aria-describedby="inquiry-feedback">
         </div>
         <div class="inquiry-contact" data-inquiry-contact="whatsapp" hidden>
           <label class="inquiry-label" for="inquiry-contact-whatsapp"><!--copy:copy.footer.inquiry.contactDetails.whatsapp--></label>
-          <input id="inquiry-contact-whatsapp" name="contactDetailsWhatsapp" type="tel" maxlength="200" autocomplete="tel" disabled aria-describedby="inquiry-feedback">
+          <input id="inquiry-contact-whatsapp" name="contactDetailsWhatsapp" type="tel" maxlength="200" autocomplete="tel" disabled required aria-describedby="inquiry-feedback">
+        </div>
+        <div class="inquiry-contact" data-inquiry-contact="line" hidden>
+          <label class="inquiry-label" for="inquiry-contact-line"><!--copy:copy.footer.inquiry.contactDetails.line--></label>
+          <input id="inquiry-contact-line" name="contactDetailsLine" type="text" maxlength="200" autocomplete="off" disabled required aria-describedby="inquiry-feedback">
         </div>
         <div class="inquiry-contact" data-inquiry-contact="tel" hidden>
           <label class="inquiry-label" for="inquiry-contact-tel"><!--copy:copy.footer.inquiry.contactDetails.tel--></label>
-          <input id="inquiry-contact-tel" name="contactDetailsTel" type="tel" maxlength="200" autocomplete="tel" disabled aria-describedby="inquiry-feedback">
+          <input id="inquiry-contact-tel" name="contactDetailsTel" type="tel" maxlength="200" autocomplete="tel" disabled required aria-describedby="inquiry-feedback">
         </div>
         <div class="inquiry-contact" data-inquiry-contact="facebook" hidden>
           <label class="inquiry-label" for="inquiry-contact-facebook"><!--copy:copy.footer.inquiry.contactDetails.facebook--></label>
-          <input id="inquiry-contact-facebook" name="contactDetailsFacebook" type="text" maxlength="200" autocomplete="off" disabled aria-describedby="inquiry-feedback">
+          <input id="inquiry-contact-facebook" name="contactDetailsFacebook" type="text" maxlength="200" autocomplete="off" disabled required aria-describedby="inquiry-feedback">
         </div>
         <div class="inquiry-contact" data-inquiry-contact="telegram" hidden>
           <label class="inquiry-label" for="inquiry-contact-telegram"><!--copy:copy.footer.inquiry.contactDetails.telegram--></label>
-          <input id="inquiry-contact-telegram" name="contactDetailsTelegram" type="text" maxlength="200" autocomplete="off" disabled aria-describedby="inquiry-feedback">
+          <input id="inquiry-contact-telegram" name="contactDetailsTelegram" type="text" maxlength="200" autocomplete="off" disabled required aria-describedby="inquiry-feedback">
         </div>
       </fieldset>
-      <div id="inquiry-message-box" class="inquiry-message" hidden>
+      <div id="inquiry-message-box" class="inquiry-message">
         <label class="inquiry-label" for="inquiry-message"><!--copy:copy.footer.inquiry.messageLabel--></label>
-        <textarea id="inquiry-message" name="message" rows="5" maxlength="2000" disabled aria-describedby="inquiry-counter inquiry-feedback" data-config-placeholder="copy.footer.inquiry.messagePlaceholder"></textarea>
+        <textarea id="inquiry-message" name="message" rows="4" maxlength="2000" aria-describedby="inquiry-counter inquiry-feedback" data-config-placeholder="copy.footer.inquiry.messagePlaceholder"></textarea>
         <span id="inquiry-counter" class="inquiry-counter" aria-live="polite"></span>
       </div>
       <label class="inquiry-honeypot" aria-hidden="true"><!--copy:ui.newsletter.honeypot--><input type="text" name="website" tabindex="-1" autocomplete="off"></label>

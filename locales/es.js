@@ -271,37 +271,40 @@ window.SITE_LOCALES.es = {
       "inquiry": {
         "title": "Cuéntanos qué necesitas.",
         "description": "Comparte tus ideas y déjanos un mensaje.",
-        "emailLabel": "Correo electrónico (opcional)",
-        "emailNote": "Opcional. Si lo indicas, podremos responderte a esta dirección.",
+        "emailLabel": "Correo electrónico (obligatorio)",
+        "emailNote": "También puedes elegir un medio de contacto a continuación.",
         "productLabel": "¿Qué categoría y modelo de producto te interesan?",
         "products": {
-          "airPurifier": "Purificador de aire",
+          "indoorAirPurifier": "Purificador de aire para interiores",
+          "petAirPurifier": "Purificador de aire para mascotas",
           "carAirPurifier": "Purificador de aire para coche",
           "hairDryer": "Secador de pelo",
           "filtersAccessories": "Filtros y accesorios"
         },
-        "configurationLabel": "¿Cuáles son tus requisitos de configuración? WiFi, iones negativos y funciones UV están disponibles como opciones.",
+        "configurationLabel": "¿Cuáles son tus requisitos de configuración?",
         "configurations": {
           "wifi": "WiFi",
-          "negativeIon": "Iones negativos",
-          "uvFunctions": "Funciones UV"
+          "nIon": "N-ion",
+          "uvc": "UVC"
         },
         "messengerLabel": "¿Qué medio prefieres para que nos pongamos en contacto contigo?",
         "messengers": {
-          "wechat": "Wechat",
           "whatsapp": "WhatsApp",
-          "email": "Correo electrónico",
+          "wechat": "Wechat",
+          "line": "Line",
           "tel": "Teléfono",
           "facebook": "Facebook",
           "telegram": "Telegram"
         },
         "contactDetails": {
-          "wechat": "Datos de contacto de Wechat (opcional)",
-          "whatsapp": "Número de WhatsApp (opcional)",
-          "tel": "Número de teléfono (opcional)",
-          "facebook": "Perfil o nombre de usuario de Facebook (opcional)",
-          "telegram": "Nombre de usuario o número de Telegram (opcional)"
+          "wechat": "ID de Wechat",
+          "whatsapp": "Número de WhatsApp",
+          "line": "ID de Line",
+          "tel": "Número de teléfono",
+          "facebook": "Perfil o nombre de usuario de Facebook",
+          "telegram": "Nombre de usuario o número de Telegram"
         },
+        "clearContact": "Borrar selección",
         "messageLabel": "Otros (escribe abajo)",
         "messagePlaceholder": "Comparte tus ideas y déjanos un mensaje.",
         "action": "Enviar mensaje",
@@ -436,7 +439,7 @@ window.SITE_LOCALES.es = {
       "sending": "Enviando tu mensaje…",
       "success": "Tu mensaje se ha enviado. Gracias por compartir tus requisitos.",
       "invalidEmail": "Introduce un correo válido.",
-      "selectContact": "Selecciona al menos un medio de contacto antes de enviar.",
+      "invalidContact": "Introduce los datos del medio de contacto elegido (máximo 200 caracteres).",
       "tooLong": "Tu mensaje debe tener un máximo de 2000 caracteres.",
       "invalid": "Revisa tu correo, la consulta seleccionada y el mensaje.",
       "unavailable": "El envío de mensajes aún no está disponible. Escríbenos a info.atohome@gmail.com.",

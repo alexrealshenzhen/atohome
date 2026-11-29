@@ -4,16 +4,16 @@
   const form = document.querySelector('[data-inquiry]');
   const email = form.elements.email;
   const editor = form.elements.message;
-  const messageBox = document.querySelector('#inquiry-message-box');
   const feedback = document.querySelector('#inquiry-feedback');
   const button = form.querySelector('[type=submit]');
   const counter = document.querySelector('#inquiry-counter');
   const groups = [...form.querySelectorAll('[data-inquiry-group]')];
-  const checkboxes = [...form.querySelectorAll('[data-inquiry-option]')];
+  const options = [...form.querySelectorAll('[data-inquiry-option]')];
+  const clearContact = document.querySelector('#inquiry-clear-contact');
   const contactFields = [...form.querySelectorAll('[data-inquiry-contact]')].map(group => ({
     group,
     input: group.querySelector('input'),
-    option: checkboxes.find(input => input.value === group.dataset.inquiryContact),
+    option: options.find(input => input.value === group.dataset.inquiryContact),
   }));
   let pending = false;
   let messageKey = '';
@@ -29,11 +29,11 @@
   }
 
   function render() {
-    const hasSelection = checkboxes.some(input => input.checked);
-    messageBox.hidden = !hasSelection;
-    editor.disabled = !hasSelection || pending;
+    editor.disabled = pending;
     email.readOnly = pending;
-    checkboxes.forEach(input => {input.disabled = pending;});
+    options.forEach(input => {input.disabled = pending;});
+    clearContact.hidden = !contactFields.some(({option}) => option.checked);
+    clearContact.disabled = pending;
     contactFields.forEach(({group, input, option}) => {
       const selected = option.checked;
       group.hidden = !selected;
@@ -58,9 +58,20 @@
   form.addEventListener('input', event => {
     if (pending) return;
     event.target.removeAttribute('aria-invalid');
-    if (event.target.type === 'checkbox') checkboxes.forEach(input => input.removeAttribute('aria-invalid'));
+    if (event.target.type === 'radio') contactFields.forEach(({input}) => input.removeAttribute('aria-invalid'));
     notice('');
     render();
+  });
+
+  clearContact.addEventListener('click', () => {
+    if (pending) return;
+    contactFields.forEach(({option, input}) => {
+      option.checked = false;
+      input.removeAttribute('aria-invalid');
+    });
+    notice('');
+    render();
+    contactFields[0].option.focus();
   });
 
   form.addEventListener('submit', event => {
@@ -70,10 +81,14 @@
     if (!url) return notice('unavailable');
     if (!window.isSecureContext || !window.crypto?.getRandomValues) return notice('secureContext', true);
     email.value = email.value.trim();
-    if (email.value && !email.validity.valid) return invalid('invalidEmail', email);
+    if (!email.validity.valid) return invalid('invalidEmail', email);
     const selections = Object.fromEntries(groups.map(group => [group.dataset.inquiryGroup,
       [...group.querySelectorAll(':checked')].map(input => input.value)]));
-    if (!selections.messenger.length) return notice('selectContact', true);
+    const contact = contactFields.find(({option}) => option.checked);
+    if (contact) {
+      contact.input.value = contact.input.value.trim();
+      if (!contact.input.value || contact.input.value.length > contact.input.maxLength || /[\x00-\x1f\x7f]/.test(contact.input.value)) return invalid('invalidContact', contact.input);
+    }
     const contactDetails = Object.fromEntries(contactFields
       .filter(({option}) => option.checked)
       .map(({group, input}) => [group.dataset.inquiryContact, input.value.trim()]));

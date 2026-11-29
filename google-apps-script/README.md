@@ -1,10 +1,10 @@
 # Google 表单接入：订阅与需求留言
 
-## 页尾多选需求留言
+## 页尾需求留言
 
-页尾需求留言与 Stay Informed 订阅独立。产品、配置、联系渠道三组复选框都可多选，但联系渠道至少选择一项；联系渠道包括 Wechat、WhatsApp、Email、Tel、Facebook 和 Telegram。邮箱和渠道账号都可选填；填写邮箱时用作回复地址，否则省略邮件的 `replyTo` 字段。留言标题为 Others (Enter below)，留言可选、最多 2000 字；已选项、填写的联系方式和留言一起通过 MailApp 发到固定的 `info.atohome@gmail.com`。不写通讯录、不发给访客、不自动订阅。
+产品和配置按三列排列、允许多选或留空。产品为 Indoor Air Purifier、Pet Air Purifier、Car Air Purifier、Hair Dryer、Filters & Accessories；配置为 WiFi、N-ion、UVC。第 3 个问题内的邮箱必填，并用作邮件 `replyTo`；额外即时通讯渠道可选一种：WhatsApp、Wechat、Line、Tel、Facebook、Telegram，可清除选择。选中渠道后，其账号或号码必须非空、最多 200 字。Others (Enter below) 始终可填写，选填、最多 2000 字。所有需求、联系方式和留言通过 MailApp 汇总成一封邮件发到固定的 `info.atohome@gmail.com`。不写通讯录、不发给访客、不自动订阅。
 
-前端 POST 的 `selections` 为三个数组组成的 JSON：`product`、`configuration`、`messenger`；`contactDetails` 传递已选择渠道填写的可选联系方式。服务端校验固定选项 ID、拒绝重复或未知选项和格式错误的联系方式，并要求至少选择一个联系渠道；产品、配置、邮箱、账号和留言值都可以留空。邮件只使用服务端白名单中的英文标签，不接受客户端指定收件人。该请求使用 v4；旧 v3 会拒绝缺少邮箱或渠道联系方式的请求，旧单选 `topic` 协议已删除，不保留回退。
+前端 POST 的 `selections` 为三个数组组成的 JSON：`product`、`configuration`、`messenger`，其中 messenger 只能有 0 或 1 项。`contactDetails` 的键必须与所选渠道完全对应，选择后校验非空，不能夹带未选中的联系方式。产品、配置、留言均可留空，仅填写有效邮箱即可提交。邮件使用服务端白名单中的英文标签，不接受客户端指定收件人。v5 不再接受原 `air_purifier`、`negative_ion`、`uv_functions` 或 messenger 中的 `email` 选项；新前端与 v5 需同步发布，不保留旧协议回退。
 
 ### 更新现有 Google 项目
 
@@ -12,15 +12,17 @@
 2. 清单 `appsscript.json` 与已有留言版本相同；多选更新不新增权限。若此前尚未授权 MailApp，再使用本目录清单启用 `https://www.googleapis.com/auth/script.send_mail`。
 3. 在编辑器运行 **setupInquiry**，核对账号和剩余发送配额，必要时完成 Google 授权。此步骤不发送测试邮件或改动联系人。
 4. 进入 **部署 → 管理部署 → 编辑现有网络应用 → 选择新版本 → 部署**。执行身份保持“我”，访问权限保持“任何人”。更新现有部署可保留原 `/exec` 地址；仅保存编辑器代码不会更新线上版本。
-5. 打开该 `/exec` 地址并追加 `?action=inquiry-health`，应显示 **`atohome inquiry v4 ready`**。若显示较旧版本，只更新了编辑器、尚未将新代码发布至该 Web App；若 unavailable，则需检查执行账号或授权。
-6. 健康检查通过后部署前端。`inquiry.endpoint` 会复用 `newsletter.endpoint` 指向的同一 Apps Script 地址；发布前先确认该地址的健康检查显示 v4，避免向旧版本提交选填字段。
+5. 打开该 `/exec` 地址并追加 `?action=inquiry-health`，应显示 **`atohome inquiry v5 ready`**。若显示较旧版本，只更新了编辑器、尚未将新代码发布至该 Web App；若 unavailable，则需检查执行账号或授权。
+6. 健康检查通过后部署前端。`inquiry.endpoint` 复用 `newsletter.endpoint` 指向的同一 Apps Script 地址；v5 新增的产品和 Line 选项会被旧服务端拒绝，必须先更新脚本再发布 Pages。
 
 本机没有 Google 项目部署凭据；GitHub 推送只发布前端，不会更新 Apps Script。请在自己的 Google 账号完成以上授权，不要分享密码或 OAuth 令牌。
 
 ### 留言验收
 
-- 留下账号、邮箱或消息任一项后提交；确认所有字段都留空时明确拒绝。选择多个选项时，确认收件箱正文汇总全部选择和已填写联系方式，有填写邮箱时将其作为回复地址。
-- 任一选项被勾选后出现唯一留言框；取消全部选择后隐藏，再次勾选保留草稿。至少选择一项；空留言可提交，2000 字可提交，2001 字拒绝。选项本身不占用留言的 2000 字额度。
+- 邮箱为空或格式无效时拒绝。仅填写有效邮箱可以提交；产品、配置和即时通讯渠道都可留空。
+- 六种即时通讯渠道最多选择一种；选中时必须填写账号或号码，纯空白拒绝；清除选择后不提交隐藏的旧账号草稿。
+- 产品、配置可多选；确认邮件汇总 Indoor / Pet / Car Air Purifier、N-ion、UVC 和新增 Line 等所选标签及联系方式。
+- Others 留言框始终可填写；空留言可提交，2000 字可提交，2001 字拒绝，选项不占用留言的 2000 字额度。
 - 页面仅在 Google 返回 `sent` 后显示成功；失败或超时保留草稿，不根据 iframe 加载完成推断成功。
 - 同一邮箱一分钟内限制重复请求；实际邮件配额从 MailApp 查询，配额不足明确返回上限提示。公开端点不接受客户端指定收件人。
 - 确认页尾留言未新增订阅联系人，原 Stay Informed 订阅仍可使用。

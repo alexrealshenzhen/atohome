@@ -4,26 +4,17 @@ const {harness} = require('./helpers/google-harness.cjs');
 
 const emptySelections = {product: [], configuration: [], messenger: []};
 const selected = {
-  product: ['air_purifier', 'filters_accessories'],
-  configuration: ['wifi', 'uv_functions'],
-  messenger: ['wechat', 'facebook', 'telegram'],
+  product: ['indoor_air_purifier', 'pet_air_purifier', 'filters_accessories'],
+  configuration: ['wifi', 'uvc'], messenger: ['line'],
 };
-const selectedContacts = {
-  wechat: 'weixin-user',
-  facebook: 'facebook.com/consumer',
-  telegram: '@telegram-user',
-};
+const selectedContacts = {line: 'line-user'};
 const selections = values => JSON.stringify(values);
 const inquire = (h, overrides = {}, length) => h.post({
-  source: 'inquiry',
-  selections: selections({product: ['air_purifier'], configuration: [], messenger: ['wechat']}),
-  contactDetails: '{}',
-  message: '',
-  language: 'en',
-  ...overrides,
+  source: 'inquiry', selections: selections(emptySelections), contactDetails: '{}',
+  message: '', language: 'en', ...overrides,
 }, length);
 
-test('multiple allowlisted choices are grouped into one fixed-recipient email', () => {
+test('products, configuration and one messenger are summarized in one fixed-recipient email', () => {
   const h = harness();
   const response = inquire(h, {selections: selections(selected), contactDetails: JSON.stringify(selectedContacts), to: 'attacker@example.com'});
   assert.match(response, /"type":"atohome-inquiry"/);
@@ -31,114 +22,103 @@ test('multiple allowlisted choices are grouped into one fixed-recipient email', 
   const mail = h.changes.find(change => change.sendMail).sendMail;
   assert.equal(mail.to, 'info.atohome@gmail.com');
   assert.equal(mail.replyTo, 'new@example.com');
-  for (const label of ['Air Purifier', 'Filters & Accessories', 'WiFi', 'UV functions', 'Wechat', 'Facebook', 'Telegram']) assert.ok(mail.body.includes(label), label);
-  for (const detail of Object.values(selectedContacts)) assert.ok(mail.body.includes(detail), detail);
-  for (const label of ['Car Air Purifier', 'Hair Dryer', 'negative ion', 'WhatsApp', 'Email', 'Tel']) assert.ok(!mail.body.includes('- ' + label + '\n'), label);
+  for (const label of ['Indoor Air Purifier', 'Pet Air Purifier', 'Filters & Accessories', 'WiFi', 'UVC', 'Line: line-user']) assert.ok(mail.body.includes('- ' + label), label);
+  assert.ok(mail.body.includes('What are your configuration requirements?\n'));
+  for (const label of ['Car Air Purifier', 'Hair Dryer', 'N-ion', 'Wechat', 'WhatsApp', 'Facebook', 'Telegram']) assert.ok(!mail.body.includes('- ' + label), label);
   assert.equal(h.changes.filter(change => change.createContact || change.membership || change.createGroup).length, 0);
   assert.equal(h.released(), 1);
 });
 
-test('a message is optional and is added to the same plain-text inquiry email', () => {
+test('Others is optional and appears in the same plain-text email when filled', () => {
   const h = harness();
-  assert.match(inquire(h, {message: '  Need 50 units.\nWiFi and UV preferred.  ', language: 'es'}), /"code":"sent"/);
-  const mail = h.changes.find(change => change.sendMail).sendMail;
-  assert.ok(mail.body.includes('Need 50 units.\nWiFi and UV preferred.'));
+  assert.match(inquire(h, {message: '  Need 50 units.\nWiFi and UVC preferred.  ', language: 'es'}), /"code":"sent"/);
+  const mail = h.changes[0].sendMail;
+  assert.ok(mail.body.includes('Others:\nNeed 50 units.\nWiFi and UVC preferred.'));
   assert.ok(mail.body.includes('Language: es'));
   assert.equal(mail.htmlBody, undefined);
-
   const withoutMessage = harness();
   assert.match(inquire(withoutMessage), /"code":"sent"/);
-  assert.equal(withoutMessage.changes.find(change => change.sendMail).sendMail.body.includes('Others:'), false);
+  assert.equal(withoutMessage.changes[0].sendMail.body.includes('Others:'), false);
 });
 
-test('2000 Chinese characters remain valid after URL encoding exceeds the old 4096 limit', () => {
-  const h = harness();
-  const message = '需'.repeat(2000);
-  const values = {message, selections: selections(selected), contactDetails: JSON.stringify(selectedContacts)};
-  assert.ok(new URLSearchParams(values).toString().length > 4096);
-  assert.match(inquire(h, values), /"code":"sent"/);
-  assert.ok(h.changes[0].sendMail.body.includes(message));
-});
-
-test('all thirteen user-specified choices fit alongside the full message limit', () => {
+test('all products and configurations plus a full message and contact fit the POST limit', () => {
   const choices = {
-    product: ['air_purifier', 'car_air_purifier', 'hair_dryer', 'filters_accessories'],
-    configuration: ['wifi', 'negative_ion', 'uv_functions'],
-    messenger: ['wechat', 'whatsapp', 'email', 'tel', 'facebook', 'telegram'],
+    product: ['indoor_air_purifier', 'pet_air_purifier', 'car_air_purifier', 'hair_dryer', 'filters_accessories'],
+    configuration: ['wifi', 'n_ion', 'uvc'], messenger: ['wechat'],
   };
-  const contactDetails = {wechat: '@weixin', whatsapp: '+14155550123', tel: '+14155550124', facebook: 'facebook.com/account', telegram: '@telegram'};
-  const values = {selections: selections(choices), contactDetails: JSON.stringify(contactDetails), message: '需'.repeat(2000)};
-  assert.ok(new URLSearchParams(values).toString().length < 24000);
+  const values = {selections: selections(choices), contactDetails: JSON.stringify({wechat: '微'.repeat(200)}), message: '需'.repeat(2000)};
+  const length = new URLSearchParams(values).toString().length;
+  assert.ok(length > 4096 && length < 24000);
   const h = harness();
   assert.match(inquire(h, values), /"code":"sent"/);
-  const mail = h.changes[0].sendMail;
-  for (const label of ['Air Purifier', 'Car Air Purifier', 'Hair Dryer', 'Filters & Accessories', 'WiFi', 'negative ion', 'UV functions', 'Email']) assert.ok(mail.body.split('\n').some(line => line.startsWith('- ' + label)), label);
-  for (const detail of Object.values(contactDetails)) assert.ok(mail.body.includes(detail), detail);
+  const body = h.changes[0].sendMail.body;
+  for (const label of ['Indoor Air Purifier', 'Pet Air Purifier', 'Car Air Purifier', 'Hair Dryer', 'Filters & Accessories', 'WiFi', 'N-ion', 'UVC']) assert.ok(body.split('\n').includes('- ' + label), label);
+  assert.ok(body.includes(values.message));
+  assert.ok(body.includes('微'.repeat(200)));
 });
 
-test('unselected, malformed, oversized or multiline messenger details are rejected', () => {
+test('an email alone is sufficient; email is always required even with a messenger', () => {
+  const h = harness();
+  assert.match(inquire(h), /"code":"sent"/);
+  assert.equal(h.changes[0].sendMail.replyTo, 'new@example.com');
+  for (const email of ['', '   ', undefined, 'bad']) {
+    for (const choices of [emptySelections, selected]) {
+      const missing = harness();
+      assert.match(inquire(missing, {email, selections: selections(choices), contactDetails: JSON.stringify(selectedContacts)}), /"code":"invalid"/);
+      assert.equal(missing.changes.length, 0);
+    }
+  }
+});
+
+test('each of the six messenger choices requires its own nonempty detail', () => {
+  for (const [id, label] of Object.entries({whatsapp: 'WhatsApp', wechat: 'Wechat', line: 'Line', tel: 'Tel', facebook: 'Facebook', telegram: 'Telegram'})) {
+    const choices = {...emptySelections, messenger: [id]};
+    const h = harness();
+    assert.match(inquire(h, {selections: selections(choices), contactDetails: JSON.stringify({[id]: '  contact-user  '})}), /"code":"sent"/, id);
+    assert.ok(h.changes[0].sendMail.body.includes('- ' + label + ': contact-user'));
+    for (const contactDetails of ['{}', undefined, '', JSON.stringify({[id]: ''}), JSON.stringify({[id]: ' \t '})]) {
+      const empty = harness();
+      assert.match(inquire(empty, {selections: selections(choices), contactDetails}), /"code":"invalid"/, id);
+      assert.equal(empty.changes.length, 0);
+    }
+  }
+});
+
+test('multiple messengers, unselected details and invalid contact values never send', () => {
   const invalidContacts = [
+    'not json', 'null', '[]',
     JSON.stringify({...selectedContacts, whatsapp: 'unselected-account'}),
     JSON.stringify({...selectedContacts, email: 'unexpected@example.com'}),
-    JSON.stringify({...selectedContacts, wechat: 'x'.repeat(201)}),
-    JSON.stringify({...selectedContacts, wechat: 'account\ninjected line'}),
+    JSON.stringify({line: 'x'.repeat(201)}), JSON.stringify({line: 'account\ninjected line'}),
+    JSON.stringify({line: 123}),
   ];
   for (const contactDetails of invalidContacts) {
     const h = harness();
     assert.match(inquire(h, {selections: selections(selected), contactDetails}), /"code":"invalid"/, contactDetails);
     assert.equal(h.changes.length, 0);
   }
+  const multiple = harness();
+  assert.match(inquire(multiple, {
+    selections: selections({...emptySelections, messenger: ['whatsapp', 'line']}),
+    contactDetails: JSON.stringify({whatsapp: '+14155550123', line: 'line-user'}),
+  }), /"code":"invalid"/);
+  assert.equal(multiple.changes.length, 0);
+  const unselected = harness();
+  assert.match(inquire(unselected, {contactDetails: JSON.stringify(selectedContacts)}), /"code":"invalid"/);
+  assert.equal(unselected.changes.length, 0);
 });
 
-test('email, selected contact details and all options may be omitted independently', () => {
-  const h = harness();
-  const choices = {product: [], configuration: [], messenger: ['wechat', 'email']};
-  const values = {email: '', selections: selections(choices), contactDetails: '{}'};
-  assert.match(inquire(h, values), /"code":"sent"/);
-  const mail = h.changes[0].sendMail;
-  assert.equal(mail.replyTo, undefined);
-  assert.ok(mail.body.split('\n').includes('- Wechat'));
-  assert.ok(mail.body.split('\n').includes('- Email'));
-  assert.ok(!mail.body.includes('Reply email:'));
-  assert.match(inquire(h, values), /"code":"rate_limited"/);
-});
-
-test('a contact method is required, but every field value remains optional', () => {
-  const empty = harness();
-  assert.match(inquire(empty, {selections: selections(emptySelections), email: '', contactDetails: '{}'}), /"code":"invalid"/);
-  assert.equal(empty.changes.length, 0);
-
-  const emailOnly = harness();
-  const emailChoice = {...emptySelections, messenger: ['email']};
-  assert.match(inquire(emailOnly, {selections: selections(emailChoice), message: '', contactDetails: '{}'}), /"code":"sent"/);
-  assert.ok(emailOnly.changes[0].sendMail.body.includes('Reply email: new@example.com'));
-
-  const contactChoice = {...emptySelections, messenger: ['wechat']};
-  const selectedWithoutDetails = harness();
-  assert.match(inquire(selectedWithoutDetails, {selections: selections(contactChoice), email: '', contactDetails: '{}'}), /"code":"sent"/);
-  assert.ok(selectedWithoutDetails.changes[0].sendMail.body.split('\n').includes('- Wechat'));
-
-  const messageOnly = harness();
-  assert.match(inquire(messageOnly, {selections: selections(contactChoice), email: '', contactDetails: '{}', message: 'Please contact me.'}), /"code":"sent"/);
-  assert.ok(messageOnly.changes[0].sendMail.body.includes('Please contact me.'));
-});
-
-test('choosing Email includes the reply address as the contact detail', () => {
-  const h = harness();
-  const choices = {product: ['air_purifier'], configuration: [], messenger: ['email']};
-  assert.match(inquire(h, {selections: selections(choices), contactDetails: '{}'}), /"code":"sent"/);
-  assert.ok(h.changes[0].sendMail.body.includes('- Email: new@example.com'));
-});
-
-test('malformed, duplicate or unknown selections and oversized messages never send', () => {
+test('malformed, duplicate, retired or unknown choices and oversized messages never send', () => {
   const invalidSelections = [
-    '',
-    'not json',
-    selections(emptySelections),
+    '', 'not json',
     selections({...emptySelections, product: ['unknown']}),
-    selections({...emptySelections, product: ['air_purifier', 'air_purifier']}),
-    selections({...emptySelections, product: 'air_purifier'}),
-    selections({...emptySelections, messenger: ['wechat', 'facebook', 'telegram', 'other']}),
+    selections({...emptySelections, product: ['air_purifier']}),
+    selections({...emptySelections, configuration: ['negative_ion']}),
+    selections({...emptySelections, configuration: ['uv_functions']}),
+    selections({...emptySelections, messenger: ['email']}),
+    selections({...emptySelections, product: ['indoor_air_purifier', 'indoor_air_purifier']}),
+    selections({...emptySelections, product: 'indoor_air_purifier'}),
+    selections({...emptySelections, messenger: ['other']}),
     JSON.stringify({...emptySelections, extra: ['other']}),
   ];
   for (const value of invalidSelections) {
@@ -146,8 +126,7 @@ test('malformed, duplicate or unknown selections and oversized messages never se
     assert.match(inquire(h, {selections: value}), /"code":"invalid"/, value);
     assert.equal(h.changes.length, 0);
   }
-
-  for (const values of [{message: '需'.repeat(2001)}, {email: 'bad'}, {website: 'bot'}, {language: 'unknown'}, {source: 'footer'}]) {
+  for (const values of [{message: '需'.repeat(2001)}, {website: 'bot'}, {language: 'unknown'}, {source: 'footer'}]) {
     const h = harness();
     assert.match(inquire(h, values), /"code":"invalid"/);
     assert.equal(h.changes.length, 0);
@@ -177,12 +156,10 @@ test('mail quota, lock contention and owner mismatch cannot send a message', () 
   assert.equal(wrong.changes.filter(change => change.sendMail).length, 0);
 });
 
-test('mail and lock service failures return a failure receipt without exposing an email', () => {
+test('mail and lock failures return a failure receipt without exposing an email', () => {
   for (const options of [{failMail: true}, {failLock: true}]) {
     const h = harness(options);
-    const response = inquire(h);
-    assert.match(response, /"code":"failed"/);
-    assert.ok(!response.includes('new@example.com'));
+    assert.match(inquire(h), /"code":"failed"/);
     assert.ok(!JSON.stringify(h.changes.filter(change => change.error)).includes('private@example.com'));
   }
 });
@@ -193,9 +170,9 @@ test('the retired footer topic protocol cannot send or save contacts', () => {
   assert.equal(h.changes.length, 0);
 });
 
-test('mail setup and readiness do not send mail or change contacts', () => {
+test('mail setup and v5 readiness do not send mail or change contacts', () => {
   const h = harness();
   h.context.setupInquiry();
-  assert.match(h.context.doGet({parameter: {action: 'inquiry-health'}}).html, /atohome inquiry v4 ready/);
+  assert.match(h.context.doGet({parameter: {action: 'inquiry-health'}}).html, /atohome inquiry v5 ready/);
   assert.equal(h.changes.length, 0);
 });

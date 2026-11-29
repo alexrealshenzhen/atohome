@@ -159,21 +159,21 @@ test('inquiry options agree with the mail allowlist and the main subscription re
   const emailLabel = html.indexOf('for="inquiry-email"');
   assert.ok(emailLabel > messengerStart && emailLabel < messengerEnd, 'Reply email belongs to the contact preference group');
   const channels = [...html.matchAll(/data-inquiry-contact="([^"]+)"/g)].map(match => match[1]).sort();
-  assert.equal(channels.join(','), 'facebook,tel,telegram,wechat,whatsapp');
+  assert.equal(channels.join(','), 'facebook,line,tel,telegram,wechat,whatsapp');
   for (const channel of channels) {
     const wrapper = html.match(new RegExp(`<div class="inquiry-contact" data-inquiry-contact="${channel}" hidden>([\\s\\S]*?)</div>`));
     assert.ok(wrapper, `${channel} input starts hidden`);
     assert.match(wrapper[1], new RegExp(`for="inquiry-contact-${channel}"`));
     assert.match(wrapper[1], new RegExp(`id="inquiry-contact-${channel}"[^>]*disabled`));
-    assert.doesNotMatch(wrapper[1], /\brequired\b/);
+    assert.match(wrapper[1], /\brequired\b/);
   }
   const emailInput = html.match(/<input id="inquiry-email"[^>]*>/)?.[0];
   assert.ok(emailInput);
-  assert.doesNotMatch(emailInput, /\brequired\b/);
+  assert.match(emailInput, /\brequired\b/);
   const {harness: googleHarness} = require('./helpers/google-harness.cjs');
   const groups = vm.runInContext('INQUIRY_GROUPS', googleHarness().context);
   for (const [id, group] of Object.entries(groups)) {
-    const options = [...html.matchAll(/type="checkbox" name="([^"]+)" value="([^"]+)" data-inquiry-option><span><!--copy:([^>]+)-->/g)].filter(match => match[1] === id);
+    const options = [...html.matchAll(/type="(?:checkbox|radio)" name="([^"]+)" value="([^"]+)" data-inquiry-option><span><!--copy:([^>]+)-->/g)].filter(match => match[1] === id);
     assert.deepEqual(options.map(match => match[2]), Object.keys(group.options));
     for (const option of options) {
       let label = window.SITE_LOCALES.en;
@@ -186,12 +186,16 @@ test('inquiry options agree with the mail allowlist and the main subscription re
     assert.equal(window.SITE_LOCALES[language].copy.footer.inquiry.topics, undefined);
     assert.equal(window.SITE_LOCALES[language].copy.footer.inquiry.messageLabel,
       language === 'en' ? 'Others (Enter below)' : 'Otros (escribe abajo)');
-    assert.match(window.SITE_LOCALES[language].copy.footer.inquiry.emailLabel, /\(.*opcional.*\)|optional/);
-    for (const channel of ['wechat', 'whatsapp', 'tel', 'facebook', 'telegram']) {
-      assert.match(window.SITE_LOCALES[language].copy.footer.inquiry.contactDetails[channel], /\(.*opcional.*\)|optional/);
+    assert.match(window.SITE_LOCALES[language].copy.footer.inquiry.emailLabel, /required|obligatorio/);
+    for (const channel of channels) {
+      assert.ok(window.SITE_LOCALES[language].copy.footer.inquiry.contactDetails[channel]);
     }
-    assert.ok(window.SITE_LOCALES[language].ui.inquiry.selectContact);
+    assert.ok(window.SITE_LOCALES[language].ui.inquiry.invalidContact);
+    assert.ok(window.SITE_LOCALES[language].copy.footer.inquiry.clearContact);
   }
+  assert.equal([...html.matchAll(/type="radio" name="messenger"/g)].length, 6);
+  assert.doesNotMatch(html, /type="checkbox" name="messenger"/);
+  assert.match(html, /id="inquiry-clear-contact"[^>]*type="button"/);
   assert.ok(JSON.parse(read('google-apps-script/appsscript.json')).oauthScopes.includes('https://www.googleapis.com/auth/script.send_mail'));
 });
 
@@ -205,12 +209,12 @@ test('Pages includes all runtime scripts and language resources', () => {
   assert.match(workflow, /cp -R assets _site\/assets/);
 });
 
-test('inquiry v4 submits optional messenger details through the shared Google endpoint', () => {
+test('inquiry v5 uses the shared Google endpoint and the concise question labels', () => {
   const {window} = harness();
   const appScript = read('google-apps-script/Code.gs');
-  assert.match(appScript, /atohome inquiry v4 ready/);
+  assert.match(appScript, /atohome inquiry v5 ready/);
   assert.match(appScript, /inquiryContactDetails_\(values\.contactDetails, selections\)/);
   assert.match(read('inquiry.js'), /contactDetails: JSON\.stringify\(contactDetails\)/);
-  assert.match(read('inquiry.js'), /if \(!selections\.messenger\.length\) return notice\('selectContact'/);
+  assert.equal(window.SITE_LOCALES.en.copy.footer.inquiry.configurationLabel, 'What are your configuration requirements?');
   assert.equal(window.SITE_CONFIG.inquiry.endpoint, window.SITE_CONFIG.newsletter.endpoint);
 });

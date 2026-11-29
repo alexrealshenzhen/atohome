@@ -271,37 +271,40 @@ window.SITE_LOCALES = { en: {
       "inquiry": {
         "title": "Tell us what you need.",
         "description": "Kindly share your ideas and leave us a message.",
-        "emailLabel": "Email address (optional)",
-        "emailNote": "Optional. If provided, we can reply to this address.",
+        "emailLabel": "Email address (required)",
+        "emailNote": "You may also choose one contact method below.",
         "productLabel": "What product category and model are you interested in?",
         "products": {
-          "airPurifier": "Air Purifier",
+          "indoorAirPurifier": "Indoor Air Purifier",
+          "petAirPurifier": "Pet Air Purifier",
           "carAirPurifier": "Car Air Purifier",
           "hairDryer": "Hair Dryer",
           "filtersAccessories": "Filters & Accessories"
         },
-        "configurationLabel": "What are your configuration requirements? WiFi, negative ion and UV functions are available as options.",
+        "configurationLabel": "What are your configuration requirements?",
         "configurations": {
           "wifi": "WiFi",
-          "negativeIon": "negative ion",
-          "uvFunctions": "UV functions"
+          "nIon": "N-ion",
+          "uvc": "UVC"
         },
         "messengerLabel": "Which instant messenger do you prefer us to contact you on?",
         "messengers": {
-          "wechat": "Wechat",
           "whatsapp": "WhatsApp",
-          "email": "Email",
+          "wechat": "Wechat",
+          "line": "Line",
           "tel": "Tel",
           "facebook": "Facebook",
           "telegram": "Telegram"
         },
         "contactDetails": {
-          "wechat": "Wechat contact details (optional)",
-          "whatsapp": "WhatsApp number (optional)",
-          "tel": "Phone number (optional)",
-          "facebook": "Facebook profile or username (optional)",
-          "telegram": "Telegram username or phone number (optional)"
+          "wechat": "Wechat ID",
+          "whatsapp": "WhatsApp number",
+          "line": "Line ID",
+          "tel": "Phone number",
+          "facebook": "Facebook profile or username",
+          "telegram": "Telegram username or phone number"
         },
+        "clearContact": "Clear selection",
         "messageLabel": "Others (Enter below)",
         "messagePlaceholder": "Kindly share your ideas and leave us a message.",
         "action": "Send message",
@@ -436,7 +439,7 @@ window.SITE_LOCALES = { en: {
       "sending": "Sending your message…",
       "success": "Your message has been sent. Thank you for sharing your requirements.",
       "invalidEmail": "Enter a valid email address.",
-      "selectContact": "Select at least one contact method before sending.",
+      "invalidContact": "Enter the contact details for the selected service (up to 200 characters).",
       "tooLong": "Your message must be 2000 characters or fewer.",
       "invalid": "Please check your email address, selected request and message.",
       "unavailable": "Message delivery is not available yet. Please contact us at info.atohome@gmail.com.",

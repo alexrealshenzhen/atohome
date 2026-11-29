@@ -11,15 +11,15 @@ const NEWSLETTER = Object.freeze({
 const INQUIRY_GROUPS = Object.freeze({
   product: {
     question: 'What product category and model are you interested in?',
-    options: {air_purifier: 'Air Purifier', car_air_purifier: 'Car Air Purifier', hair_dryer: 'Hair Dryer', filters_accessories: 'Filters & Accessories'},
+    options: {indoor_air_purifier: 'Indoor Air Purifier', pet_air_purifier: 'Pet Air Purifier', car_air_purifier: 'Car Air Purifier', hair_dryer: 'Hair Dryer', filters_accessories: 'Filters & Accessories'},
   },
   configuration: {
-    question: 'What are your configuration requirements? WiFi, negative ion and UV functions are available as options.',
-    options: {wifi: 'WiFi', negative_ion: 'negative ion', uv_functions: 'UV functions'},
+    question: 'What are your configuration requirements?',
+    options: {wifi: 'WiFi', n_ion: 'N-ion', uvc: 'UVC'},
   },
   messenger: {
     question: 'Which instant messenger do you prefer us to contact you on?',
-    options: {wechat: 'Wechat', whatsapp: 'WhatsApp', email: 'Email', tel: 'Tel', facebook: 'Facebook', telegram: 'Telegram'},
+    options: {whatsapp: 'WhatsApp', wechat: 'Wechat', line: 'Line', tel: 'Tel', facebook: 'Facebook', telegram: 'Telegram'},
   },
 });
 
@@ -40,9 +40,9 @@ function doGet(event) {
     try {
       assertOwner_();
       MailApp.getRemainingDailyQuota();
-      return HtmlService.createHtmlOutput('atohome inquiry v4 ready');
+      return HtmlService.createHtmlOutput('atohome inquiry v5 ready');
     } catch (error) {
-      return HtmlService.createHtmlOutput('atohome inquiry v4 unavailable. Run setupInquiry from the editor.');
+      return HtmlService.createHtmlOutput('atohome inquiry v5 unavailable. Run setupInquiry from the editor.');
     }
   }
   return HtmlService.createHtmlOutput('atohome newsletter endpoint. Submit from https://atohome.cn.');
@@ -59,14 +59,13 @@ function doPost(event) {
 
   const reply = code => formReply_(origin, requestId, code, type);
   if (!event.postData || event.postData.length > (inquiry ? 24000 : 4096) || values.website) return reply('invalid');
-  const rawEmail = typeof values.email === 'string' ? values.email.trim() : '';
-  const email = rawEmail ? normalizeEmail_(rawEmail) : null;
-  if ((rawEmail && !email) || (!inquiry && !email)) return reply('invalid');
+  const email = normalizeEmail_(values.email);
+  if (!email) return reply('invalid');
   let selections;
   let contactDetails;
   if (inquiry) {
     selections = inquirySelections_(values.selections);
-    if (!selections || !selections.messenger.length || !['en', 'es'].includes(values.language) || typeof values.message !== 'string' || values.message.length > 2000) return reply('invalid');
+    if (!selections || !['en', 'es'].includes(values.language) || typeof values.message !== 'string' || values.message.length > 2000) return reply('invalid');
     contactDetails = inquiryContactDetails_(values.contactDetails, selections);
     if (!contactDetails) return reply('invalid');
   } else if (values.source !== 'newsletter' || values.consent !== 'yes') return reply('invalid');
@@ -79,8 +78,7 @@ function doPost(event) {
     if (!locked) return reply('busy');
     assertOwner_();
     const cache = CacheService.getScriptCache();
-    const identity = inquiry && !email ? JSON.stringify({selections: selections, contactDetails: contactDetails, message: values.message.trim()}) : email;
-    const key = (inquiry ? 'inquiry:' : 'newsletter:') + Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, identity)
+    const key = (inquiry ? 'inquiry:' : 'newsletter:') + Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, email)
       .map(value => ('0' + ((value + 256) % 256).toString(16)).slice(-2)).join('');
     if (cache.get(key)) return reply('rate_limited');
     if (inquiry ? MailApp.getRemainingDailyQuota() < 1 : !reserveDailyRequest_()) return reply('daily_limit');
@@ -112,7 +110,7 @@ function inquirySelections_(raw) {
     if (!Array.isArray(selected) || selected.length > Object.keys(options).length || new Set(selected).size !== selected.length) return null;
     if (!selected.every(value => typeof value === 'string' && Object.prototype.hasOwnProperty.call(options, value))) return null;
   }
-  return selections;
+  return selections.messenger.length <= 1 ? selections : null;
 }
 
 function inquiryContactDetails_(raw, selections) {
@@ -123,13 +121,13 @@ function inquiryContactDetails_(raw, selections) {
     catch {return null;}
   }
   if (!contacts || typeof contacts !== 'object' || Array.isArray(contacts)) return null;
-  const channels = selections.messenger.filter(id => id !== 'email');
+  const channels = selections.messenger;
   const keys = Object.keys(contacts);
-  if (!keys.every(id => channels.includes(id))) return null;
+  if (keys.length !== channels.length || !keys.every(id => channels.includes(id))) return null;
   const result = {};
   for (const id of channels) {
-    const value = Object.hasOwn(contacts, id) ? contacts[id] : '';
-    if (typeof value !== 'string' || value.length > 200 || /[\x00-\x1f\x7f]/.test(value)) return null;
+    const value = contacts[id];
+    if (typeof value !== 'string' || !value.trim() || value.length > 200 || /[\x00-\x1f\x7f]/.test(value)) return null;
     result[id] = value.trim();
   }
   return result;
@@ -138,7 +136,7 @@ function inquiryContactDetails_(raw, selections) {
 function sendInquiry_(email, values, selections, contactDetails) {
   const sections = Object.entries(INQUIRY_GROUPS).filter(([id]) => selections[id].length).map(([id, group]) => {
     const labels = Object.keys(group.options).filter(value => selections[id].includes(value)).map(value => {
-      const detail = id === 'messenger' ? (value === 'email' ? email : contactDetails[value]) : '';
+      const detail = id === 'messenger' ? contactDetails[value] : '';
       const contact = detail ? ': ' + detail : '';
       return '- ' + group.options[value] + contact;
     });
@@ -147,11 +145,11 @@ function sendInquiry_(email, values, selections, contactDetails) {
   if (values.message.trim()) sections.push('Others:\n' + values.message.trim());
   const mail = {
     to: NEWSLETTER.owner,
+    replyTo: email,
     subject: '[atohome] Product inquiry',
     name: 'atohome website',
-    body: sections.concat(email ? ['Reply email: ' + email] : [], ['Language: ' + values.language]).join('\n\n'),
+    body: sections.concat(['Reply email: ' + email, 'Language: ' + values.language]).join('\n\n'),
   };
-  if (email) mail.replyTo = email;
   MailApp.sendEmail(mail);
 }
 
