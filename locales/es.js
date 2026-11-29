@@ -221,20 +221,27 @@ window.SITE_LOCALES.es = {
       "note2": " y nuestra ",
       "note3": "."
     },
-    "app": {
-      "eyebrow": "TU DÍA A DÍA, CONECTADO",
-      "title": "Todo un ecosistema",
-      "title2": "en una sola aplicación",
-      "link": "Descubre VeSync ",
-      "value": "4,7 ",
-      "label": "/ 5",
-      "note": "Pequeños cambios. Un mejor día a día.",
-      "appPill": " Un poco más conectado.",
-      "starsAriaLabel": "Valoración de 4,7 sobre 5",
-      "appVisualAriaLabel": "Vistas de la aplicación VeSync",
-      "appRecipeImageAlt": "Recetas y controles de cocina en la aplicación VeSync",
-      "appHomeImageAlt": "Dispositivos del hogar inteligente en la aplicación VeSync",
-      "appHealthImageAlt": "Información de bienestar personal en la aplicación VeSync"
+    "journal": {
+      "eyebrow": "DENTRO DE ATOHOME",
+      "title": "Historias detrás de lo cotidiano.",
+      "description": "Conoce el trabajo, la tecnología y las alianzas que dan forma a nuestros productos.",
+      "allAction": "Descubre nuestra fábrica",
+      "factoryTag": "FABRICADO EN SHENZHEN · 01",
+      "factoryTitle": "Dentro del taller de moldeo por inyección.",
+      "factoryDescription": "Conoce de cerca uno de nuestros talleres de producción.",
+      "factoryAlt": "Un técnico trabaja en el taller de moldeo por inyección",
+      "technologyTag": "DISEÑO DE PRODUCTO · 02",
+      "technologyTitle": "Un mejor aire comienza con un diseño cuidadoso.",
+      "technologyDescription": "Descubre las ideas detrás de la tecnología de nuestros productos.",
+      "technologyAlt": "Un purificador de aire doméstico con su filtro a la vista",
+      "technologyAction": "Explora nuestra tecnología",
+      "partnershipsTag": "ALIANZAS · 03",
+      "partnershipsTitle": "Desarrollamos productos juntos.",
+      "partnershipsDescription": "Convirtamos tu próxima idea OEM u ODM en realidad.",
+      "partnershipsAlt": "Purificadores de aire expuestos en la fábrica de Atohome",
+      "partnershipsAction": "Inicia una conversación",
+      "footnote": "NOTAS SOBRE NUESTRO EQUIPO Y NUESTROS ESPACIOS",
+      "footnoteLabel": "HISTORIAS DE MARCA"
     },
     "trending": {
       "eyebrow": "FAVORITOS EN HOGARES COMO EL TUYO",
@@ -346,7 +353,7 @@ window.SITE_LOCALES.es = {
       "action3": "Favoritos ♡",
       "description": "No hay coincidencias. Prueba otra búsqueda o categoría.",
       "actionAriaLabel": "Cerrar catálogo",
-      "productSearchPlaceholder": "Buscar purificadores de aire, para coche y secadores…",
+      "productSearchPlaceholder": "Buscar purificadores de aire para casa, mascotas o coche, y secadores…",
       "filterTabsAriaLabel": "Categoría de producto",
       "emptyCategory": "Todavía no hay productos en esta categoría. Vuelve pronto."
     },
@@ -838,6 +845,125 @@ window.SITE_LOCALES.es = {
         "Temporizador de 1–12 horas y aviso de cambio del filtro HEPA tras 3000 horas.",
         "Función de humidificación.",
         "Funciones de iones negativos y UVC opcionales."
+      ]
+    },
+    "hd-8820": {
+      "name": "Secador de pelo HD-8820",
+      "badge": "1800 W",
+      "summary": "1800 W · 2 velocidades · 3 niveles de temperatura",
+      "description": "El HD-8820 es un secador doméstico de ABS con motor AC, dos velocidades y tres niveles de temperatura. Su cable de 2–3 m y la protección contra sobrecalentamiento lo hacen práctico para casa, viajes, hoteles y salones.",
+      "specifications": [
+        {"label": "Material", "value": "ABS"},
+        {"label": "Tipo de motor", "value": "Motor AC"},
+        {"label": "Tensión y frecuencia nominales", "value": "220–240 V, 50/60 Hz"},
+        {"label": "Potencia", "value": "1800 W"},
+        {"label": "Longitud del cable", "value": "2–3 m"},
+        {"label": "Velocidades", "value": "2"},
+        {"label": "Niveles de temperatura", "value": "3"},
+        {"label": "Color", "value": "Diseño estampado; colores personalizados disponibles"},
+        {"label": "Protección", "value": "Protección contra sobrecalentamiento"},
+        {"label": "Certificaciones", "value": "CE, CB, CCC, RoHS"}
+      ],
+      "features": ["Dos velocidades y tres niveles de temperatura.", "Protección contra sobrecalentamiento.", "Colores personalizados disponibles."]
+    },
+    "hd-8821": {
+      "name": "Secador de pelo HD-8821",
+      "badge": "1500 W",
+      "summary": "1500 W · 2 velocidades · 2 niveles de temperatura",
+      "description": "El HD-8821 es un secador doméstico de ABS con motor AC, dos velocidades, dos niveles de temperatura y un cable de 1,8 m. La protección contra sobrecalentamiento permite usarlo en casa, de viaje, en hoteles y salones.",
+      "specifications": [
+        {"label": "Material", "value": "ABS"},
+        {"label": "Tipo de motor", "value": "Motor AC"},
+        {"label": "Tensión y frecuencia nominales", "value": "220–240 V, 50/60 Hz"},
+        {"label": "Potencia", "value": "1500 W"},
+        {"label": "Longitud del cable", "value": "1,8 m"},
+        {"label": "Velocidades", "value": "2"},
+        {"label": "Niveles de temperatura", "value": "2"},
+        {"label": "Color", "value": "Diseño estampado; colores personalizados disponibles"},
+        {"label": "Protección", "value": "Protección contra sobrecalentamiento"},
+        {"label": "Certificaciones", "value": "CE, CB, CCC, RoHS"}
+      ],
+      "features": ["Dos velocidades y dos niveles de temperatura.", "Protección contra sobrecalentamiento.", "Colores personalizados disponibles."]
+    },
+    "hd-8822": {
+      "name": "Secador de pelo HD-8822",
+      "badge": "1500 W",
+      "summary": "1500 W · 2 velocidades · 3 niveles de temperatura",
+      "description": "El HD-8822 es un secador doméstico de ABS con motor AC, dos velocidades, tres niveles de temperatura y un cable de 1,8–3 m. La protección contra sobrecalentamiento permite usarlo en casa, de viaje, en hoteles y salones.",
+      "specifications": [
+        {"label": "Material", "value": "ABS"},
+        {"label": "Tipo de motor", "value": "Motor AC"},
+        {"label": "Tensión y frecuencia nominales", "value": "220–240 V, 50/60 Hz"},
+        {"label": "Potencia", "value": "1500 W"},
+        {"label": "Longitud del cable", "value": "1,8–3 m"},
+        {"label": "Velocidades", "value": "2"},
+        {"label": "Niveles de temperatura", "value": "3"},
+        {"label": "Color", "value": "Diseño estampado; colores personalizados disponibles"},
+        {"label": "Protección", "value": "Protección contra sobrecalentamiento"},
+        {"label": "Certificaciones", "value": "CE, CB, CCC, RoHS"}
+      ],
+      "features": ["Dos velocidades y tres niveles de temperatura.", "Protección contra sobrecalentamiento.", "Colores personalizados disponibles."]
+    },
+    "hd-8801": {
+      "name": "Secador de pelo HD-8801",
+      "badge": "800 W",
+      "summary": "800 W · 2 velocidades · 3 niveles de temperatura",
+      "description": "El HD-8801 es un secador doméstico de 800 W con motor AC, dos velocidades, tres niveles de temperatura y un cable de 2 m. La protección contra sobrecalentamiento permite usarlo en casa, de viaje, en hoteles y salones.",
+      "specifications": [
+        {"label": "Material", "value": "ABS"},
+        {"label": "Tipo de motor", "value": "Motor AC"},
+        {"label": "Tensión y frecuencia nominales", "value": "220–240 V, 50/60 Hz"},
+        {"label": "Potencia", "value": "800 W"},
+        {"label": "Longitud del cable", "value": "2 m"},
+        {"label": "Velocidades", "value": "2"},
+        {"label": "Niveles de temperatura", "value": "3"},
+        {"label": "Color", "value": "Diseño estampado; colores personalizados disponibles"},
+        {"label": "Protección", "value": "Protección contra sobrecalentamiento"},
+        {"label": "Certificaciones", "value": "CE, CB, CCC, RoHS"}
+      ],
+      "features": ["Dos velocidades y tres niveles de temperatura.", "Protección contra sobrecalentamiento.", "Colores personalizados disponibles."]
+    },
+    "hd-9901": {
+      "name": "Secador de pelo HD-9901",
+      "badge": "1400–1600 W",
+      "summary": "1400–1600 W · 600 g de peso neto",
+      "description": "El HD-9901 es un secador doméstico con una potencia de 1400–1600 W, cable de 1,8 m y un peso neto de 600 g. Hay colores personalizados disponibles.",
+      "specifications": [
+        {"label": "Tensión y frecuencia nominales", "value": "AC 220–240 V, 50–60 Hz"},
+        {"label": "Potencia", "value": "1400–1600 W"},
+        {"label": "Longitud del cable", "value": "1,8 m"},
+        {"label": "Peso neto", "value": "600 g"},
+        {"label": "Color", "value": "Gris, blanco, gris-rojo, rosa o rojo; colores personalizados disponibles"}
+      ],
+      "features": ["Varios colores disponibles y opción de colores personalizados."]
+    },
+    "h13-pet-air-purifier": {
+      "name": "Purificador de aire para mascotas H13",
+      "badge": "CADR de 300 m³/h",
+      "summary": "40–60 m² · Controles táctiles LCD · UVC",
+      "description": "El purificador de aire para mascotas H13 está pensado para espacios de 40–60 m². Ofrece un CADR de 300 m³/h y un filtro compuesto de 40 mm con capas HEPA, carbón y PCO. La pantalla táctil, el indicador de calidad del aire en tres colores y el mando a distancia facilitan su uso diario.",
+      "specifications": [
+        {"label": "CADR", "value": "300 m³/h"},
+        {"label": "Flujo de aire", "value": "350 m³/h"},
+        {"label": "Superficie recomendada", "value": "40–60 m²"},
+        {"label": "Tensión y frecuencia nominales", "value": "AC 220–240 V, 50–60 Hz"},
+        {"label": "Potencia máxima", "value": "47 W"},
+        {"label": "Nivel de ruido", "value": "24–50 dB"},
+        {"label": "Dimensiones del producto", "value": "370 × 180 × 567 mm"},
+        {"label": "Dimensiones del embalaje", "value": "440 × 250 × 665 mm"},
+        {"label": "Peso neto / bruto", "value": "4,5 kg / 5 kg"},
+        {"label": "Filtro compuesto", "value": "HEPA de 40 mm + carbón + PCO"},
+        {"label": "UVC", "value": "6 W"},
+        {"label": "Aviso de cambio de filtro", "value": "3000 horas"}
+      ],
+      "features": [
+        "Controles táctiles LCD para encendido, temporizador, modo, iones negativos, esterilización UV y velocidad.",
+        "Pantallas de PM2.5 y temperatura interior con indicador de calidad del aire en tres colores.",
+        "Filtro compuesto HEPA, carbón y PCO de 40 mm.",
+        "Velocidades baja, media y alta con modo de descanso muy silencioso.",
+        "Temporizador de 1–12 horas y aviso de cambio del filtro HEPA tras 3000 horas.",
+        "Mando a distancia inalámbrico y esterilización UVC de 6 W.",
+        "Motor grande de cobre, cierre magnético de la puerta frontal e interruptor de seguridad de la cubierta frontal."
       ]
     },
     "hair-dryer-red": {

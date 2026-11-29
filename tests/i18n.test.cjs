@@ -62,12 +62,78 @@ test('new JH models use local media, complete translations and explicit no-price
   }
 });
 
+test('the five supplied HD dryers and the H13 pet purifier use their categories, local images and complete copy', () => {
+  const {window} = harness();
+  const expected = [
+    ['hd-8820', 'hair-dryer', 'hd8820'],
+    ['hd-8821', 'hair-dryer', 'hd8821'],
+    ['hd-8822', 'hair-dryer', 'hd8822'],
+    ['hd-8801', 'hair-dryer', 'hd8801'],
+    ['hd-9901', 'hair-dryer', 'hd9901'],
+    ['h13-pet-air-purifier', 'pet-air', 'h13PetAir'],
+  ];
+  const added = window.SITE_CONFIG.products.filter(product => expected.some(([id]) => id === product.id));
+  assert.deepEqual(Array.from(added, product => product.id), expected.map(([id]) => id));
+
+  for (const [id, category, image] of expected) {
+    const product = added.find(item => item.id === id);
+    assert.equal(product.category, category, id);
+    assert.equal(product.image, image, id);
+    for (const field of ['price', 'regular', 'rating', 'reviews']) assert.equal(product[field], null, `${id}.${field}`);
+    assert.ok(fs.statSync(path.join(root, window.SITE_CONFIG.media[image])).size > 0, image);
+    for (const language of ['en', 'es']) {
+      const copy = window.SITE_LOCALES[language].productText[id];
+      assert.ok(copy?.name && copy.badge && copy.summary && copy.description, `${language}.${id}`);
+      assert.ok(copy.specifications.length > 0, `${language}.${id}.specifications`);
+      assert.ok(copy.features.length > 0, `${language}.${id}.features`);
+    }
+  }
+
+  const specs = Object.fromEntries(added.map(product => [product.id, window.SITE_LOCALES.en.productText[product.id].specifications]));
+  for (const [id, field, value] of [
+    ['hd-8820', 'Power', '1800 W'],
+    ['hd-8821', 'Power', '1500 W'],
+    ['hd-8822', 'Power', '1500 W'],
+    ['hd-8801', 'Power', '800 W'],
+    ['hd-9901', 'Power', '1400–1600 W'],
+    ['h13-pet-air-purifier', 'CADR', '300 m³/h'],
+  ]) assert.ok(specs[id].some(spec => spec.label === field && spec.value === value), `${id}.${field}`);
+});
+
 test('announcement reaches the footer inquiry and removes the old brand-family block', () => {
   const html = read('index.html');
-  assert.match(html, /<a href="#inquiry">[\s\S]*copy:copy\.announcement\.label/);
+  assert.match(html, /class="announcement-copy"[\s\S]*copy:copy\.announcement\.label[\s\S]*<a class="announcement-link" href="#inquiry">[\s\S]*copy:copy\.announcement\.label2/);
   assert.match(html, /id="inquiry"/);
   assert.doesNotMatch(html, /class="brand-family"/);
   assert.doesNotMatch(read('styles.css'), /brand-family|top-divider/);
+});
+
+test('brand journal replaces the app promotion and links all three stories to useful sections', () => {
+  const {window} = harness();
+  const html = read('index.html');
+  const css = read('styles.css');
+  const journal = html.match(/<section\b(?=[^>]*\bid="brand-journal")(?=[^>]*\bclass="journal-section\b)[\s\S]*?<\/section>/)?.[0];
+
+  assert.ok(journal, 'brand journal section exists');
+  assert.equal((journal.match(/class="journal-story (?:journal-feature|journal-card)"/g) || []).length, 3);
+  assert.equal((journal.match(/<h3 class="journal-story-title">/g) || []).length, 3);
+  for (const target of ['factory-gallery', 'technology', 'inquiry']) assert.match(journal, new RegExp(`href="#${target}"`));
+  assert.doesNotMatch(html, /app-section|copy:copy\.app\./);
+
+  const {SITE_CONFIG: config, SITE_LOCALES: locales} = window;
+  for (const media of ['factoryPhoto02', 'techFilter', 'factoryPhoto01']) {
+    assert.ok(fs.statSync(path.join(root, config.media[media])).size > 0, media);
+    assert.ok(journal.includes(`data-config-src="media.${media}"`), media);
+  }
+  for (const language of ['en', 'es']) {
+    const copy = locales[language].copy.journal;
+    for (const key of ['eyebrow', 'title', 'description', 'allAction', 'factoryTag', 'factoryTitle', 'factoryDescription', 'factoryAlt', 'technologyTag', 'technologyTitle', 'technologyDescription', 'technologyAlt', 'partnershipsTag', 'partnershipsTitle', 'partnershipsDescription', 'partnershipsAlt', 'technologyAction', 'partnershipsAction']) {
+      assert.ok(copy[key].trim(), `${language}.journal.${key}`);
+    }
+  }
+  assert.match(html, /class="announcement-copy"[\s\S]*?class="announcement-message"[\s\S]*?class="announcement-link" href="#inquiry"/);
+  assert.match(css, /\.announcement-copy\{[^}]*gap:(?:clamp\([^}]+\)|\d+px)/);
+  assert.match(css, /@media\(max-width:700px\)[\s\S]*?\.announcement-copy\{[^}]*gap:\d+px/);
 });
 
 test('removed demo air purifiers cannot appear in the catalog or either language', () => {
@@ -100,7 +166,7 @@ test('all category navigation surfaces include the canonical catalog categories'
 
 test('hair dryers expose known images without invented prices, ratings or specifications', () => {
   const {window} = harness();
-  const dryers = window.SITE_CONFIG.products.filter(product => product.category === 'hair-dryer');
+  const dryers = window.SITE_CONFIG.products.filter(product => ['hair-dryer-red', 'hair-dryer-blue'].includes(product.id));
   assert.equal(dryers.length, 2);
   for (const product of dryers) {
     for (const field of ['price', 'regular', 'rating', 'reviews']) assert.equal(product[field], null);

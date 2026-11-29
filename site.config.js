@@ -44,6 +44,12 @@ window.SITE_CONFIG = {
     "jh16": "assets/jh16.webp",
     "hairDryerRed": "assets/hair-dryer-red.webp",
     "hairDryerBlue": "assets/hair-dryer-blue.webp",
+    "hd8820": "assets/hd-8820.webp",
+    "hd8821": "assets/hd-8821.webp",
+    "hd8822": "assets/hd-8822.webp",
+    "hd8801": "assets/hd-8801.webp",
+    "hd9901": "assets/hd-9901.webp",
+    "h13PetAir": "assets/h13-pet-air.webp",
     "factoryPhoto01": "assets/factory-01.webp",
     "factoryPhoto02": "assets/factory-02.webp",
     "factoryPhoto03": "assets/factory-03.webp",
@@ -170,6 +176,60 @@ window.SITE_CONFIG = {
       "id": "hair-dryer-blue",
       "category": "hair-dryer",
       "image": "hairDryerBlue",
+      "price": null,
+      "regular": null,
+      "rating": null,
+      "reviews": null
+    },
+    {
+      "id": "hd-8820",
+      "category": "hair-dryer",
+      "image": "hd8820",
+      "price": null,
+      "regular": null,
+      "rating": null,
+      "reviews": null
+    },
+    {
+      "id": "hd-8821",
+      "category": "hair-dryer",
+      "image": "hd8821",
+      "price": null,
+      "regular": null,
+      "rating": null,
+      "reviews": null
+    },
+    {
+      "id": "hd-8822",
+      "category": "hair-dryer",
+      "image": "hd8822",
+      "price": null,
+      "regular": null,
+      "rating": null,
+      "reviews": null
+    },
+    {
+      "id": "hd-8801",
+      "category": "hair-dryer",
+      "image": "hd8801",
+      "price": null,
+      "regular": null,
+      "rating": null,
+      "reviews": null
+    },
+    {
+      "id": "hd-9901",
+      "category": "hair-dryer",
+      "image": "hd9901",
+      "price": null,
+      "regular": null,
+      "rating": null,
+      "reviews": null
+    },
+    {
+      "id": "h13-pet-air-purifier",
+      "category": "pet-air",
+      "image": "h13PetAir",
       "price": null,
       "regular": null,
       "rating": null,

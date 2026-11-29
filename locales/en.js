@@ -221,20 +221,27 @@ window.SITE_LOCALES = { en: {
       "note2": " and ",
       "note3": "."
     },
-    "app": {
-      "eyebrow": "YOUR EVERYDAY, CONNECTED",
-      "title": "An Entire Ecosystem",
-      "title2": "in One Single App",
-      "link": "Explore VeSync ",
-      "value": "4.7 ",
-      "label": "/ 5",
-      "note": "Little changes. A better everyday.",
-      "appPill": " A little more connected.",
-      "starsAriaLabel": "Rated 4.7 out of 5",
-      "appVisualAriaLabel": "VeSync app previews",
-      "appRecipeImageAlt": "Recipes and cooking controls in the VeSync app",
-      "appHomeImageAlt": "Smart home devices in the VeSync app",
-      "appHealthImageAlt": "Personal wellness insights in the VeSync app"
+    "journal": {
+      "eyebrow": "INSIDE ATOHOME",
+      "title": "Stories behind the everyday.",
+      "description": "A closer look at the craft, technology and partnerships behind the products we make.",
+      "allAction": "Explore our manufacturing",
+      "factoryTag": "MADE IN SHENZHEN · 01",
+      "factoryTitle": "Inside the injection molding workshop.",
+      "factoryDescription": "Take a closer look at one of our factory floors.",
+      "factoryAlt": "A technician at work in the injection molding workshop",
+      "technologyTag": "PRODUCT THINKING · 02",
+      "technologyTitle": "Better air begins with thoughtful design.",
+      "technologyDescription": "Explore the ideas behind the technology in our products.",
+      "technologyAlt": "A home air purifier with its filter in view",
+      "technologyAction": "Explore our technology",
+      "partnershipsTag": "PARTNERSHIPS · 03",
+      "partnershipsTitle": "Building a product together.",
+      "partnershipsDescription": "Bring your next OEM or ODM idea to our team.",
+      "partnershipsAlt": "Air purifier products displayed at the Atohome factory",
+      "partnershipsAction": "Start a conversation",
+      "footnote": "FIELD NOTES FROM OUR PEOPLE & PLACES",
+      "footnoteLabel": "BRAND STORIES"
     },
     "trending": {
       "eyebrow": "LOVED IN HOMES LIKE YOURS",
@@ -346,7 +353,7 @@ window.SITE_LOCALES = { en: {
       "action3": "Favorites ♡",
       "description": "No matches just yet. Try another search or category.",
       "actionAriaLabel": "Close shop",
-      "productSearchPlaceholder": "Search air purifiers, car air purifiers, and hair dryers…",
+      "productSearchPlaceholder": "Search air purifiers, pet air purifiers, car air purifiers, and hair dryers…",
       "filterTabsAriaLabel": "Product category",
       "emptyCategory": "Products in this category are not available yet. Please check back soon."
     },
@@ -838,6 +845,125 @@ window.SITE_LOCALES = { en: {
         "Timer: 1–12 hours; HEPA filter-replacement reminder after 3,000 hours.",
         "Humidification support.",
         "Negative-ion and UVC functions are optional."
+      ]
+    },
+    "hd-8820": {
+      "name": "HD-8820 Hair Dryer",
+      "badge": "1800 W",
+      "summary": "1800 W · 2 speeds · 3 heat settings",
+      "description": "The HD-8820 is an ABS household hair dryer with an AC motor, two speed settings and three heat settings. Its 2–3 m cable and overheat protection support everyday use at home, on trips, and in hotels or salons.",
+      "specifications": [
+        {"label": "Material", "value": "ABS"},
+        {"label": "Motor type", "value": "AC motor"},
+        {"label": "Rated voltage and frequency", "value": "220–240 V, 50/60 Hz"},
+        {"label": "Power", "value": "1800 W"},
+        {"label": "Cable length", "value": "2–3 m"},
+        {"label": "Speed settings", "value": "2"},
+        {"label": "Heat settings", "value": "3"},
+        {"label": "Color", "value": "Color pattern; custom colors available"},
+        {"label": "Protection", "value": "Overheat protection"},
+        {"label": "Certifications", "value": "CE, CB, CCC, RoHS"}
+      ],
+      "features": ["Two speed and three heat settings.", "Overheat protection.", "Custom colors are available."]
+    },
+    "hd-8821": {
+      "name": "HD-8821 Hair Dryer",
+      "badge": "1500 W",
+      "summary": "1500 W · 2 speeds · 2 heat settings",
+      "description": "The HD-8821 is an ABS household hair dryer with an AC motor, two speed settings, two heat settings and a 1.8 m cable. Overheat protection supports use at home, on trips, and in hotels or salons.",
+      "specifications": [
+        {"label": "Material", "value": "ABS"},
+        {"label": "Motor type", "value": "AC motor"},
+        {"label": "Rated voltage and frequency", "value": "220–240 V, 50/60 Hz"},
+        {"label": "Power", "value": "1500 W"},
+        {"label": "Cable length", "value": "1.8 m"},
+        {"label": "Speed settings", "value": "2"},
+        {"label": "Heat settings", "value": "2"},
+        {"label": "Color", "value": "Color pattern; custom colors available"},
+        {"label": "Protection", "value": "Overheat protection"},
+        {"label": "Certifications", "value": "CE, CB, CCC, RoHS"}
+      ],
+      "features": ["Two speed and two heat settings.", "Overheat protection.", "Custom colors are available."]
+    },
+    "hd-8822": {
+      "name": "HD-8822 Hair Dryer",
+      "badge": "1500 W",
+      "summary": "1500 W · 2 speeds · 3 heat settings",
+      "description": "The HD-8822 is an ABS household hair dryer with an AC motor, two speed settings, three heat settings and a 1.8–3 m cable. Overheat protection supports use at home, on trips, and in hotels or salons.",
+      "specifications": [
+        {"label": "Material", "value": "ABS"},
+        {"label": "Motor type", "value": "AC motor"},
+        {"label": "Rated voltage and frequency", "value": "220–240 V, 50/60 Hz"},
+        {"label": "Power", "value": "1500 W"},
+        {"label": "Cable length", "value": "1.8–3 m"},
+        {"label": "Speed settings", "value": "2"},
+        {"label": "Heat settings", "value": "3"},
+        {"label": "Color", "value": "Color pattern; custom colors available"},
+        {"label": "Protection", "value": "Overheat protection"},
+        {"label": "Certifications", "value": "CE, CB, CCC, RoHS"}
+      ],
+      "features": ["Two speed and three heat settings.", "Overheat protection.", "Custom colors are available."]
+    },
+    "hd-8801": {
+      "name": "HD-8801 Hair Dryer",
+      "badge": "800 W",
+      "summary": "800 W · 2 speeds · 3 heat settings",
+      "description": "The HD-8801 is an 800 W household hair dryer with an AC motor, two speed settings, three heat settings and a 2 m cable. Overheat protection supports use at home, on trips, and in hotels or salons.",
+      "specifications": [
+        {"label": "Material", "value": "ABS"},
+        {"label": "Motor type", "value": "AC motor"},
+        {"label": "Rated voltage and frequency", "value": "220–240 V, 50/60 Hz"},
+        {"label": "Power", "value": "800 W"},
+        {"label": "Cable length", "value": "2 m"},
+        {"label": "Speed settings", "value": "2"},
+        {"label": "Heat settings", "value": "3"},
+        {"label": "Color", "value": "Color pattern; custom colors available"},
+        {"label": "Protection", "value": "Overheat protection"},
+        {"label": "Certifications", "value": "CE, CB, CCC, RoHS"}
+      ],
+      "features": ["Two speed and three heat settings.", "Overheat protection.", "Custom colors are available."]
+    },
+    "hd-9901": {
+      "name": "HD-9901 Hair Dryer",
+      "badge": "1400–1600 W",
+      "summary": "1400–1600 W · 600 g net weight",
+      "description": "The HD-9901 is a household hair dryer with 1400–1600 W power, a 1.8 m power cord and a net weight of 600 g. Custom colors are available.",
+      "specifications": [
+        {"label": "Rated voltage and frequency", "value": "AC 220–240 V, 50–60 Hz"},
+        {"label": "Power", "value": "1400–1600 W"},
+        {"label": "Power cord length", "value": "1.8 m"},
+        {"label": "Net weight", "value": "600 g"},
+        {"label": "Color", "value": "Grey, white, grey-red, pink or red; custom colors available"}
+      ],
+      "features": ["Multiple color options with custom colors available."]
+    },
+    "h13-pet-air-purifier": {
+      "name": "H13 Pet Air Purifier",
+      "badge": "300 m³/h CADR",
+      "summary": "40–60 m² · LCD touch controls · UVC",
+      "description": "The H13 Pet Air Purifier is designed for 40–60 m² rooms, with a CADR of 300 m³/h and a 40 mm HEPA, carbon and PCO composite filter. Its touch display, three-color air-quality indicator and remote control make daily air care simple.",
+      "specifications": [
+        {"label": "CADR", "value": "300 m³/h"},
+        {"label": "Air volume", "value": "350 m³/h"},
+        {"label": "Applicable area", "value": "40–60 m²"},
+        {"label": "Rated voltage and frequency", "value": "AC 220–240 V, 50–60 Hz"},
+        {"label": "Maximum power", "value": "47 W"},
+        {"label": "Noise level", "value": "24–50 dB"},
+        {"label": "Product dimensions", "value": "370 × 180 × 567 mm"},
+        {"label": "Package dimensions", "value": "440 × 250 × 665 mm"},
+        {"label": "Net / gross weight", "value": "4.5 kg / 5 kg"},
+        {"label": "Composite filter", "value": "40 mm HEPA + carbon + PCO"},
+        {"label": "UVC", "value": "6 W"},
+        {"label": "Filter replacement reminder", "value": "3000 hours"}
+      ],
+      "features": [
+        "LCD touch controls for power, timer, mode, negative ions, UV sterilization and fan speed.",
+        "PM2.5 and indoor-temperature displays with a three-color air-quality indicator.",
+        "40 mm HEPA, carbon and PCO composite filter.",
+        "Sleep, middle and high fan speeds with a super-quiet sleep mode.",
+        "1–12 hour timer and HEPA filter replacement reminder after 3000 hours.",
+        "Wireless remote control and 6 W UVC sterilization.",
+        "Large copper motor, magnetic front-door lock and front-cover safety switch."
       ]
     },
     "hair-dryer-red": {
