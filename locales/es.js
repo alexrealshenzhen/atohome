@@ -154,7 +154,7 @@ window.SITE_LOCALES.es = {
           "benefit2": "Aire más fresco para ti y tus mascotas",
           "benefit3": "Ayuda a eliminar los olores de las mascotas",
           "airAction": "Ver soluciones para mascotas ",
-          "petSolutionImageAlt": "Una persona y su golden retriever en un hogar fresco y acogedor"
+          "petSolutionImageAlt": "Una persona y un perro junto a un purificador de aire en un hogar luminoso"
         },
         {
           "title": "Frente a los alérgenos",

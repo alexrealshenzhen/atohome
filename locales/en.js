@@ -154,7 +154,7 @@ window.SITE_LOCALES = { en: {
           "benefit2": "Freshens the air for you and your pets",
           "benefit3": "Helps eliminate pet odors",
           "airAction": "Shop for Pet Owners ",
-          "petSolutionImageAlt": "A pet owner and golden retriever in a fresh, welcoming home"
+          "petSolutionImageAlt": "A person and a dog beside an air purifier in a bright home"
         },
         {
           "title": "For Allergens",

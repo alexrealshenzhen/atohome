@@ -41,18 +41,21 @@
   },
   {
     "name": "pet-solution",
-    "url": "https://levoit.com/cdn/shop/files/19feb2fce7ff5.png?width=800",
-    "local": "assets/pet-solution.webp"
+    "source": "E:/ai-img/pet-solution.png",
+    "local": "assets/pet-solution.webp",
+    "variant": "User-provided PNG converted to WebP at quality 90, maximum 1200 px; original aspect ratio preserved without cropping"
   },
   {
     "name": "allergy-solution",
-    "url": "https://levoit.com/cdn/shop/files/Filtration_Focus.png?width=800",
-    "local": "assets/allergy-solution.webp"
+    "source": "E:/ai-img/allergy-solution.png",
+    "local": "assets/allergy-solution.webp",
+    "variant": "User-provided PNG converted to WebP at quality 90, maximum 1200 px; original aspect ratio preserved without cropping"
   },
   {
     "name": "sleep-solution",
-    "url": "https://levoit.com/cdn/shop/files/introduce-eleva-300x-air-purifier-for-sleep.jpg?width=800",
-    "local": "assets/sleep-solution.webp"
+    "source": "E:/ai-img/sleep-solution.png",
+    "local": "assets/sleep-solution.webp",
+    "variant": "User-provided PNG converted to WebP at quality 90, maximum 1200 px; original aspect ratio preserved without cropping"
   },
   {
     "name": "category-air",
