@@ -45,8 +45,6 @@ window.SITE_CONFIG = {
     "jh06Pro": "assets/jh06-pro.webp",
     "jh12": "assets/jh12.webp",
     "jh16": "assets/jh16.webp",
-    "hairDryerRed": "assets/hair-dryer-red.webp",
-    "hairDryerBlue": "assets/hair-dryer-blue.webp",
     "hd8820": "assets/hd-8820.webp",
     "hd8821": "assets/hd-8821.webp",
     "hd8822": "assets/hd-8822.webp",
@@ -54,6 +52,7 @@ window.SITE_CONFIG = {
     "hd9901": "assets/hd-9901.webp",
     "h13PetAir": "assets/h13-pet-air.webp",
     "cp06": "assets/cp06.webp",
+    "cp05": "assets/cp05.webp",
     "factoryPhoto01": "assets/factory-01.webp",
     "factoryPhoto02": "assets/factory-02.webp",
     "factoryPhoto03": "assets/factory-03.webp",
@@ -168,24 +167,6 @@ window.SITE_CONFIG = {
       "reviews": null
     },
     {
-      "id": "hair-dryer-red",
-      "category": "hair-dryer",
-      "image": "hairDryerRed",
-      "price": null,
-      "regular": null,
-      "rating": null,
-      "reviews": null
-    },
-    {
-      "id": "hair-dryer-blue",
-      "category": "hair-dryer",
-      "image": "hairDryerBlue",
-      "price": null,
-      "regular": null,
-      "rating": null,
-      "reviews": null
-    },
-    {
       "id": "hd-8820",
       "category": "hair-dryer",
       "image": "hd8820",
@@ -243,6 +224,15 @@ window.SITE_CONFIG = {
       "id": "cp06",
       "category": "car-air",
       "image": "cp06",
+      "price": null,
+      "regular": null,
+      "rating": null,
+      "reviews": null
+    },
+    {
+      "id": "cp05",
+      "category": "car-air",
+      "image": "cp05",
       "price": null,
       "regular": null,
       "rating": null,

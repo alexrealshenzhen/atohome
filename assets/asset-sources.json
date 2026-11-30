@@ -242,5 +242,12 @@
     "source": "Original vector artwork from the user-approved B Product Objects design, 2026-11-30",
     "local": "assets/category-air.svg, assets/category-pet-air.svg, assets/category-car-air.svg, assets/category-hair-dryer.svg, assets/category-filters.svg",
     "variant": "Five standalone editable SVG illustrations using a shared blue-grey palette and soft material shading; CP06 silhouette used for car air purification"
+  },
+  {
+    "name": "cp05",
+    "source": "E:/ai-img/车载空气净化器-CP05.png",
+    "local": "assets/cp05.webp",
+    "variant": "Converted to local WebP for the product catalog; product appearance and background preserved",
+    "specifications_source": "E:/ai-img/车载空气净化器.docx"
   }
 ]

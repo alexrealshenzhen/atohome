@@ -997,31 +997,38 @@ window.SITE_LOCALES = { en: {
         "Aromatherapy function."
       ]
     },
-    "hair-dryer-red": {
-      "name": "Hair Dryer — Red",
-      "badge": "Red",
-      "summary": "Hair dryer with styling attachments",
-      "description": "Explore the red hair dryer and the styling attachments shown. Contact us for product specifications and availability.",
+    "cp05": {
+      "name": "CP05 Car Air Purifier",
+      "badge": "40 m³/h CADR",
+      "summary": "HEPA filtration · USB power · Car & desktop",
+      "description": "The CP05 is a compact car and desktop air purifier with a carbon-fiber-look finish, a CADR of 40 m³/h and a maximum power consumption of 2 W. Its pre-filter, HEPA filter and activated carbon filter work with a 360° air intake and top turbine outlet. A base designed for essential oils adds an aromatherapy option.",
       "specifications": [
-        {
-          "label": "Color",
-          "value": "Red"
-        }
+        {"label": "Model", "value": "CP05"},
+        {"label": "Product dimensions", "value": "69.4 × 69.4 × 108 mm"},
+        {"label": "Net weight", "value": "174 g"},
+        {"label": "Finish", "value": "Carbon-fiber look"},
+        {"label": "Materials", "value": "ABS, stainless steel and natural rubber"},
+        {"label": "Input voltage", "value": "DC 5 V"},
+        {"label": "Maximum power", "value": "2 W"},
+        {"label": "CADR", "value": "40 m³/h"},
+        {"label": "Filtration", "value": "Pre-filter, HEPA filter and activated carbon filter"},
+        {"label": "Power connection", "value": "Micro USB"},
+        {"label": "USB cable length", "value": "0.8 m"},
+        {"label": "Noise level", "value": "35–45 dB"},
+        {"label": "Operating temperature", "value": "−10 to +45 °C"},
+        {"label": "Operating humidity", "value": "20–80% RH"},
+        {"label": "Storage temperature", "value": "−10 to +45 °C"},
+        {"label": "Certifications", "value": "CE, RoHS, FCC"},
+        {"label": "In the box", "value": "1 purifier, 1 filter and 1 English manual"}
       ],
-      "features": []
-    },
-    "hair-dryer-blue": {
-      "name": "Hair Dryer — Blue",
-      "badge": "Blue",
-      "summary": "Hair dryer with styling attachments",
-      "description": "Explore the blue hair dryer and the styling attachments shown. Contact us for product specifications and availability.",
-      "specifications": [
-        {
-          "label": "Color",
-          "value": "Blue"
-        }
-      ],
-      "features": []
+      "features": [
+        "Pre-filter, HEPA and activated carbon filtration.",
+        "360° air intake and a top turbine air outlet.",
+        "Plug-and-play 5 V Micro USB power with a 0.8 m cable.",
+        "Aromatherapy base designed for essential oils.",
+        "Carbon-fiber-look housing with blue ambient LED lighting.",
+        "Compact 174 g format for use in a car, at home or on an office desk."
+      ]
     }
   }
 } };

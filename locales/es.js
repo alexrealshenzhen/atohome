@@ -997,31 +997,38 @@ window.SITE_LOCALES.es = {
         "Función de aromaterapia."
       ]
     },
-    "hair-dryer-red": {
-      "name": "Secador de pelo — Rojo",
-      "badge": "Rojo",
-      "summary": "Secador de pelo con accesorios de peinado",
-      "description": "Descubre el secador rojo y los accesorios de peinado de la imagen. Contáctanos para conocer las especificaciones y la disponibilidad.",
+    "cp05": {
+      "name": "Purificador de aire para coche CP05",
+      "badge": "CADR de 40 m³/h",
+      "summary": "Filtración HEPA · Alimentación USB · Coche y escritorio",
+      "description": "El CP05 es un purificador compacto para coche y escritorio con acabado de aspecto de fibra de carbono, un CADR de 40 m³/h y una potencia máxima de 2 W. Combina prefiltro, filtro HEPA y carbón activado con entrada de aire de 360° y salida superior de turbina. Su base para aceites esenciales ofrece una opción de aromaterapia.",
       "specifications": [
-        {
-          "label": "Color",
-          "value": "Rojo"
-        }
+        {"label": "Modelo", "value": "CP05"},
+        {"label": "Dimensiones del producto", "value": "69,4 × 69,4 × 108 mm"},
+        {"label": "Peso neto", "value": "174 g"},
+        {"label": "Acabado", "value": "Aspecto de fibra de carbono"},
+        {"label": "Materiales", "value": "ABS, acero inoxidable y caucho natural"},
+        {"label": "Tensión de entrada", "value": "DC 5 V"},
+        {"label": "Potencia máxima", "value": "2 W"},
+        {"label": "CADR", "value": "40 m³/h"},
+        {"label": "Filtración", "value": "Prefiltro, filtro HEPA y filtro de carbón activado"},
+        {"label": "Conexión de alimentación", "value": "Micro USB"},
+        {"label": "Longitud del cable USB", "value": "0,8 m"},
+        {"label": "Nivel de ruido", "value": "35–45 dB"},
+        {"label": "Temperatura de funcionamiento", "value": "De −10 a +45 °C"},
+        {"label": "Humedad de funcionamiento", "value": "20–80% HR"},
+        {"label": "Temperatura de almacenamiento", "value": "De −10 a +45 °C"},
+        {"label": "Certificaciones", "value": "CE, RoHS, FCC"},
+        {"label": "Contenido de la caja", "value": "1 purificador, 1 filtro y 1 manual en inglés"}
       ],
-      "features": []
-    },
-    "hair-dryer-blue": {
-      "name": "Secador de pelo — Azul",
-      "badge": "Azul",
-      "summary": "Secador de pelo con accesorios de peinado",
-      "description": "Descubre el secador azul y los accesorios de peinado de la imagen. Contáctanos para conocer las especificaciones y la disponibilidad.",
-      "specifications": [
-        {
-          "label": "Color",
-          "value": "Azul"
-        }
-      ],
-      "features": []
+      "features": [
+        "Filtración con prefiltro, HEPA y carbón activado.",
+        "Entrada de aire de 360° y salida superior de turbina.",
+        "Alimentación Micro USB de 5 V lista para usar, con cable de 0,8 m.",
+        "Base de aromaterapia para aceites esenciales.",
+        "Carcasa con aspecto de fibra de carbono e iluminación ambiental LED azul.",
+        "Formato compacto de 174 g para el coche, el hogar o el escritorio de la oficina."
+      ]
     }
   }
 };

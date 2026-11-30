@@ -38,7 +38,7 @@ test('catalog retains five canonical categories, valid product IDs and four JH f
   assert.ok(config.products.every(product => config.categoryIds.includes(product.category)));
   assert.deepEqual(Array.from(config.featuredProducts), ['jh02', 'jh05', 'jh06', 'jh08']);
   assert.ok(config.featuredProducts.every(id => config.products.some(product => product.id === id)));
-  assert.deepEqual(Array.from(config.products.filter(product => product.category === 'car-air'), product => product.id), ['cp06']);
+  assert.deepEqual(Array.from(config.products.filter(product => product.category === 'car-air'), product => product.id), ['cp06', 'cp05']);
   for (const language of ['en', 'es']) {
     assert.deepEqual(Object.keys(window.SITE_LOCALES[language].categories).sort(), ['air', 'all', 'car-air', 'favorites', 'filters', 'hair-dryer', 'pet-air']);
   }
@@ -62,7 +62,7 @@ test('new JH models use local media, complete translations and explicit no-price
   }
 });
 
-test('the supplied HD dryers, H13 pet purifier and CP06 use their categories, local images and complete copy', () => {
+test('the supplied HD dryers, H13 pet purifier and car purifiers use their categories, local images and complete copy', () => {
   const {window} = harness();
   const expected = [
     ['hd-8820', 'hair-dryer', 'hd8820'],
@@ -72,6 +72,7 @@ test('the supplied HD dryers, H13 pet purifier and CP06 use their categories, lo
     ['hd-9901', 'hair-dryer', 'hd9901'],
     ['h13-pet-air-purifier', 'pet-air', 'h13PetAir'],
     ['cp06', 'car-air', 'cp06'],
+    ['cp05', 'car-air', 'cp05'],
   ];
   const added = window.SITE_CONFIG.products.filter(product => expected.some(([id]) => id === product.id));
   assert.deepEqual(Array.from(added, product => product.id), expected.map(([id]) => id));
@@ -101,6 +102,11 @@ test('the supplied HD dryers, H13 pet purifier and CP06 use their categories, lo
     ['cp06', 'Airflow', '60 m³/h'],
     ['cp06', 'Maximum power', '5 W'],
     ['cp06', 'Power connection', 'Micro USB'],
+    ['cp05', 'CADR', '40 m³/h'],
+    ['cp05', 'Maximum power', '2 W'],
+    ['cp05', 'Net weight', '174 g'],
+    ['cp05', 'Noise level', '35–45 dB'],
+    ['cp05', 'Power connection', 'Micro USB'],
   ]) assert.ok(specs[id].some(spec => spec.label === field && spec.value === value), `${id}.${field}`);
 });
 
@@ -140,9 +146,9 @@ test('brand journal replaces the app promotion and links all three stories to us
   assert.match(css, /@media\(max-width:700px\)[\s\S]*?\.announcement-copy\{[^}]*gap:\d+px/);
 });
 
-test('removed demo air purifiers cannot appear in the catalog or either language', () => {
+test('retired sample products cannot appear in the catalog or either language', () => {
   const {window} = harness();
-  const retired = ['vital-200s', 'core-300', 'core-mini', 'eleva-300x'];
+  const retired = ['vital-200s', 'core-300', 'core-mini', 'eleva-300x', 'hair-dryer-red', 'hair-dryer-blue'];
   for (const id of retired) {
     assert.ok(!window.SITE_CONFIG.products.some(product => product.id === id), id);
     assert.ok(!window.SITE_CONFIG.featuredProducts.includes(id), id);
@@ -168,21 +174,20 @@ test('all category navigation surfaces include the canonical catalog categories'
   }
 });
 
-test('hair dryers expose known images without invented prices, ratings or specifications', () => {
+test('only the five supplied HD hair dryers remain listed without invented prices or ratings', () => {
   const {window} = harness();
-  const dryers = window.SITE_CONFIG.products.filter(product => ['hair-dryer-red', 'hair-dryer-blue'].includes(product.id));
-  assert.equal(dryers.length, 2);
+  const dryers = window.SITE_CONFIG.products.filter(product => product.category === 'hair-dryer');
+  assert.deepEqual(Array.from(dryers, product => product.id), ['hd-8820', 'hd-8821', 'hd-8822', 'hd-8801', 'hd-9901']);
   for (const product of dryers) {
     for (const field of ['price', 'regular', 'rating', 'reviews']) assert.equal(product[field], null);
     assert.ok(fs.existsSync(path.join(root, window.SITE_CONFIG.media[product.image])));
-    const colors = {en: {'hair-dryer-red': 'Red', 'hair-dryer-blue': 'Blue'}, es: {'hair-dryer-red': 'Rojo', 'hair-dryer-blue': 'Azul'}};
     for (const language of ['en', 'es']) {
       const specifications = window.SITE_LOCALES[language].productText[product.id].specifications;
-      assert.equal(specifications.length, 1);
-      assert.equal(specifications[0].label, 'Color');
-      assert.equal(specifications[0].value, colors[language][product.id]);
+      assert.ok(specifications.length > 0);
     }
   }
+  assert.equal(window.SITE_CONFIG.media.hairDryerRed, undefined);
+  assert.equal(window.SITE_CONFIG.media.hairDryerBlue, undefined);
 });
 
 test('every static text and attribute binding resolves in both languages', () => {
