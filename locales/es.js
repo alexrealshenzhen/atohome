@@ -176,10 +176,7 @@ window.SITE_LOCALES.es = {
     },
     "categories": {
       "title": "Compra por categoría",
-      "allAction": "Ver todo ",
-      "airAlt": "Purificador de aire",
-      "petAirAlt": "Purificador de aire para mascotas",
-      "hairDryerAlt": "Ilustración de un secador de pelo"
+      "allAction": "Ver todo "
     },
     "technology": {
       "eyebrow": "DISEÑADO CON CUIDADO",

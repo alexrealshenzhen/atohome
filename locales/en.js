@@ -176,10 +176,7 @@ window.SITE_LOCALES = { en: {
     },
     "categories": {
       "title": "Shop by Category",
-      "allAction": "Shop all ",
-      "airAlt": "Air purifier",
-      "petAirAlt": "Pet air purifier",
-      "hairDryerAlt": "Hair dryer illustration"
+      "allAction": "Shop all "
     },
     "technology": {
       "eyebrow": "THOUGHTFULLY ENGINEERED",
