@@ -54,6 +54,7 @@ window.SITE_CONFIG = {
     "cp06": "assets/cp06.webp",
     "cp05": "assets/cp05.webp",
     "filterH13": "assets/filter-h13.webp",
+    "filterLevoit": "assets/filter-levoit.webp",
     "factoryPhoto01": "assets/factory-01.webp",
     "factoryPhoto02": "assets/factory-02.webp",
     "factoryPhoto03": "assets/factory-03.webp",
@@ -243,6 +244,15 @@ window.SITE_CONFIG = {
       "id": "filter-h13",
       "category": "filters",
       "image": "filterH13",
+      "price": null,
+      "regular": null,
+      "rating": null,
+      "reviews": null
+    },
+    {
+      "id": "filter-levoit",
+      "category": "filters",
+      "image": "filterLevoit",
       "price": null,
       "regular": null,
       "rating": null,

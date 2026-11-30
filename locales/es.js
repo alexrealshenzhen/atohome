@@ -1031,23 +1031,28 @@ window.SITE_LOCALES.es = {
       ]
     },
     "filter-h13": {
-      "name": "Filter H13 — Filtro de aire",
-      "badge": "RFID",
-      "summary": "Xiaomi 1 / 2 / 2S / 3 / Pro · Ø200 × 290 mm",
-      "description": "Filter H13 es un filtro de recambio para los purificadores de aire Xiaomi 1, 2, 2S, 3 y Pro. Tiene un diámetro de 200 mm y una altura de 290 mm, incluye un chip RFID y está disponible en morado, verde o azul. La imagen muestra la versión azul.",
+      "name": "Filtro de recambio para Xiaomi",
+      "badge": "OEM & ODM",
+      "summary": "1 / 2 / 2S / 3 / Pro",
+      "description": "OEM y ODM disponibles.",
       "specifications": [
-        {"label": "Modelo", "value": "Filter H13"},
-        {"label": "Purificadores compatibles", "value": "Xiaomi 1, 2, 2S, 3 y Pro"},
+        {"label": "Modelo", "value": "1 / 2 / 2S / 3 / Pro"},
         {"label": "Dimensiones del filtro", "value": "Ø200 × 290 mm"},
-        {"label": "Chip RFID", "value": "Incluido"},
-        {"label": "Colores disponibles", "value": "Morado, verde y azul"}
+        {"label": "Color", "value": "Morado / Verde / Azul / Gris"}
       ],
-      "features": [
-        "Filtro de recambio para los purificadores de aire Xiaomi 1, 2, 2S, 3 y Pro.",
-        "Chip RFID incluido.",
-        "200 mm de diámetro y 290 mm de altura.",
-        "Disponible en morado, verde y azul; se muestra la versión azul."
-      ]
+      "features": []
+    },
+    "filter-levoit": {
+      "name": "Filtro de recambio para Levoit 100S y 200S",
+      "badge": "OEM & ODM",
+      "summary": "100S y 200S",
+      "description": "OEM y ODM disponibles.",
+      "specifications": [
+        {"label": "Dimensiones del filtro 100S", "value": "286 × 316 × 35 mm"},
+        {"label": "Dimensiones del filtro 200S", "value": "340 × 398 × 49 mm"},
+        {"label": "Color", "value": "Amarillo / Blanco / Azul / Verde"}
+      ],
+      "features": []
     }
   }
 };

@@ -39,7 +39,7 @@ test('catalog retains five canonical categories, valid product IDs and four JH f
   assert.deepEqual(Array.from(config.featuredProducts), ['jh02', 'jh05', 'jh06', 'jh08']);
   assert.ok(config.featuredProducts.every(id => config.products.some(product => product.id === id)));
   assert.deepEqual(Array.from(config.products.filter(product => product.category === 'car-air'), product => product.id), ['cp06', 'cp05']);
-  assert.deepEqual(Array.from(config.products.filter(product => product.category === 'filters'), product => product.id), ['filter-h13']);
+  assert.deepEqual(Array.from(config.products.filter(product => product.category === 'filters'), product => product.id), ['filter-h13', 'filter-levoit']);
   for (const language of ['en', 'es']) {
     assert.deepEqual(Object.keys(window.SITE_LOCALES[language].categories).sort(), ['air', 'all', 'car-air', 'favorites', 'filters', 'hair-dryer', 'pet-air']);
   }
@@ -63,7 +63,7 @@ test('new JH models use local media, complete translations and explicit no-price
   }
 });
 
-test('the supplied HD dryers, purifiers and Filter H13 use their categories, local images and complete copy', () => {
+test('the supplied HD dryers, purifiers and replacement filters use their categories, local images and complete copy', () => {
   const {window} = harness();
   const expected = [
     ['hd-8820', 'hair-dryer', 'hd8820'],
@@ -75,6 +75,7 @@ test('the supplied HD dryers, purifiers and Filter H13 use their categories, loc
     ['cp06', 'car-air', 'cp06'],
     ['cp05', 'car-air', 'cp05'],
     ['filter-h13', 'filters', 'filterH13'],
+    ['filter-levoit', 'filters', 'filterLevoit'],
   ];
   const added = window.SITE_CONFIG.products.filter(product => expected.some(([id]) => id === product.id));
   assert.deepEqual(Array.from(added, product => product.id), expected.map(([id]) => id));
@@ -89,7 +90,11 @@ test('the supplied HD dryers, purifiers and Filter H13 use their categories, loc
       const copy = window.SITE_LOCALES[language].productText[id];
       assert.ok(copy?.name && copy.badge && copy.summary && copy.description, `${language}.${id}`);
       assert.ok(copy.specifications.length > 0, `${language}.${id}.specifications`);
-      assert.ok(copy.features.length > 0, `${language}.${id}.features`);
+      if (category === 'filters') {
+        assert.deepEqual(Array.from(copy.features), [], `${language}.${id}.features`);
+        assert.equal(copy.description, language === 'en' ? 'OEM & ODM is available.' : 'OEM y ODM disponibles.');
+        assert.doesNotMatch(JSON.stringify(copy), /RFID|H13|photo|pictured|versión|imagen/i);
+      } else assert.ok(copy.features.length > 0, `${language}.${id}.features`);
     }
   }
 
@@ -109,10 +114,12 @@ test('the supplied HD dryers, purifiers and Filter H13 use their categories, loc
     ['cp05', 'Net weight', '174 g'],
     ['cp05', 'Noise level', '35–45 dB'],
     ['cp05', 'Power connection', 'Micro USB'],
-    ['filter-h13', 'Filter dimensions', 'Ø200 × 290 mm'],
-    ['filter-h13', 'RFID chip', 'Included'],
-    ['filter-h13', 'Compatible air purifiers', 'Xiaomi 1, 2, 2S, 3 and Pro'],
-    ['filter-h13', 'Available colors', 'Purple, green and blue'],
+    ['filter-h13', 'Filter size', 'Ø200 × 290 mm'],
+    ['filter-h13', 'Model', '1 / 2 / 2S / 3 / Pro'],
+    ['filter-h13', 'Color', 'Purple / Green / Blue / Grey'],
+    ['filter-levoit', '100S filter size', '286 × 316 × 35 mm'],
+    ['filter-levoit', '200S filter size', '340 × 398 × 49 mm'],
+    ['filter-levoit', 'Color', 'Yellow / White / Blue / Green'],
   ]) assert.ok(specs[id].some(spec => spec.label === field && spec.value === value), `${id}.${field}`);
 });
 

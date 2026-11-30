@@ -255,9 +255,16 @@
   },
   {
     "name": "filter-h13",
-    "source": "E:/ai-img/空气滤芯H13.png",
+    "source": "E:/ai-img/空气滤芯-1.png",
     "local": "assets/filter-h13.webp",
-    "variant": "User-supplied blue Filter H13 photo converted to local WebP; appearance and background preserved",
+    "variant": "User-supplied Xiaomi replacement filter photo converted to WebP without cropping",
+    "specifications_source": "E:/ai-img/空气滤芯.docx"
+  },
+  {
+    "name": "filter-levoit",
+    "source": "E:/ai-img/空气滤芯-2.png",
+    "local": "assets/filter-levoit.webp",
+    "variant": "User-supplied Levoit replacement filter photo converted to WebP without cropping",
     "specifications_source": "E:/ai-img/空气滤芯.docx"
   }
 ]
