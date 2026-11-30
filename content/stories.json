@@ -1,3 +1,187 @@
 {
-  "articles": []
+  "articles": [
+    {
+      "slug": "meet-atohome-products-factories-contact",
+      "status": "published",
+      "topic": "craft",
+      "date": "2026-12-01",
+      "image": "assets/factory-02.webp",
+      "locales": {
+        "en": {
+          "title": "Meet atohome: Our Products, Our Factories, and How to Reach Us",
+          "description": "Explore atohome's air care and personal care products, take a closer look at our Shenzhen factories, and find out how to discuss your next OEM or ODM project.",
+          "imageAlt": "Production equipment and a workstation inside an atohome factory",
+          "author": "atohome",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A comfortable home is shaped by the things we use every day, from the air purifier in the living room to the hair dryer in our morning routine. At atohome, our work brings together air care, personal care and manufacturing. Here is a closer look at what we offer, the factories behind our products, and how to begin a conversation with our team."
+            },
+            {
+              "type": "heading",
+              "text": "Our Business: Air Care and Everyday Essentials"
+            },
+            {
+              "type": "paragraph",
+              "text": "Our product range covers indoor spaces, homes with pets, vehicles and everyday personal care. The website brings these categories together so visitors can explore available models, review product details and identify a starting point for their requirements."
+            },
+            {
+              "type": "list",
+              "items": [
+                "Indoor air purifiers for different room settings and product requirements.",
+                "Pet air purifiers for households that share their space with animals.",
+                "Car air purifiers for in-vehicle air care.",
+                "Hair dryers for everyday styling and personal care.",
+                "Replacement filters and accessories, with compatibility specified for each product."
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "We also welcome OEM and ODM enquiries from businesses exploring products for their own brands. A useful starting point is the product category, intended market and the features you would like to discuss. Model selection, configuration, branding and packaging requirements can then form part of the project conversation."
+            },
+            {
+              "type": "image",
+              "src": "assets/factory-01.webp",
+              "alt": "A factory display of air filters, components and air care products",
+              "caption": "Air care products, filters and components on display at our factory."
+            },
+            {
+              "type": "heading",
+              "text": "Inside Our Shenzhen Factories"
+            },
+            {
+              "type": "paragraph",
+              "text": "Our manufacturing operations are based at two factories in Shenzhen, China, specializing in indoor air purifiers, car air purifiers, filters and hair dryers. With a manufacturing heritage dating back to 1999, our facilities include 22 injection molding machines, 15 air purifier molds, 30 hair dryer molds and three production lines."
+            },
+            {
+              "type": "paragraph",
+              "text": "The factory photographs and videos on our website offer a practical look behind the products: production equipment, filter processing, component assembly, inspection workstations, packing and shipment preparation. They help prospective partners see the working environment and understand the stages they may want to discuss when planning a project."
+            },
+            {
+              "type": "paragraph",
+              "text": "Every enquiry begins with a specific set of needs. Sharing your intended application, preferred specifications and packaging requirements helps us focus the discussion on the products and manufacturing arrangements relevant to your business."
+            },
+            {
+              "type": "image",
+              "src": "assets/factory-06.webp",
+              "alt": "Cartons stacked on pallets in the factory packing area",
+              "caption": "Packed cartons stacked on pallets in the factory packing area."
+            },
+            {
+              "type": "heading",
+              "text": "Contact Us: Start with Your Requirements"
+            },
+            {
+              "type": "paragraph",
+              "text": "For product enquiries or an OEM or ODM discussion, email info.atohome@gmail.com or use the enquiry form at the bottom of this page. Select the product categories and configurations that interest you, leave your email address and add a short description of what you need. You can also provide your preferred messaging contact through the form."
+            },
+            {
+              "type": "paragraph",
+              "text": "To help us understand your project, include the following where available:"
+            },
+            {
+              "type": "list",
+              "items": [
+                "The product category or model you are interested in, and where it will be used or sold.",
+                "Your preferred specifications or features, and any branding or packaging requirements.",
+                "Your estimated order quantity and target schedule.",
+                "Your company name and the best way to reach you."
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "For replacement filters, please also share the air purifier model and any relevant size information so compatibility can be discussed. Whether you are exploring an existing product or considering a project for your own brand, we welcome the opportunity to learn about your requirements."
+            }
+          ]
+        },
+        "es": {
+          "title": "Conoce atohome: nuestros productos, nuestras fábricas y cómo contactarnos",
+          "description": "Descubre los productos de cuidado del aire y cuidado personal de atohome, conoce nuestras fábricas en Shenzhen y cuéntanos tu próximo proyecto OEM u ODM.",
+          "imageAlt": "Equipos de producción y un puesto de trabajo en una fábrica de atohome",
+          "author": "atohome",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Un hogar cómodo se construye con los objetos que usamos a diario, desde el purificador de aire del salón hasta el secador de nuestra rutina de la mañana. En atohome, nuestro trabajo reúne el cuidado del aire, el cuidado personal y la fabricación. Te invitamos a conocer nuestra oferta, las fábricas detrás de nuestros productos y cómo iniciar una conversación con nuestro equipo."
+            },
+            {
+              "type": "heading",
+              "text": "Nuestra actividad: cuidado del aire y productos para el día a día"
+            },
+            {
+              "type": "paragraph",
+              "text": "Nuestra gama abarca espacios interiores, hogares con mascotas, vehículos y cuidado personal cotidiano. El sitio web reúne estas categorías para que los visitantes puedan explorar los modelos disponibles, consultar sus detalles y encontrar un punto de partida para sus necesidades."
+            },
+            {
+              "type": "list",
+              "items": [
+                "Purificadores de aire para interiores, para distintos espacios y requisitos de producto.",
+                "Purificadores de aire para hogares que comparten su espacio con mascotas.",
+                "Purificadores de aire para el cuidado del aire dentro del vehículo.",
+                "Secadores de pelo para el peinado y el cuidado personal de cada día.",
+                "Filtros de repuesto y accesorios, con la compatibilidad indicada para cada producto."
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "También recibimos consultas OEM y ODM de empresas que buscan productos para sus propias marcas. Un buen punto de partida es indicar la categoría de producto, el mercado previsto y las funciones que deseas comentar. La selección del modelo, la configuración, la marca y el embalaje pueden formar parte de la conversación sobre el proyecto."
+            },
+            {
+              "type": "image",
+              "src": "assets/factory-01.webp",
+              "alt": "Exposición de filtros de aire, componentes y productos de cuidado del aire en la fábrica",
+              "caption": "Productos de cuidado del aire, filtros y componentes expuestos en nuestra fábrica."
+            },
+            {
+              "type": "heading",
+              "text": "Dentro de nuestras fábricas en Shenzhen"
+            },
+            {
+              "type": "paragraph",
+              "text": "Nuestras operaciones de fabricación se desarrollan en dos fábricas en Shenzhen, China, especializadas en purificadores de aire para interiores y vehículos, filtros y secadores de pelo. Con una trayectoria de fabricación que se remonta a 1999, nuestras instalaciones cuentan con 22 máquinas de moldeo por inyección, 15 moldes para purificadores de aire, 30 moldes para secadores y tres líneas de producción."
+            },
+            {
+              "type": "paragraph",
+              "text": "Las fotografías y los vídeos de las fábricas que aparecen en nuestro sitio ofrecen una mirada práctica al trabajo detrás de los productos: equipos de producción, procesamiento de filtros, ensamblaje de componentes, puestos de inspección, embalaje y preparación de envíos. Ayudan a los posibles socios a conocer el entorno de trabajo y las etapas que quizá quieran comentar al planificar un proyecto."
+            },
+            {
+              "type": "paragraph",
+              "text": "Cada consulta parte de unas necesidades concretas. Compartir la aplicación prevista, las especificaciones preferidas y los requisitos de embalaje nos ayuda a centrar la conversación en los productos y las condiciones de fabricación relevantes para tu empresa."
+            },
+            {
+              "type": "image",
+              "src": "assets/factory-06.webp",
+              "alt": "Cajas apiladas sobre palés en la zona de embalaje de la fábrica",
+              "caption": "Cajas embaladas y apiladas sobre palés en la zona de embalaje de la fábrica."
+            },
+            {
+              "type": "heading",
+              "text": "Contáctanos: empieza por tus necesidades"
+            },
+            {
+              "type": "paragraph",
+              "text": "Para consultas sobre productos o proyectos OEM u ODM, escribe a info.atohome@gmail.com o utiliza el formulario de consulta al final de esta página. Selecciona las categorías y configuraciones que te interesan, deja tu dirección de correo y añade una breve descripción de lo que necesitas. También puedes facilitar tu contacto de mensajería preferido a través del formulario."
+            },
+            {
+              "type": "paragraph",
+              "text": "Para ayudarnos a entender tu proyecto, incluye la siguiente información cuando la tengas disponible:"
+            },
+            {
+              "type": "list",
+              "items": [
+                "La categoría o el modelo que te interesa, y dónde se utilizará o venderá.",
+                "Las especificaciones o funciones preferidas y los requisitos de marca o embalaje.",
+                "La cantidad estimada del pedido y el calendario previsto.",
+                "El nombre de tu empresa y la mejor manera de contactarte."
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "Para filtros de repuesto, indica también el modelo del purificador y las dimensiones relevantes para poder comentar la compatibilidad. Tanto si estás explorando un producto existente como si estás considerando un proyecto para tu propia marca, estaremos encantados de conocer tus necesidades."
+            }
+          ]
+        }
+      }
+    }
+  ]
 }
