@@ -219,6 +219,13 @@
     "specifications_source": "E:/ai-img/8个型号.docx"
   },
   {
+    "name": "cp06",
+    "source": "E:/ai-img/车载空气净化器-CP06.png",
+    "local": "assets/cp06.webp",
+    "variant": "Trimmed transparent margins and converted to local WebP; product appearance preserved",
+    "specifications_source": "E:/ai-img/车载空气净化器.docx"
+  },
+  {
     "name": "factory-photos",
     "source": "User-provided factory photos: 1.JPG through 8.JPG and 9.jpeg",
     "local": "assets/factory-01.webp through assets/factory-09.webp",

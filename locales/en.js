@@ -966,6 +966,37 @@ window.SITE_LOCALES = { en: {
         "Large copper motor, magnetic front-door lock and front-cover safety switch."
       ]
     },
+    "cp06": {
+      "name": "CP06 Car Air Purifier",
+      "badge": "H13 HEPA",
+      "summary": "60 m³/h airflow · USB power · Car & desktop",
+      "description": "The CP06 is a compact car and desktop air purifier with an H13 HEPA filter, a pre-filter and an activated carbon filter. Powered by a 5 V Micro USB connection, it offers 60 m³/h airflow with a maximum power consumption of 5 W, plus an aromatherapy function.",
+      "specifications": [
+        {"label": "Model", "value": "CP06"},
+        {"label": "Product dimensions", "value": "189 × 76 × 90 mm"},
+        {"label": "Net weight", "value": "384 g"},
+        {"label": "Color", "value": "Black"},
+        {"label": "Materials", "value": "ABS, steel and silicone rubber"},
+        {"label": "Input voltage", "value": "DC 5 V"},
+        {"label": "Maximum power", "value": "5 W"},
+        {"label": "Airflow", "value": "60 m³/h"},
+        {"label": "Filtration", "value": "Pre-filter, H13 HEPA filter and activated carbon filter"},
+        {"label": "Power connection", "value": "Micro USB"},
+        {"label": "USB cable length", "value": "1.0 m"},
+        {"label": "Operating temperature", "value": "−10 to +45 °C"},
+        {"label": "Operating humidity", "value": "20–80% RH"},
+        {"label": "Storage temperature", "value": "−10 to +45 °C"},
+        {"label": "Certifications", "value": "CE, RoHS, FCC"},
+        {"label": "In the box", "value": "1 purifier, 1 filter and 1 manual"}
+      ],
+      "features": [
+        "H13 HEPA filtration with pre-filter and activated carbon layers.",
+        "Compact format for use in a car, at home or on an office desk.",
+        "5 V Micro USB power connection with a 1.0 m cable.",
+        "Smart infrared lighting with 8 LEDs.",
+        "Aromatherapy function."
+      ]
+    },
     "hair-dryer-red": {
       "name": "Hair Dryer — Red",
       "badge": "Red",

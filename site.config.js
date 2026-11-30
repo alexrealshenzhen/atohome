@@ -50,6 +50,7 @@ window.SITE_CONFIG = {
     "hd8801": "assets/hd-8801.webp",
     "hd9901": "assets/hd-9901.webp",
     "h13PetAir": "assets/h13-pet-air.webp",
+    "cp06": "assets/cp06.webp",
     "factoryPhoto01": "assets/factory-01.webp",
     "factoryPhoto02": "assets/factory-02.webp",
     "factoryPhoto03": "assets/factory-03.webp",
@@ -230,6 +231,15 @@ window.SITE_CONFIG = {
       "id": "h13-pet-air-purifier",
       "category": "pet-air",
       "image": "h13PetAir",
+      "price": null,
+      "regular": null,
+      "rating": null,
+      "reviews": null
+    },
+    {
+      "id": "cp06",
+      "category": "car-air",
+      "image": "cp06",
       "price": null,
       "regular": null,
       "rating": null,

@@ -966,6 +966,37 @@ window.SITE_LOCALES.es = {
         "Motor grande de cobre, cierre magnético de la puerta frontal e interruptor de seguridad de la cubierta frontal."
       ]
     },
+    "cp06": {
+      "name": "Purificador de aire para coche CP06",
+      "badge": "HEPA H13",
+      "summary": "Flujo de aire de 60 m³/h · Alimentación USB · Coche y escritorio",
+      "description": "El CP06 es un purificador compacto para coche y escritorio con filtro HEPA H13, prefiltro y filtro de carbón activado. Se alimenta mediante una conexión Micro USB de 5 V y ofrece un flujo de aire de 60 m³/h con una potencia máxima de 5 W, además de una función de aromaterapia.",
+      "specifications": [
+        {"label": "Modelo", "value": "CP06"},
+        {"label": "Dimensiones del producto", "value": "189 × 76 × 90 mm"},
+        {"label": "Peso neto", "value": "384 g"},
+        {"label": "Color", "value": "Negro"},
+        {"label": "Materiales", "value": "ABS, acero y caucho de silicona"},
+        {"label": "Tensión de entrada", "value": "DC 5 V"},
+        {"label": "Potencia máxima", "value": "5 W"},
+        {"label": "Flujo de aire", "value": "60 m³/h"},
+        {"label": "Filtración", "value": "Prefiltro, filtro HEPA H13 y filtro de carbón activado"},
+        {"label": "Conexión de alimentación", "value": "Micro USB"},
+        {"label": "Longitud del cable USB", "value": "1,0 m"},
+        {"label": "Temperatura de funcionamiento", "value": "De −10 a +45 °C"},
+        {"label": "Humedad de funcionamiento", "value": "20–80% HR"},
+        {"label": "Temperatura de almacenamiento", "value": "De −10 a +45 °C"},
+        {"label": "Certificaciones", "value": "CE, RoHS, FCC"},
+        {"label": "Contenido de la caja", "value": "1 purificador, 1 filtro y 1 manual"}
+      ],
+      "features": [
+        "Filtración HEPA H13 con prefiltro y capa de carbón activado.",
+        "Formato compacto para el coche, el hogar o el escritorio de la oficina.",
+        "Conexión de alimentación Micro USB de 5 V con cable de 1,0 m.",
+        "Iluminación infrarroja inteligente con 8 LED.",
+        "Función de aromaterapia."
+      ]
+    },
     "hair-dryer-red": {
       "name": "Secador de pelo — Rojo",
       "badge": "Rojo",

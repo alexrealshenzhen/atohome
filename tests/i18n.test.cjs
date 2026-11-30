@@ -38,7 +38,7 @@ test('catalog retains five canonical categories, valid product IDs and four JH f
   assert.ok(config.products.every(product => config.categoryIds.includes(product.category)));
   assert.deepEqual(Array.from(config.featuredProducts), ['jh02', 'jh05', 'jh06', 'jh08']);
   assert.ok(config.featuredProducts.every(id => config.products.some(product => product.id === id)));
-  assert.equal(config.products.filter(product => product.category === 'car-air').length, 0);
+  assert.deepEqual(Array.from(config.products.filter(product => product.category === 'car-air'), product => product.id), ['cp06']);
   for (const language of ['en', 'es']) {
     assert.deepEqual(Object.keys(window.SITE_LOCALES[language].categories).sort(), ['air', 'all', 'car-air', 'favorites', 'filters', 'hair-dryer', 'pet-air']);
   }
@@ -62,7 +62,7 @@ test('new JH models use local media, complete translations and explicit no-price
   }
 });
 
-test('the five supplied HD dryers and the H13 pet purifier use their categories, local images and complete copy', () => {
+test('the supplied HD dryers, H13 pet purifier and CP06 use their categories, local images and complete copy', () => {
   const {window} = harness();
   const expected = [
     ['hd-8820', 'hair-dryer', 'hd8820'],
@@ -71,6 +71,7 @@ test('the five supplied HD dryers and the H13 pet purifier use their categories,
     ['hd-8801', 'hair-dryer', 'hd8801'],
     ['hd-9901', 'hair-dryer', 'hd9901'],
     ['h13-pet-air-purifier', 'pet-air', 'h13PetAir'],
+    ['cp06', 'car-air', 'cp06'],
   ];
   const added = window.SITE_CONFIG.products.filter(product => expected.some(([id]) => id === product.id));
   assert.deepEqual(Array.from(added, product => product.id), expected.map(([id]) => id));
@@ -97,6 +98,9 @@ test('the five supplied HD dryers and the H13 pet purifier use their categories,
     ['hd-8801', 'Power', '800 W'],
     ['hd-9901', 'Power', '1400–1600 W'],
     ['h13-pet-air-purifier', 'CADR', '300 m³/h'],
+    ['cp06', 'Airflow', '60 m³/h'],
+    ['cp06', 'Maximum power', '5 W'],
+    ['cp06', 'Power connection', 'Micro USB'],
   ]) assert.ok(specs[id].some(spec => spec.label === field && spec.value === value), `${id}.${field}`);
 });
 
