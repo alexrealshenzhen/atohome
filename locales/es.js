@@ -371,7 +371,6 @@ window.SITE_LOCALES.es = {
       "privacy": "Política de privacidad",
       "emailLabel": "Correo electrónico",
       "emailPlaceholder": "Introduce tu correo electrónico",
-      "subscribe": "Suscribirme",
       "homeLabel": "Inicio de {brand}"
     },
     "navigation": {

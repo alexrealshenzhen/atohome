@@ -371,7 +371,6 @@ window.SITE_LOCALES = { en: {
       "privacy": "Privacy Policy",
       "emailLabel": "Email address",
       "emailPlaceholder": "Enter your email address",
-      "subscribe": "Subscribe",
       "homeLabel": "{brand} home"
     },
     "navigation": {
