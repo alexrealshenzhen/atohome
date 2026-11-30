@@ -16,9 +16,6 @@ window.SITE_CONFIG = {
   "media": {
     "airHero": "assets/air-hero.webp",
     "allergySolution": "assets/allergy-solution.webp",
-    "appHealth": "assets/app-health.webp",
-    "appHome": "assets/app-home.webp",
-    "appRecipe": "assets/app-recipe.webp",
     "atohomeLogoLight": "assets/atohome-logo-light.svg",
     "atohomeLogo": "assets/atohome-logo.svg",
     "blackFriday": "assets/black-friday.webp",
@@ -28,6 +25,8 @@ window.SITE_CONFIG = {
     "categoryHairDryer": "assets/hd-9901.webp",
     "categoryFilter": "assets/filter-h13.webp",
     "favicon": "assets/favicon.svg",
+    "faviconPng": "assets/favicon-96.png",
+    "appleTouchIcon": "assets/apple-touch-icon.png",
     "holidayHero": "assets/holiday-hero.webp",
     "holidayMobile": "assets/holiday-mobile.webp",
     "livingRoom": "assets/living-room.webp",
@@ -36,7 +35,6 @@ window.SITE_CONFIG = {
     "sleepSolution": "assets/sleep-solution.webp",
     "techFilter": "assets/tech-filter.webp",
     "techQuiet": "assets/tech-quiet.webp",
-    "techSmart": "assets/tech-smart.webp",
     "jh02": "assets/jh02.webp",
     "jh05": "assets/jh05.webp",
     "jh06": "assets/jh06.webp",
@@ -266,16 +264,8 @@ window.SITE_CONFIG = {
       },
       {
         "image": "techQuiet"
-      },
-      {
-        "image": "techSmart"
       }
     ]
-  },
-  "links": {
-    "cosori": "https://cosori.com/",
-    "etekcity": "https://etekcity.com/",
-    "vesync": "https://vesync.com/"
   },
   "categoryIds": [
     "air",

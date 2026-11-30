@@ -41,9 +41,8 @@
   },
   {
     "name": "pet-solution",
-    "source": "E:/ai-img/pet-solution.png",
-    "local": "assets/pet-solution.webp",
-    "variant": "User-provided PNG converted to WebP at quality 90, maximum 1200 px; original aspect ratio preserved without cropping"
+    "url": "https://levoit.com/cdn/shop/files/19feb2fce7ff5.png?width=800",
+    "local": "assets/pet-solution.webp"
   },
   {
     "name": "allergy-solution",
@@ -53,9 +52,8 @@
   },
   {
     "name": "sleep-solution",
-    "source": "E:/ai-img/sleep-solution.png",
-    "local": "assets/sleep-solution.webp",
-    "variant": "User-provided PNG converted to WebP at quality 90, maximum 1200 px; original aspect ratio preserved without cropping"
+    "url": "https://levoit.com/cdn/shop/files/introduce-eleva-300x-air-purifier-for-sleep.jpg?width=800",
+    "local": "assets/sleep-solution.webp"
   },
   {
     "name": "category-air",
@@ -96,26 +94,6 @@
     "name": "tech-quiet",
     "url": "https://levoit.com/cdn/shop/files/19ff4a4d7956d.png?width=1600",
     "local": "assets/tech-quiet.webp"
-  },
-  {
-    "name": "tech-smart",
-    "url": "https://levoit.com/cdn/shop/files/043_Levoit_Homepage_Smart_Sensor_V0.png?width=1600",
-    "local": "assets/tech-smart.webp"
-  },
-  {
-    "name": "app-recipe",
-    "url": "https://levoit.com/cdn/shop/files/Frame_2147232332.png?width=500",
-    "local": "assets/app-recipe.webp"
-  },
-  {
-    "name": "app-home",
-    "url": "https://levoit.com/cdn/shop/files/Frame_2147232358.png?width=700",
-    "local": "assets/app-home.webp"
-  },
-  {
-    "name": "app-health",
-    "url": "https://levoit.com/cdn/shop/files/fesg.png?width=500",
-    "local": "assets/app-health.webp"
   },
   {
     "name": "product-vital",

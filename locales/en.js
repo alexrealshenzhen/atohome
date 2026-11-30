@@ -154,7 +154,7 @@ window.SITE_LOCALES = { en: {
           "benefit2": "Freshens the air for you and your pets",
           "benefit3": "Helps eliminate pet odors",
           "airAction": "Shop for Pet Owners ",
-          "petSolutionImageAlt": "A person and a dog beside an air purifier in a bright home"
+          "petSolutionImageAlt": "A pet owner and golden retriever in a fresh, welcoming home"
         },
         {
           "title": "For Allergens",
@@ -189,10 +189,6 @@ window.SITE_LOCALES = { en: {
         {
           "action": "QuietKEAP Technology™ ",
           "description": "Whisper-quiet operation for 24/7 use, even while you sleep."
-        },
-        {
-          "action": "VeSync Smart Control ",
-          "description": "Alexa® and Google® voice compatible with remote app control."
         }
       ]
     },
@@ -205,9 +201,7 @@ window.SITE_LOCALES = { en: {
       "oemValue": "108",
       "description3": "OEM",
       "value2": "30",
-      "description4": "Countries Worldwide",
-      "label": "cosori",
-      "label2": "etekcity"
+      "description4": "Countries Worldwide"
     },
     "newsletter": {
       "eyebrow": "GOOD THINGS, STRAIGHT TO YOUR INBOX",
@@ -244,8 +238,7 @@ window.SITE_LOCALES = { en: {
       "eyebrow": "LOVED IN HOMES LIKE YOURS",
       "title": "Trending Products",
       "allAction": "View All ",
-      "label": " Free shipping",
-      "label2": " 2-year limited warranty",
+      "label2": " 1-year limited warranty",
       "label3": " 30-day money-back guarantee"
     },
     "footer": {
@@ -270,16 +263,10 @@ window.SITE_LOCALES = { en: {
           "link": "Our factories"
         },
         {
-          "title": "Our Brands",
-          "link": "Cosori ↗",
-          "link2": "Etekcity ↗"
-        },
-        {
           "title": "Our Company",
           "aboutAction": "About {brand}",
           "link": "Learning Hub ↗",
-          "link2": "Our Technology",
-          "link3": "VeSync App"
+          "link2": "Our Technology"
         },
         {
           "title": "Explore",
@@ -357,7 +344,7 @@ window.SITE_LOCALES = { en: {
     "cart": {
       "title": "Your Bag ",
       "label": "Subtotal",
-      "description": "Free shipping. Taxes calculated at checkout.",
+      "description": "Taxes calculated at checkout.",
       "checkoutButton": "Continue to Checkout ",
       "checkoutNote": "This is a storefront preview. Checkout is not connected and no payment will be collected.",
       "cartAssurance": " A little more peace of mind. Always.",
@@ -396,7 +383,7 @@ window.SITE_LOCALES = { en: {
       "add": "Add to Bag",
       "addLabel": "Add {name} to bag",
       "detailRating": " {rating} · {reviews} reviews",
-      "benefits": " Free shipping · 2-year warranty · 30-day returns",
+      "benefits": " 1-year limited warranty · 30-day returns",
       "details": "View Details",
       "specifications": "Specifications",
       "features": "Features"
@@ -512,26 +499,25 @@ window.SITE_LOCALES = { en: {
     },
     "shipping": {
       "title": "A little more peace of mind.",
-      "copy": "The reference store advertises free shipping on eligible orders. This preview does not accept orders or calculate shipping. Shipping policies for {brand} have not been configured in this preview."
+      "copy": "This preview does not accept orders or calculate shipping. Shipping policies for {brand} have not been configured in this preview."
     },
     "returns": {
       "title": "Comfort, with confidence.",
-      "copy": "The reference store advertises a 2-year limited warranty and 30-day returns. This preview does not process purchases or returns. Returns and warranty policies for {brand} have not been configured in this preview."
+      "copy": "Products include a 1-year limited warranty. This preview does not process purchases or returns. Returns and warranty policies for {brand} have not been configured in this preview."
     },
     "privacy": {
       "title": "Your privacy matters.",
       "copy": "Your cart and favorites stay in this browser. The Stay Informed subscription saves your email in Google Contacts under the atohome Subscribers label when you consent. The footer enquiry sends your reply email and selected request or message to {contactEmail} through Google, and does not add you to the subscriber list. We do not save your email or message in browser storage. To ask about your information or unsubscribe, email {contactEmail}."
     },
     "terms": {
-      "title": "About this storefront preview.",
-      "copy": "This storefront does not process purchases or accounts. Subscribing to Stay Informed allows {brand} to save your email as a Google contact and send product updates. The footer message form is for product enquiries and does not subscribe you to marketing. You can contact {contactEmail} about your enquiry or subscription."
+      "title": "Terms of Use",
+      "copy": "Shenzhen XTS Technology Co.,Ltd.\n\nADD：1-3/F, No.350 Jinlian Road, Tianxin Community, Pingshan Sub-district Office,Pingshan District, Shenzhen City, Guangdong Province, P.R.China\n\nMobile/Wechat/Whatspp：0086-13637463575\nEmail：info.xts.tech@gmail.com"
     }
   },
   "technology": {
     "alts": [
       "Replacing a {brand} air purifier filter",
-      "{brand} quiet operation technology for a peaceful home",
-      "Smart home control with the VeSync app"
+      "{brand} quiet operation technology for a peaceful home"
     ]
   },
   "productText": {

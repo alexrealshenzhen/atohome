@@ -154,7 +154,7 @@ window.SITE_LOCALES.es = {
           "benefit2": "Aire más fresco para ti y tus mascotas",
           "benefit3": "Ayuda a eliminar los olores de las mascotas",
           "airAction": "Ver soluciones para mascotas ",
-          "petSolutionImageAlt": "Una persona y un perro junto a un purificador de aire en un hogar luminoso"
+          "petSolutionImageAlt": "Una persona y su golden retriever en un hogar fresco y acogedor"
         },
         {
           "title": "Frente a los alérgenos",
@@ -189,10 +189,6 @@ window.SITE_LOCALES.es = {
         {
           "action": "Tecnología QuietKEAP™ ",
           "description": "Funcionamiento silencioso a cualquier hora, incluso mientras duermes."
-        },
-        {
-          "action": "Control inteligente VeSync ",
-          "description": "Compatible con el control por voz de Alexa® y Google®, y control remoto desde la aplicación."
         }
       ]
     },
@@ -205,9 +201,7 @@ window.SITE_LOCALES.es = {
       "oemValue": "108",
       "description3": "OEM",
       "value2": "30",
-      "description4": "Países",
-      "label": "cosori",
-      "label2": "etekcity"
+      "description4": "Países"
     },
     "newsletter": {
       "eyebrow": "BUENAS NOTICIAS, DIRECTAS A TU CORREO",
@@ -244,8 +238,7 @@ window.SITE_LOCALES.es = {
       "eyebrow": "FAVORITOS EN HOGARES COMO EL TUYO",
       "title": "Productos destacados",
       "allAction": "Ver todo ",
-      "label": " Envío gratuito",
-      "label2": " Garantía limitada de 2 años",
+      "label2": " Garantía limitada de 1 año",
       "label3": " Devolución del dinero en 30 días"
     },
     "footer": {
@@ -270,16 +263,10 @@ window.SITE_LOCALES.es = {
           "link": "Nuestras fábricas"
         },
         {
-          "title": "Nuestras marcas",
-          "link": "Cosori ↗",
-          "link2": "Etekcity ↗"
-        },
-        {
           "title": "Nuestra empresa",
           "aboutAction": "Acerca de {brand}",
           "link": "Consejos y guías ↗",
-          "link2": "Nuestra tecnología",
-          "link3": "Aplicación VeSync"
+          "link2": "Nuestra tecnología"
         },
         {
           "title": "Descubre",
@@ -357,7 +344,7 @@ window.SITE_LOCALES.es = {
     "cart": {
       "title": "Tu cesta ",
       "label": "Subtotal",
-      "description": "Envío gratuito. Los impuestos se calculan al finalizar la compra.",
+      "description": "Los impuestos se calculan al finalizar la compra.",
       "checkoutButton": "Continuar con la compra ",
       "checkoutNote": "Esta es una tienda de demostración. El pago no está conectado y no se realizará ningún cobro.",
       "cartAssurance": " Un poco más de tranquilidad. Siempre.",
@@ -396,7 +383,7 @@ window.SITE_LOCALES.es = {
       "add": "Añadir a la cesta",
       "addLabel": "Añadir {name} a la cesta",
       "detailRating": " {rating} · {reviews} opiniones",
-      "benefits": " Envío gratuito · Garantía de 2 años · Devoluciones en 30 días",
+      "benefits": " Garantía limitada de 1 año · Devoluciones en 30 días",
       "details": "Ver detalles",
       "specifications": "Especificaciones",
       "features": "Características"
@@ -512,26 +499,25 @@ window.SITE_LOCALES.es = {
     },
     "shipping": {
       "title": "Un poco más de tranquilidad.",
-      "copy": "La tienda de referencia anuncia envío gratuito en pedidos elegibles. Esta demostración no acepta pedidos ni calcula envíos. Las condiciones de envío de {brand} aún no están configuradas."
+      "copy": "Esta demostración no acepta pedidos ni calcula envíos. Las condiciones de envío de {brand} aún no están configuradas."
     },
     "returns": {
       "title": "Bienestar con confianza.",
-      "copy": "La tienda de referencia anuncia una garantía limitada de 2 años y devoluciones en 30 días. Esta demostración no tramita compras ni devoluciones. Las condiciones de devolución y garantía de {brand} aún no están configuradas."
+      "copy": "Los productos incluyen una garantía limitada de 1 año. Esta demostración no tramita compras ni devoluciones. Las condiciones de devolución y garantía de {brand} aún no están configuradas."
     },
     "privacy": {
       "title": "Tu privacidad importa.",
       "copy": "Tu cesta y tus favoritos se guardan en este navegador. La suscripción Stay Informed guarda tu correo en los Contactos de Google con la etiqueta atohome Subscribers cuando das tu consentimiento. El formulario de consulta del pie envía tu correo y la consulta seleccionada o tu mensaje a {contactEmail} a través de Google, y no te añade a la lista de suscriptores. No guardamos tu correo ni tus mensajes en el almacenamiento del navegador. Para consultar tus datos o darte de baja, escribe a {contactEmail}."
     },
     "terms": {
-      "title": "Acerca de esta tienda de demostración.",
-      "copy": "Esta tienda no tramita compras ni cuentas. La suscripción Stay Informed autoriza a {brand} a guardar tu correo como contacto de Google y enviarte novedades. El formulario del pie es para consultas sobre productos y no te suscribe a comunicaciones comerciales. Puedes escribir a {contactEmail} sobre tu consulta o suscripción."
+      "title": "Términos de uso",
+      "copy": "Shenzhen XTS Technology Co.,Ltd.\n\nADD：1-3/F, No.350 Jinlian Road, Tianxin Community, Pingshan Sub-district Office,Pingshan District, Shenzhen City, Guangdong Province, P.R.China\n\nMobile/Wechat/Whatspp：0086-13637463575\nEmail：info.xts.tech@gmail.com"
     }
   },
   "technology": {
     "alts": [
       "Sustitución del filtro de un purificador de aire de {brand}",
-      "Tecnología de funcionamiento silencioso de {brand} para un hogar tranquilo",
-      "Control del hogar inteligente con la aplicación VeSync"
+      "Tecnología de funcionamiento silencioso de {brand} para un hogar tranquilo"
     ]
   },
   "productText": {

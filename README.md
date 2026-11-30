@@ -25,7 +25,7 @@ python -m http.server 4173
 | 语言文件 `categories` / `productText` | 分类名称与按稳定 ID 关联的商品文案 |
 | 语言文件 `ui` / `info` | 按钮、交互提示、无障碍标签及说明弹窗 |
 | `factoryGallery` / `technology` | 工厂图片与视频轮播列表、技术切换图片 |
-| `links` / `format` | 品牌外链、金额显示语言与币种 |
+| `format` | 金额显示语言与币种 |
 | `newsletter` | Google Apps Script 订阅地址、超时时间与联系邮箱 |
 | `inquiry` | 页尾需求留言的 Google Apps Script 地址与超时时间 |
 
@@ -56,5 +56,7 @@ Stay Informed 邮件订阅将邮箱保存到 `info.atohome@gmail.com` 的 Google
 页尾需求表单按三列显示选项。产品包括 Indoor Air Purifier、Pet Air Purifier、Car Air Purifier、Hair Dryer、Filters & Accessories；配置为 WiFi、N-ion、UVC，两组可多选或留空。第 3 个问题内邮箱必填，WhatsApp、Wechat、Line、Tel、Facebook、Telegram 六种渠道可额外选择一种，也可通过清除按钮取消；选择后必须填写非空账号或号码，最多 200 字。“Others (Enter below)” 始终可填写，选填、最多 2000 字。Google 脚本将所选需求、联系方式和留言汇总到一封邮件发送至 `info.atohome@gmail.com`，访客邮箱用作回复地址，不添加到订阅名单。`inquiry.endpoint` 与 `newsletter.endpoint` 共用同一个 Apps Script 地址，须先更新 Web App 至 v5 后再发布前端。两种表单共用受来源和随机请求 ID 校验的传输。更新部署与验收步骤见 [Google 表单接入](google-apps-script/README.md)。
 
 当前前端留言表单复用 `newsletter.endpoint` 指向的 Google Web App；脚本更新到 v5 后使用现有 `/exec` 地址即可，无需新增 OAuth 权限。
+
+技术区保留滤芯与静音两项；工厂介绍使用 `#manufacturing`。浏览器与搜索结果站点图标从 `assets/atohome-logo.svg` 的红色 A 提取，SVG、96px PNG 与 180px Apple 图标均提供静态链接，分别配置于 `media.favicon`、`faviconPng`、`appleTouchIcon`。
 
 素材来源记录于 `assets/asset-sources.json`。品牌、字体和图片权利归原权利人，商用前须确认授权。
