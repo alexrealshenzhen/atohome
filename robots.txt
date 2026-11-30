@@ -1,0 +1,9 @@
+User-agent: *
+Disallow: /admin
+Disallow: /google-apps-script/
+Disallow: /tests/
+Disallow: /artifacts/
+Disallow: /.birdview/
+Disallow: /.github/
+
+Sitemap: https://atohome.cn/sitemap.xml

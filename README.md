@@ -47,6 +47,14 @@ python -m http.server 4173
 
 仓库 Pages 来源使用 **GitHub Actions**；自定义域名为 `atohome.cn`，由仓库 Pages 设置及 `CNAME` 共同维护。更换域名时需同时更新域名解析。
 
+### 搜索引擎抓取
+
+根目录的 `robots.txt` 与 `sitemap.xml` 随 GitHub Pages 一起发布，分别通过 `https://atohome.cn/robots.txt` 和 `https://atohome.cn/sitemap.xml` 访问。Vercel 根目录部署也可直接提供这两个静态文件。
+
+站点地图收录默认英语首页 `/` 与西班牙语首页 `/?lang=es`，通过 `hreflang` 互相关联，`x-default` 指向默认首页。`/?lang=en` 与默认英语首页内容相同，不重复收录；商品、分类、工厂等内容目前为首页弹窗或锚点，不作为独立页面收录。未设置缺乏准确维护依据的 `lastmod`、`changefreq` 或 `priority`。
+
+`robots.txt` 允许抓取公开页面及其样式、脚本和素材，排除内容后台、Google 脚本源码、测试与开发产物目录。更换正式域名时同步修改 `CNAME`、`robots.txt` 的 Sitemap 地址及 `sitemap.xml` 中的绝对地址；新增独立公开页面或语言时同步更新站点地图。
+
 ## 使用边界
 
 本站未接入账号或支付服务。购物车与收藏仅保存在当前浏览器。
