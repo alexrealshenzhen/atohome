@@ -938,10 +938,10 @@ window.SITE_LOCALES = { en: {
       "features": ["Multiple color options with custom colors available."]
     },
     "h13-pet-air-purifier": {
-      "name": "H13 Pet Air Purifier",
+      "name": "JH13 Pet Air Purifier",
       "badge": "300 m³/h CADR",
       "summary": "40–60 m² · LCD touch controls · UVC",
-      "description": "The H13 Pet Air Purifier is designed for 40–60 m² rooms, with a CADR of 300 m³/h and a 40 mm HEPA, carbon and PCO composite filter. Its touch display, three-color air-quality indicator and remote control make daily air care simple.",
+      "description": "The JH13 Pet Air Purifier is designed for 40–60 m² rooms, with a CADR of 300 m³/h and a 40 mm HEPA, carbon and PCO composite filter. Its touch display, three-color air-quality indicator and remote control make daily air care simple.",
       "specifications": [
         {"label": "CADR", "value": "300 m³/h"},
         {"label": "Air volume", "value": "350 m³/h"},

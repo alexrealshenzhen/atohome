@@ -938,10 +938,10 @@ window.SITE_LOCALES.es = {
       "features": ["Varios colores disponibles y opción de colores personalizados."]
     },
     "h13-pet-air-purifier": {
-      "name": "Purificador de aire para mascotas H13",
+      "name": "Purificador de aire para mascotas JH13",
       "badge": "CADR de 300 m³/h",
       "summary": "40–60 m² · Controles táctiles LCD · UVC",
-      "description": "El purificador de aire para mascotas H13 está pensado para espacios de 40–60 m². Ofrece un CADR de 300 m³/h y un filtro compuesto de 40 mm con capas HEPA, carbón y PCO. La pantalla táctil, el indicador de calidad del aire en tres colores y el mando a distancia facilitan su uso diario.",
+      "description": "El purificador de aire para mascotas JH13 está pensado para espacios de 40–60 m². Ofrece un CADR de 300 m³/h y un filtro compuesto de 40 mm con capas HEPA, carbón y PCO. La pantalla táctil, el indicador de calidad del aire en tres colores y el mando a distancia facilitan su uso diario.",
       "specifications": [
         {"label": "CADR", "value": "300 m³/h"},
         {"label": "Flujo de aire", "value": "350 m³/h"},
