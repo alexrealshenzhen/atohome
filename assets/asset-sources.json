@@ -236,5 +236,11 @@
     "source": "User-provided factory videos: 1.mp4, 2.mp4 and 3.mp4",
     "local": "assets/factory-video-01.mp4 through assets/factory-video-03.mp4",
     "variant": "Local MP4 copies with WebP first-frame posters for the factory gallery"
+  },
+  {
+    "name": "category-product-illustrations",
+    "source": "Original vector artwork from the user-approved B Product Objects design, 2026-11-30",
+    "local": "assets/category-air.svg, assets/category-pet-air.svg, assets/category-car-air.svg, assets/category-hair-dryer.svg, assets/category-filters.svg",
+    "variant": "Five standalone editable SVG illustrations using a shared blue-grey palette and soft material shading; CP06 silhouette used for car air purification"
   }
 ]

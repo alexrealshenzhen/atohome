@@ -179,7 +179,7 @@ window.SITE_LOCALES = { en: {
       "allAction": "Shop all ",
       "airAlt": "Air purifier",
       "petAirAlt": "Pet air purifier",
-      "hairDryerAlt": "Hair dryer with styling attachments"
+      "hairDryerAlt": "Hair dryer illustration"
     },
     "technology": {
       "eyebrow": "THOUGHTFULLY ENGINEERED",

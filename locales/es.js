@@ -179,7 +179,7 @@ window.SITE_LOCALES.es = {
       "allAction": "Ver todo ",
       "airAlt": "Purificador de aire",
       "petAirAlt": "Purificador de aire para mascotas",
-      "hairDryerAlt": "Secador de pelo con accesorios de peinado"
+      "hairDryerAlt": "Ilustración de un secador de pelo"
     },
     "technology": {
       "eyebrow": "DISEÑADO CON CUIDADO",

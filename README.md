@@ -29,7 +29,7 @@ python -m http.server 4173
 | `newsletter` | Google Apps Script 订阅地址、超时时间与联系邮箱 |
 | `inquiry` | 页尾需求留言的 Google Apps Script 地址与超时时间 |
 
-图片地址支持相对路径和 HTTP(S) URL；本地素材放在 `assets/`。`products[].image` 和 `technology.images[].image` 引用 `media` 中的键名。图片替代文字由对应区块、技术配置和 `ui.product.imageAlt` 管理。
+图片地址支持相对路径和 HTTP(S) URL；本地素材放在 `assets/`。`products[].image` 和 `technology.images[].image` 引用 `media` 中的键名。图片替代文字由对应区块、技术配置和 `ui.product.imageAlt` 管理。Shop by Category 使用统一的产品立体 SVG 插画，分别配置于 `media.categoryAir`、`categoryPetAir`、`categoryCarAir`、`categoryHairDryer`、`categoryFilter`；桌面五列，手机和平板两列，最后一项居中。
 
 工厂区采用左侧介绍、右侧上方大图与缩略图、下方视频轮播。`factoryGallery.photos` 配置 9 张图片；`factoryGallery.videos` 配置 3–5 个视频，每项使用 `video` 和 `poster` 引用 `media` 中的键名。对应标题、替代文字和控件文案在语言文件 `copy.factoryGallery` 中维护，数组顺序须与共享配置一致。图片支持按钮、键盘、触摸切换及放大查看；视频点击播放、保留原比例，切换时暂停，手机和平板每次展示一条。
 
@@ -37,7 +37,7 @@ python -m http.server 4173
 
 语言文件 `productText` 中的 `summary`、`specifications` 和 `features` 管理商品摘要、规格与功能。未提供售价及评分时在共享商品配置中设为 `null`，页面展示详情入口，不显示虚构价格或评分，也不加入购物车。车载类别已收录 CP06，包含产品图片、英西双语规格与功能；源文档中互相冲突的噪音数值待确认后补充。
 
-分类为 `air`、`car-air`、`hair-dryer`、`filters`（Filters & Accessories）；暂无商品的类别显示明确提示。页头可切换 English / Español，语言选择顺序为 URL 的 `?lang=en` 或 `?lang=es`、浏览器保存的偏好、默认英语。切换保留当前筛选、搜索、详情和购物车状态；下架历史商品保留记录并提示不可购买。两份语言文件须保持键、数组长度和占位符一致。
+分类为 `air`、`pet-air`、`car-air`、`hair-dryer`、`filters`（Filters & Accessories）；暂无商品的类别显示明确提示。页头可切换 English / Español，语言选择顺序为 URL 的 `?lang=en` 或 `?lang=es`、浏览器保存的偏好、默认英语。切换保留当前筛选、搜索、详情和购物车状态；下架历史商品保留记录并提示不可购买。两份语言文件须保持键、数组长度和占位符一致。
 
 在项目目录运行 `node --test tests/*.test.cjs`，可验证语言覆盖、分类、发布清单和 Google 联系人处理逻辑，不会访问真实通讯录。
 
