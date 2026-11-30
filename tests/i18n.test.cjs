@@ -39,6 +39,7 @@ test('catalog retains five canonical categories, valid product IDs and four JH f
   assert.deepEqual(Array.from(config.featuredProducts), ['jh02', 'jh05', 'jh06', 'jh08']);
   assert.ok(config.featuredProducts.every(id => config.products.some(product => product.id === id)));
   assert.deepEqual(Array.from(config.products.filter(product => product.category === 'car-air'), product => product.id), ['cp06', 'cp05']);
+  assert.deepEqual(Array.from(config.products.filter(product => product.category === 'filters'), product => product.id), ['filter-h13']);
   for (const language of ['en', 'es']) {
     assert.deepEqual(Object.keys(window.SITE_LOCALES[language].categories).sort(), ['air', 'all', 'car-air', 'favorites', 'filters', 'hair-dryer', 'pet-air']);
   }
@@ -62,7 +63,7 @@ test('new JH models use local media, complete translations and explicit no-price
   }
 });
 
-test('the supplied HD dryers, H13 pet purifier and car purifiers use their categories, local images and complete copy', () => {
+test('the supplied HD dryers, purifiers and Filter H13 use their categories, local images and complete copy', () => {
   const {window} = harness();
   const expected = [
     ['hd-8820', 'hair-dryer', 'hd8820'],
@@ -73,6 +74,7 @@ test('the supplied HD dryers, H13 pet purifier and car purifiers use their categ
     ['h13-pet-air-purifier', 'pet-air', 'h13PetAir'],
     ['cp06', 'car-air', 'cp06'],
     ['cp05', 'car-air', 'cp05'],
+    ['filter-h13', 'filters', 'filterH13'],
   ];
   const added = window.SITE_CONFIG.products.filter(product => expected.some(([id]) => id === product.id));
   assert.deepEqual(Array.from(added, product => product.id), expected.map(([id]) => id));
@@ -107,6 +109,10 @@ test('the supplied HD dryers, H13 pet purifier and car purifiers use their categ
     ['cp05', 'Net weight', '174 g'],
     ['cp05', 'Noise level', '35–45 dB'],
     ['cp05', 'Power connection', 'Micro USB'],
+    ['filter-h13', 'Filter dimensions', 'Ø200 × 290 mm'],
+    ['filter-h13', 'RFID chip', 'Included'],
+    ['filter-h13', 'Compatible air purifiers', 'Xiaomi 1, 2, 2S, 3 and Pro'],
+    ['filter-h13', 'Available colors', 'Purple, green and blue'],
   ]) assert.ok(specs[id].some(spec => spec.label === field && spec.value === value), `${id}.${field}`);
 });
 

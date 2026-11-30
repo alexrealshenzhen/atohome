@@ -1029,6 +1029,25 @@ window.SITE_LOCALES = { en: {
         "Carbon-fiber-look housing with blue ambient LED lighting.",
         "Compact 174 g format for use in a car, at home or on an office desk."
       ]
+    },
+    "filter-h13": {
+      "name": "Filter H13 Air Filter",
+      "badge": "RFID",
+      "summary": "Xiaomi 1 / 2 / 2S / 3 / Pro · Ø200 × 290 mm",
+      "description": "Filter H13 is a replacement air filter for Xiaomi air purifier models 1, 2, 2S, 3 and Pro. It measures 200 mm in diameter and 290 mm in height, includes an RFID chip and is available in purple, green or blue. The product photo shows the blue version.",
+      "specifications": [
+        {"label": "Model", "value": "Filter H13"},
+        {"label": "Compatible air purifiers", "value": "Xiaomi 1, 2, 2S, 3 and Pro"},
+        {"label": "Filter dimensions", "value": "Ø200 × 290 mm"},
+        {"label": "RFID chip", "value": "Included"},
+        {"label": "Available colors", "value": "Purple, green and blue"}
+      ],
+      "features": [
+        "Replacement filter for Xiaomi air purifier models 1, 2, 2S, 3 and Pro.",
+        "Includes an RFID chip.",
+        "200 mm diameter and 290 mm height.",
+        "Purple, green and blue color options; the blue version is pictured."
+      ]
     }
   }
 } };

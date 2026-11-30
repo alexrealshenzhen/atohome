@@ -249,5 +249,12 @@
     "local": "assets/cp05.webp",
     "variant": "Converted to local WebP for the product catalog; product appearance and background preserved",
     "specifications_source": "E:/ai-img/车载空气净化器.docx"
+  },
+  {
+    "name": "filter-h13",
+    "source": "E:/ai-img/空气滤芯H13.png",
+    "local": "assets/filter-h13.webp",
+    "variant": "User-supplied blue Filter H13 photo converted to local WebP; appearance and background preserved",
+    "specifications_source": "E:/ai-img/空气滤芯.docx"
   }
 ]

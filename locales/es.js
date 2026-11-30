@@ -1029,6 +1029,25 @@ window.SITE_LOCALES.es = {
         "Carcasa con aspecto de fibra de carbono e iluminación ambiental LED azul.",
         "Formato compacto de 174 g para el coche, el hogar o el escritorio de la oficina."
       ]
+    },
+    "filter-h13": {
+      "name": "Filter H13 — Filtro de aire",
+      "badge": "RFID",
+      "summary": "Xiaomi 1 / 2 / 2S / 3 / Pro · Ø200 × 290 mm",
+      "description": "Filter H13 es un filtro de recambio para los purificadores de aire Xiaomi 1, 2, 2S, 3 y Pro. Tiene un diámetro de 200 mm y una altura de 290 mm, incluye un chip RFID y está disponible en morado, verde o azul. La imagen muestra la versión azul.",
+      "specifications": [
+        {"label": "Modelo", "value": "Filter H13"},
+        {"label": "Purificadores compatibles", "value": "Xiaomi 1, 2, 2S, 3 y Pro"},
+        {"label": "Dimensiones del filtro", "value": "Ø200 × 290 mm"},
+        {"label": "Chip RFID", "value": "Incluido"},
+        {"label": "Colores disponibles", "value": "Morado, verde y azul"}
+      ],
+      "features": [
+        "Filtro de recambio para los purificadores de aire Xiaomi 1, 2, 2S, 3 y Pro.",
+        "Chip RFID incluido.",
+        "200 mm de diámetro y 290 mm de altura.",
+        "Disponible en morado, verde y azul; se muestra la versión azul."
+      ]
     }
   }
 };
