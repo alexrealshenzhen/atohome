@@ -248,11 +248,6 @@ window.SITE_LOCALES = { en: {
         "socialAction2": "f",
         "socialAction3": "♪",
         "socialAction4": "▷",
-        "note": "Visit our official websites",
-        "regionsAction": "UK ↗",
-        "regionsAction2": "DE ↗",
-        "regionsAction3": "FR ↗",
-        "regionsAction4": "ES ↗",
         "socialActionAriaLabel": "{brand} on Instagram",
         "socialActionAriaLabel2": "{brand} on Facebook",
         "socialActionAriaLabel3": "{brand} on TikTok",
@@ -488,10 +483,6 @@ window.SITE_LOCALES = { en: {
     "social": {
       "title": "Connect with {brand}",
       "copy": "Social profiles for {brand} have not been connected to this storefront preview."
-    },
-    "regions": {
-      "title": "{brand} Around the World",
-      "copy": "Regional storefronts for {brand} have not been connected to this preview."
     },
     "account": {
       "title": "Make yourself at home.",

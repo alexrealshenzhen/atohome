@@ -248,11 +248,6 @@ window.SITE_LOCALES.es = {
         "socialAction2": "f",
         "socialAction3": "♪",
         "socialAction4": "▷",
-        "note": "Visita nuestras webs oficiales",
-        "regionsAction": "UK ↗",
-        "regionsAction2": "DE ↗",
-        "regionsAction3": "FR ↗",
-        "regionsAction4": "ES ↗",
         "socialActionAriaLabel": "{brand} en Instagram",
         "socialActionAriaLabel2": "{brand} en Facebook",
         "socialActionAriaLabel3": "{brand} en TikTok",
@@ -488,10 +483,6 @@ window.SITE_LOCALES.es = {
     "social": {
       "title": "Conecta con {brand}",
       "copy": "Las redes sociales de {brand} aún no están conectadas a esta tienda de demostración."
-    },
-    "regions": {
-      "title": "{brand} en el mundo",
-      "copy": "Las tiendas regionales de {brand} aún no están conectadas a esta demostración."
     },
     "account": {
       "title": "Siéntete como en casa.",
