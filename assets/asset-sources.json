@@ -59,8 +59,10 @@
   },
   {
     "name": "sleep-solution",
-    "url": "https://levoit.com/cdn/shop/files/introduce-eleva-300x-air-purifier-for-sleep.jpg?width=800",
-    "local": "assets/sleep-solution.webp"
+    "local": "assets/sleep-solution.webp",
+    "source": "E:/ai-img/sleep-solution.png",
+    "sourceSha256": "fbb39e1b629ca1d9c5f5e55a2185d3acf46dad2bdd25483e07e3e24c973eb939",
+    "variant": "User-provided PNG converted to WebP at quality 90, maximum 800 px; original aspect ratio preserved without cropping"
   },
   {
     "name": "category-air",
