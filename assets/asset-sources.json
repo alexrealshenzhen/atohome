@@ -16,8 +16,10 @@
   },
   {
     "name": "pet-hero",
-    "url": "https://levoit.com/cdn/shop/files/BFAS_Desktop_Top_Banner_-_1.1.png?width=1600",
-    "local": "assets/pet-hero.webp"
+    "local": "assets/pet-hero.webp",
+    "source": "E:/ai-img/pet-hero.png",
+    "sourceSha256": "6f84f9f766f578925fd5ba166c3dda0509ba91c6748d441ef309456558e21c2c",
+    "variant": "User-provided PNG converted to WebP at quality 90; original 1672 x 941 dimensions and aspect ratio preserved without cropping"
   },
   {
     "name": "humidifier-hero",
@@ -26,8 +28,10 @@
   },
   {
     "name": "air-hero",
-    "url": "https://levoit.com/cdn/shop/files/B_Desktop_Hero_Banner.png?width=1600",
-    "local": "assets/air-hero.webp"
+    "local": "assets/air-hero.webp",
+    "source": "E:/ai-img/air-hero.png",
+    "sourceSha256": "99b1564a4b594a530d0d366d34ab7fa21b7c0f81f6070c6d7fd481c6764f757c",
+    "variant": "User-provided PNG converted to WebP at quality 90; original 1672 x 941 dimensions and aspect ratio preserved without cropping"
   },
   {
     "name": "living-room",
