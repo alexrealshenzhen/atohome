@@ -1,0 +1,78 @@
+'use strict';
+
+(() => {
+  const text = (key, values) => window.StoreI18n.format(window.StoreI18n.read(key), values);
+  const slides = [...document.querySelectorAll('.hero-slide')];
+  const dots = [...document.querySelectorAll('[data-goto]')];
+  const pauseButton = document.querySelector('#slide-pause');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let currentSlide = 0;
+  let userPaused = reducedMotion.matches;
+  let slideTimer;
+
+  function showSlide(index) {
+    currentSlide = (index + slides.length) % slides.length;
+    slides.forEach((slide, i) => {
+      slide.classList.toggle('is-active', i === currentSlide);
+      slide.setAttribute('aria-hidden', String(i !== currentSlide));
+      slide.setAttribute('aria-label', text('ui.slideshow.position', { index: i + 1, total: slides.length }));
+      slide.inert = i !== currentSlide;
+    });
+    dots.forEach((dot, i) => {
+      dot.classList.toggle('is-active', i === currentSlide);
+      dot.setAttribute('aria-pressed', String(i === currentSlide));
+    });
+    document.querySelector('#current-slide').textContent = String(currentSlide + 1).padStart(2, '0');
+  }
+
+  function scheduleSlide() {
+    clearInterval(slideTimer);
+    if (userPaused || document.hidden || document.querySelector('dialog[open]') || document.querySelector('.hero').contains(document.activeElement)) return;
+    slideTimer = setInterval(() => showSlide(currentSlide + 1), 8000);
+  }
+
+  function updatePauseButton() {
+    pauseButton.setAttribute('aria-label', text(userPaused ? 'ui.slideshow.playLabel' : 'ui.slideshow.pauseLabel'));
+    pauseButton.setAttribute('aria-pressed', String(userPaused));
+    pauseButton.querySelector('span').textContent = text(userPaused ? 'ui.slideshow.playSymbol' : 'ui.slideshow.pauseSymbol');
+  }
+
+  dots.forEach(dot => dot.addEventListener('click', () => {
+    showSlide(Number(dot.dataset.goto));
+    scheduleSlide();
+  }));
+  pauseButton.addEventListener('click', () => {
+    userPaused = !userPaused;
+    updatePauseButton();
+    scheduleSlide();
+  });
+  reducedMotion.addEventListener('change', event => {
+    userPaused = event.matches;
+    updatePauseButton();
+    scheduleSlide();
+  });
+  document.addEventListener('visibilitychange', scheduleSlide);
+  document.querySelector('.hero').addEventListener('focusin', () => clearInterval(slideTimer));
+  document.querySelector('.hero').addEventListener('focusout', () => setTimeout(scheduleSlide, 0));
+  new MutationObserver(scheduleSlide).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['open'] });
+  updatePauseButton();
+  scheduleSlide();
+
+  let touchStartX = 0;
+  let touchStartY = 0;
+  document.querySelector('.hero').addEventListener('touchstart', event => {
+    touchStartX = event.changedTouches[0].clientX;
+    touchStartY = event.changedTouches[0].clientY;
+  }, { passive: true });
+  document.querySelector('.hero').addEventListener('touchend', event => {
+    const dx = event.changedTouches[0].clientX - touchStartX;
+    const dy = event.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      showSlide(currentSlide + (dx < 0 ? 1 : -1));
+      scheduleSlide();
+    }
+  }, { passive: true });
+
+  showSlide(0);
+  window.addEventListener('site-language-change', () => {showSlide(currentSlide); updatePauseButton();});
+})();

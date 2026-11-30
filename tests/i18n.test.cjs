@@ -131,30 +131,20 @@ test('announcement reaches the footer inquiry and removes the old brand-family b
   assert.doesNotMatch(read('styles.css'), /brand-family|top-divider/);
 });
 
-test('brand journal replaces the app promotion and links all three stories to useful sections', () => {
+test('brand journal has an explicit unpublished state and uses the shared article renderer', () => {
   const {window} = harness();
   const html = read('index.html');
-  const css = read('styles.css');
-  const journal = html.match(/<section\b(?=[^>]*\bid="brand-journal")(?=[^>]*\bclass="journal-section\b)[\s\S]*?<\/section>/)?.[0];
-
-  assert.ok(journal, 'brand journal section exists');
-  assert.equal((journal.match(/class="journal-story (?:journal-feature|journal-card)"/g) || []).length, 3);
-  assert.equal((journal.match(/<h3 class="journal-story-title">/g) || []).length, 3);
-  for (const target of ['factory-gallery', 'technology', 'inquiry']) assert.match(journal, new RegExp(`href="#${target}"`));
+  const journal = html.match(/<section\b(?=[^>]*\bid="brand-journal")[\s\S]*?<\/section>/)?.[0];
+  assert.ok(journal);
+  assert.match(journal, /copy:copy\.journal\.emptyTitle/);
+  assert.doesNotMatch(journal, /href="#(?:factory-gallery|technology|inquiry)"/);
   assert.doesNotMatch(html, /app-section|copy:copy\.app\./);
-
-  const {SITE_CONFIG: config, SITE_LOCALES: locales} = window;
-  for (const media of ['factoryPhoto02', 'techFilter', 'factoryPhoto01']) {
-    assert.ok(fs.statSync(path.join(root, config.media[media])).size > 0, media);
-    assert.ok(journal.includes(`data-config-src="media.${media}"`), media);
-  }
   for (const language of ['en', 'es']) {
-    const copy = locales[language].copy.journal;
-    for (const key of ['eyebrow', 'title', 'description', 'allAction', 'factoryTag', 'factoryTitle', 'factoryDescription', 'factoryAlt', 'technologyTag', 'technologyTitle', 'technologyDescription', 'technologyAlt', 'partnershipsTag', 'partnershipsTitle', 'partnershipsDescription', 'partnershipsAlt', 'technologyAction', 'partnershipsAction']) {
-      assert.ok(copy[key].trim(), `${language}.journal.${key}`);
-    }
+    const copy = window.SITE_LOCALES[language].copy.journal;
+    for (const key of ['eyebrow', 'title', 'description', 'allAction', 'emptyTitle', 'emptyDescription', 'archiveTitle', 'read', 'back']) assert.ok(copy[key].trim());
   }
-  assert.match(html, /class="announcement-copy"[\s\S]*?class="announcement-message"[\s\S]*?class="announcement-link" href="#inquiry"/);
+  for (const file of ['journal-data.js', 'journal-core.js', 'journal.js']) assert.ok(html.includes('src="' + file + '"'));
+  const css = read('styles.css');
   assert.match(css, /\.announcement-copy\{[^}]*gap:(?:clamp\([^}]+\)|\d+px)/);
   assert.match(css, /@media\(max-width:700px\)[\s\S]*?\.announcement-copy\{[^}]*gap:\d+px/);
 });
@@ -260,6 +250,12 @@ test('unknown language, missing text and unknown placeholders fail explicitly', 
   assert.throws(() => i18n.format('{unknown}'), /Unknown placeholder/);
 });
 
+test('independent article paths select their language before saved preferences', () => {
+  assert.equal(harness({url: 'https://atohome.cn/stories/example/', saved: 'es'}).i18n.language, 'en');
+  assert.equal(harness({url: 'https://atohome.cn/es/stories/example/', saved: 'en'}).i18n.language, 'es');
+  assert.equal(harness({url: 'https://atohome.cn/es/stories/example/?lang=en', saved: 'es'}).i18n.language, 'en');
+});
+
 test('inquiry options agree with the mail allowlist and the main subscription remains separate', () => {
   const {window} = harness();
   const html = read('index.html');
@@ -312,14 +308,12 @@ test('inquiry options agree with the mail allowlist and the main subscription re
   assert.ok(JSON.parse(read('google-apps-script/appsscript.json')).oauthScopes.includes('https://www.googleapis.com/auth/script.send_mail'));
 });
 
-test('Pages includes all runtime scripts and language resources', () => {
+test('Pages builds the complete site with journal assets and existing runtime resources', () => {
   const workflow = read('.github/workflows/pages.yml');
-  for (const file of ['index.html', 'styles.css', 'app.js', 'i18n.js', 'google-form.js', 'inquiry.js', 'factory-gallery.js', 'site.config.js', 'CNAME', '.nojekyll']) {
-    assert.ok(workflow.includes(file), `Missing publication entry: ${file}`);
-    assert.ok(fs.existsSync(path.join(root, file)));
-  }
-  assert.match(workflow, /cp -R locales _site\/locales/);
-  assert.match(workflow, /cp -R assets _site\/assets/);
+  const builder = read('scripts/build-site.cjs');
+  assert.ok(workflow.includes('node scripts/build-site.cjs'));
+  for (const file of ['index.html', 'styles.css', 'app.js', 'slideshow.js', 'i18n.js', 'google-form.js', 'inquiry.js', 'factory-gallery.js', 'site.config.js', 'journal.js', 'journal-core.js', 'journal.css', 'CNAME', '.nojekyll']) assert.ok(builder.includes("'" + file + "'"), file);
+  for (const directory of ['assets', 'locales']) assert.ok(builder.includes("'" + directory + "'"));
 });
 
 test('inquiry v5 uses the shared Google endpoint and the concise question labels', () => {

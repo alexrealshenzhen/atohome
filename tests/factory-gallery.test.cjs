@@ -61,7 +61,8 @@ test('Pages publishes the factory runtime and local media through the existing w
   const html = read('index.html');
   const workflow = read('.github/workflows/pages.yml');
   assert.match(html, /src="factory-gallery\.js"/);
-  assert.match(workflow, /\bfactory-gallery\.js\b/);
-  assert.match(workflow, /cp -R assets _site\/assets/);
+  assert.match(workflow, /node scripts\/build-site\.cjs/);
+  assert.match(read('scripts/build-site.cjs'), /'factory-gallery\.js'/);
+  assert.match(read('scripts/build-site.cjs'), /\['assets', 'locales'\]/);
   assert.doesNotMatch(workflow, /cp -R (?:tests|artifacts|google-apps-script)/);
 });

@@ -117,6 +117,9 @@
   function initialLanguage() {
     const requested = new URL(window.location.href).searchParams.get('lang');
     if (requested !== null) return languages.includes(requested) ? requested : shared.defaultLanguage;
+    const pathname = new URL(window.location.href).pathname;
+    if (pathname.startsWith('/es/stories/')) return 'es';
+    if (pathname.startsWith('/stories/')) return 'en';
     try {
       const saved = window.localStorage.getItem(preferenceKey);
       return languages.includes(saved) ? saved : shared.defaultLanguage;
