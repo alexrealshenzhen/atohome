@@ -41,12 +41,15 @@
   },
   {
     "name": "pet-solution",
-    "url": "https://levoit.com/cdn/shop/files/19feb2fce7ff5.png?width=800",
-    "local": "assets/pet-solution.webp"
+    "source": "E:/ai-img/pet-solution.png",
+    "sourceSha256": "0c38ac1916ecc4f3192c16e45e1bb9547de2405a48a05ff3a484621a22a2213e",
+    "local": "assets/pet-solution.webp",
+    "variant": "User-provided PNG converted to WebP at quality 90, maximum 1200 px; original aspect ratio preserved without cropping"
   },
   {
     "name": "allergy-solution",
     "source": "E:/ai-img/allergy-solution.png",
+    "sourceSha256": "e91cfbf91791dfab07a3827d0c1d4d93fef855b8c3c4ae8918ca2bf781b5ce75",
     "local": "assets/allergy-solution.webp",
     "variant": "User-provided PNG converted to WebP at quality 90, maximum 1200 px; original aspect ratio preserved without cropping"
   },
