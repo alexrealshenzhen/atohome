@@ -285,8 +285,7 @@ window.SITE_LOCALES = { en: {
       "eyebrow": "LOVED IN HOMES LIKE YOURS",
       "title": "Trending Products",
       "allAction": "View All ",
-      "label2": " 1-year limited warranty",
-      "label3": " 30-day money-back guarantee"
+      "label2": " 1-year limited warranty"
     },
     "footer": {
       "brand": {
@@ -420,7 +419,7 @@ window.SITE_LOCALES = { en: {
       "add": "Add to Bag",
       "addLabel": "Add {name} to bag",
       "detailRating": " {rating} · {reviews} reviews",
-      "benefits": " 1-year limited warranty · 30-day returns",
+      "benefits": " 1-year limited warranty",
       "details": "View Details",
       "specifications": "Specifications",
       "features": "Features"

@@ -285,8 +285,7 @@ window.SITE_LOCALES.es = {
       "eyebrow": "FAVORITOS EN HOGARES COMO EL TUYO",
       "title": "Productos destacados",
       "allAction": "Ver todo ",
-      "label2": " Garantía limitada de 1 año",
-      "label3": " Devolución del dinero en 30 días"
+      "label2": " Garantía limitada de 1 año"
     },
     "footer": {
       "brand": {
@@ -420,7 +419,7 @@ window.SITE_LOCALES.es = {
       "add": "Añadir a la cesta",
       "addLabel": "Añadir {name} a la cesta",
       "detailRating": " {rating} · {reviews} opiniones",
-      "benefits": " Garantía limitada de 1 año · Devoluciones en 30 días",
+      "benefits": " Garantía limitada de 1 año",
       "details": "Ver detalles",
       "specifications": "Especificaciones",
       "features": "Características"
