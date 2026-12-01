@@ -227,6 +227,7 @@ window.SITE_LOCALES.es = {
       "archiveEyebrow": "EL DIARIO DE ATOHOME",
       "archiveTitle": "Ideas para cada día.",
       "archiveDescription": "Historias sobre las personas, las decisiones y los pequeños detalles que dan forma a nuestro hogar.",
+      "authorLabel": "Autor",
       "topics": {
         "craft": "Trabajo y fabricación",
         "air": "Aire y bienestar",

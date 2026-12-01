@@ -227,6 +227,7 @@ window.SITE_LOCALES = { en: {
       "archiveEyebrow": "THE ATOHOME JOURNAL",
       "archiveTitle": "Ideas for the everyday.",
       "archiveDescription": "Stories about the people, choices and small details that shape the way we feel at home.",
+      "authorLabel": "Author",
       "topics": {
         "craft": "Craft & making",
         "air": "Air & wellbeing",
