@@ -66,9 +66,11 @@ window.SITE_CONFIG = {
     "factoryVideo01": "assets/factory-video-01.mp4",
     "factoryVideo02": "assets/factory-video-02.mp4",
     "factoryVideo03": "assets/factory-video-03.mp4",
+    "factoryVideo04": "assets/factory-video-04.mp4",
     "factoryVideo01Poster": "assets/factory-video-01-poster.webp",
     "factoryVideo02Poster": "assets/factory-video-02-poster.webp",
-    "factoryVideo03Poster": "assets/factory-video-03-poster.webp"
+    "factoryVideo03Poster": "assets/factory-video-03-poster.webp",
+    "factoryVideo04Poster": "assets/factory-video-04-poster.webp"
   },
   "featuredProducts": [
     "jh02",
@@ -91,7 +93,8 @@ window.SITE_CONFIG = {
     "videos": [
       {"video": "factoryVideo01", "poster": "factoryVideo01Poster"},
       {"video": "factoryVideo02", "poster": "factoryVideo02Poster"},
-      {"video": "factoryVideo03", "poster": "factoryVideo03Poster"}
+      {"video": "factoryVideo03", "poster": "factoryVideo03Poster"},
+      {"video": "factoryVideo04", "poster": "factoryVideo04Poster"}
     ]
   },
   "products": [

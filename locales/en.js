@@ -140,7 +140,8 @@ window.SITE_LOCALES = { en: {
       "videos": [
         {"title": "Product showcase", "alt": "Video showing the air purifier and its packaging"},
         {"title": "Filter processing", "alt": "Factory video showing filter component processing"},
-        {"title": "Packing line", "alt": "Factory video showing final product packing"}
+        {"title": "Packing line", "alt": "Factory video showing final product packing"},
+        {"title": "Filter packaging", "alt": "Video showing rectangular filters moving along a packaging conveyor"}
       ]
     },
     "solutions": {

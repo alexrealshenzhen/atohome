@@ -191,5 +191,12 @@
     "variant": "User-provided product graphic converted to WebP at quality 90; original 1254 x 1254 dimensions and complete graphic preserved without cropping",
     "specifications_source": "E:/ai-img/Technical Specifications.pdf",
     "specifications_source_sha256": "a3c0ffb2a895639dfad2cb27bfd9bc1e2df699b2f43f3b67e0d270b0bb9e30a0"
+  },
+  {
+    "name": "factory-video-04",
+    "source": "E:/ai-img/viedo/4.mp4",
+    "sourceSha256": "de89e623e4bec5dc81d54bbd09c2e78aee521b73f60a43f5fd905cce98a55c59",
+    "local": "assets/factory-video-04.mp4",
+    "variant": "Original MP4 preserved without transcoding; first-frame WebP poster at assets/factory-video-04-poster.webp (540 x 960, no cropping)"
   }
 ]
