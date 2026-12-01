@@ -10,6 +10,12 @@ const root = path.resolve(__dirname, '..');
 const publicFiles = ['index.html', 'styles.css', 'image-data.js', 'image-assets.js', 'app.js', 'slideshow.js', 'i18n.js', 'google-form.js', 'inquiry.js', 'factory-gallery.js', 'site.config.js', 'journal-core.js', 'journal.js', 'journal.css', 'robots.txt', 'sitemap.xml', 'CNAME', '.nojekyll'];
 const origin = 'https://atohome.cn';
 
+function imageFingerprint(source, content) {
+  // Git can change SVG line endings during checkout without changing the image.
+  const bytes = path.extname(source).toLowerCase() === '.svg' ? Buffer.from(content.toString('utf8').replace(/\r\n/g, '\n')) : content;
+  return createHash('sha256').update(bytes).digest('hex');
+}
+
 function loadConfiguration() {
   const context = vm.createContext({window: {}});
   for (const file of ['site.config.js', 'locales/en.js', 'locales/es.js']) vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), context);
@@ -87,7 +93,7 @@ function build({outDir = path.join(root, '_site'), data = JSON.parse(fs.readFile
   ]);
   for (const source of referencedImages) {
     const metadata = images.get(source);
-    if (!metadata || metadata.sha256 !== createHash('sha256').update(fs.readFileSync(path.join(root, source))).digest('hex')) throw new Error(`Missing or stale image metadata: ${source}. Run python scripts/prepare-images.py.`);
+    if (!metadata || metadata.sha256 !== imageFingerprint(source, fs.readFileSync(path.join(root, source)))) throw new Error(`Missing or stale image metadata: ${source}. Run python scripts/prepare-images.py.`);
     for (const variant of metadata.variants) if (!fs.existsSync(path.join(root, variant.src))) throw new Error(`Missing responsive image: ${variant.src}. Run python scripts/prepare-images.py.`);
   }
   const template = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
@@ -126,4 +132,4 @@ function build({outDir = path.join(root, '_site'), data = JSON.parse(fs.readFile
 }
 
 if (require.main === module) console.log(JSON.stringify(build(), null, 2));
-module.exports = {build, loadConfiguration, documentPage};
+module.exports = {build, loadConfiguration, documentPage, imageFingerprint};

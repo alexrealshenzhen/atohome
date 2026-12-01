@@ -5,7 +5,7 @@ const path = require('node:path');
 const images = require('../image-assets.js');
 const metadata = require('../image-data.js');
 const core = require('../journal-core.js');
-const {build} = require('../scripts/build-site.cjs');
+const {build, imageFingerprint} = require('../scripts/build-site.cjs');
 const {source} = require('./fixtures/journal.cjs');
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'artifacts', 'image-unit-build');
@@ -31,6 +31,14 @@ test('responsive candidates exist, increase in width and never upscale the origi
     }
     if (item.variants.length) assert.equal(item.variants.at(-1).src, src);
   }
+});
+
+test('SVG fingerprints ignore checkout line endings while detecting real changes and binary differences', () => {
+  const lf = Buffer.from('<svg>\n<rect width="10"/>\n</svg>\n');
+  const crlf = Buffer.from(lf.toString().replace(/\n/g, '\r\n'));
+  assert.equal(imageFingerprint('logo.svg', lf), imageFingerprint('logo.svg', crlf));
+  assert.notEqual(imageFingerprint('logo.svg', lf), imageFingerprint('logo.svg', Buffer.from(lf.toString().replace('10', '20'))));
+  assert.notEqual(imageFingerprint('photo.webp', lf), imageFingerprint('photo.webp', crlf));
 });
 
 test('switching a responsive image updates its dimensions and candidates without changing alt', () => {
