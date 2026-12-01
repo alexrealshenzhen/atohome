@@ -9,10 +9,10 @@ const context = vm.createContext({window: {}});
 for (const file of ['site.config.js', 'locales/en.js', 'locales/es.js']) vm.runInContext(read(file), context);
 const {SITE_CONFIG: config, SITE_LOCALES: locales} = context.window;
 
-test('factory gallery references nine distinct local photos and three to five local videos with posters', () => {
+test('factory gallery references nine distinct local photos and three to six local videos with posters', () => {
   const {photos, videos} = config.factoryGallery;
   assert.equal(photos.length, 9);
-  assert.ok(videos.length >= 3 && videos.length <= 5);
+  assert.ok(videos.length >= 3 && videos.length <= 6);
   assert.equal(new Set(photos.map(item => item.image)).size, photos.length);
   assert.equal(new Set(videos.map(item => item.video)).size, videos.length);
   const keys = [...photos.map(item => item.image), ...videos.flatMap(item => [item.video, item.poster])];

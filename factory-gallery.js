@@ -23,7 +23,7 @@
   }
 
   if (!Array.isArray(gallery.photos) || gallery.photos.length !== 9) fail('9 photos are required.');
-  if (!Array.isArray(gallery.videos) || gallery.videos.length < 3 || gallery.videos.length > 5) fail('3–5 videos are required.');
+  if (!Array.isArray(gallery.videos) || gallery.videos.length < 3 || gallery.videos.length > 6) fail('3–6 videos are required.');
   for (const [kind, fields] of [['photos', ['image']], ['videos', ['video', 'poster']]]) {
     if (i18n.read('copy.factoryGallery.' + kind).length !== gallery[kind].length) fail(kind + ' captions must match their media.');
     gallery[kind].forEach(item => fields.forEach(field => {

@@ -141,7 +141,9 @@ window.SITE_LOCALES = { en: {
         {"title": "Product showcase", "alt": "Video showing the air purifier and its packaging"},
         {"title": "Filter processing", "alt": "Factory video showing filter component processing"},
         {"title": "Packing line", "alt": "Factory video showing final product packing"},
-        {"title": "Filter packaging", "alt": "Video showing rectangular filters moving along a packaging conveyor"}
+        {"title": "Filter packaging", "alt": "Video showing rectangular filters moving along a packaging conveyor"},
+        {"title": "Product operation", "alt": "Video showing a cylindrical white appliance, its controls and interior components"},
+        {"title": "Finished product display", "alt": "Video showing square white appliances with dark top grilles and illuminated controls in the factory"}
       ]
     },
     "solutions": {

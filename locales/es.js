@@ -141,7 +141,9 @@ window.SITE_LOCALES.es = {
         {"title": "Presentación del producto", "alt": "Vídeo del purificador de aire y su embalaje"},
         {"title": "Procesamiento de filtros", "alt": "Vídeo de fábrica sobre el procesamiento de componentes del filtro"},
         {"title": "Línea de embalaje", "alt": "Vídeo de fábrica sobre el embalaje del producto final"},
-        {"title": "Embalaje de filtros", "alt": "Vídeo de filtros rectangulares avanzando por una cinta de embalaje"}
+        {"title": "Embalaje de filtros", "alt": "Vídeo de filtros rectangulares avanzando por una cinta de embalaje"},
+        {"title": "Funcionamiento del producto", "alt": "Vídeo de un aparato blanco cilíndrico, sus controles y sus componentes interiores"},
+        {"title": "Exhibición de productos terminados", "alt": "Vídeo de aparatos blancos cuadrados con rejillas superiores oscuras y controles iluminados en la fábrica"}
       ]
     },
     "solutions": {

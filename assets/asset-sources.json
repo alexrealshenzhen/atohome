@@ -198,5 +198,21 @@
     "sourceSha256": "de89e623e4bec5dc81d54bbd09c2e78aee521b73f60a43f5fd905cce98a55c59",
     "local": "assets/factory-video-04.mp4",
     "variant": "Original MP4 preserved without transcoding; first-frame WebP poster at assets/factory-video-04-poster.webp (540 x 960, no cropping)"
+  },
+  {
+    "name": "factory-video-05",
+    "source": "E:/ai-img/viedo/5.mp4",
+    "sourceSha256": "a94ebf8d559af4d427b85492a7a689b6c5bf044cc4249800aaae6b8754c9ec2a",
+    "local": "assets/factory-video-05.mp4",
+    "outputSha256": "06b0a0dd3a785994e0ba5a0e8161ad146b9c1de4ec0da75657801f24b8c01a48",
+    "variant": "HEVC source transcoded to browser-compatible H.264/yuv420p MP4 with faststart; original 1080 x 1920 resolution, aspect ratio and complete duration preserved; first-frame WebP poster at assets/factory-video-05-poster.webp, no cropping"
+  },
+  {
+    "name": "factory-video-06",
+    "source": "E:/ai-img/viedo/6.mp4",
+    "sourceSha256": "9e3186a4558dd84a0e17f54da743036bca7eb21dea40dadc454d3666b8856888",
+    "local": "assets/factory-video-06.mp4",
+    "outputSha256": "da84caad2ccc7e80fbed7b84cb19549144d7f4b47d0dca40a51d55ef9e0a203f",
+    "variant": "HEVC source transcoded to browser-compatible H.264/yuv420p MP4 with faststart and AAC audio; original 720 x 1280 resolution, aspect ratio and complete duration preserved; first-frame WebP poster at assets/factory-video-06-poster.webp, no cropping"
   }
 ]

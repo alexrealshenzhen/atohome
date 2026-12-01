@@ -31,7 +31,7 @@ python -m http.server 4173
 
 图片地址支持相对路径和 HTTP(S) URL；本地素材放在 `assets/`。`products[].image` 和 `technology.images[].image` 引用 `media` 中的键名。图片替代文字由对应区块、技术配置和 `ui.product.imageAlt` 管理。Shop by Category 使用独立浅蓝分类卡片和圆形实拍图片区，分别配置于 `media.categoryAir`、`categoryPetAir`、`categoryCarAir`、`categoryHairDryer`、`categoryFilter`，当前对应 JH06 Pro、宠物净化器、CP06、HD9901 和最新四色滤芯照片。分类入口仅显示分类名称，不展示型号；点击进入该分类的完整商品列表，具体商品保留原有矩形卡片。桌面每行最多五项；601–850px 三列、末两项居中；600px 及以下两列、奇数末项居中。
 
-工厂区采用左侧介绍、右侧上方大图与缩略图、下方视频轮播。`factoryGallery.photos` 配置 9 张图片；`factoryGallery.videos` 配置 3–5 个视频，每项使用 `video` 和 `poster` 引用 `media` 中的键名。对应标题、替代文字和控件文案在语言文件 `copy.factoryGallery` 中维护，数组顺序须与共享配置一致。图片支持按钮、键盘、触摸切换及放大查看；视频点击播放、保留原比例，切换时暂停，手机和平板每次展示一条。
+工厂区采用左侧介绍、右侧上方大图与缩略图、下方视频轮播。`factoryGallery.photos` 配置 9 张图片；`factoryGallery.videos` 配置 3–6 个视频，每项使用 `video` 和 `poster` 引用 `media` 中的键名。对应标题、替代文字和控件文案在语言文件 `copy.factoryGallery` 中维护，数组顺序须与共享配置一致。图片支持按钮、键盘、触摸切换及放大查看；视频点击播放、保留原比例，切换时暂停，手机和平板每次展示一条。
 
 文案中的 `{brand}` 自动引用 `brand.name`；`{name}`、`{count}` 等占位符由交互提供，修改时请保留。商品 `id` 和分类键应保持稳定，以兼容已有购物车、收藏和导航。页面结构与样式分别由 `index.html` 和 `styles.css` 维护。
 
