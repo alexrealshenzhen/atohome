@@ -15,6 +15,9 @@
     input: group.querySelector('input'),
     option: options.find(input => input.value === group.dataset.inquiryContact),
   }));
+  document.querySelectorAll('[data-inquiry-focus]').forEach(link => link.addEventListener('click', () => {
+    requestAnimationFrame(() => editor.focus({preventScroll: true}));
+  }));
   let pending = false;
   let messageKey = '';
   let messageError = false;

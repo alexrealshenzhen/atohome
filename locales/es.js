@@ -66,11 +66,11 @@ window.SITE_LOCALES.es = {
       "note2": "Respira con más tranquilidad.",
       "label3": "Un mejor descanso",
       "note3": "Encuentra bienestar cada día.",
-      "link": "Más información ",
+      "link": "Preguntas frecuentes",
       "label4": "Buscar...",
       "label5": "→",
       "link2": "Encuentra tu solución de aire",
-      "link3": "Descubre nuestra tecnología",
+      "link3": "Preguntas frecuentes",
       "supportAction": "Ayuda ↗",
       "desktopNavAriaLabel": "Navegación principal",
       "actionAriaLabel": "Buscar productos",
@@ -213,19 +213,45 @@ window.SITE_LOCALES.es = {
       "title": "Compra por categoría",
       "allAction": "Ver todo "
     },
-    "technology": {
-      "eyebrow": "DISEÑADO CON CUIDADO",
-      "title": "Tecnología avanzada",
-      "items": [
+    "faq": {
+      "eyebrow": "ANTES DE EMPEZAR",
+      "sectionLabel": "PREGUNTAS FRECUENTES",
+      "title1": "Buenas preguntas.",
+      "title2": "Un inicio más claro.",
+      "description": "Algunas cuestiones que conviene hablar antes de solicitar una muestra, hacer un pedido o empezar un proyecto OEM / ODM.",
+      "helpTitle": "¿Una consulta más concreta?",
+      "helpDescription": "Indícanos el modelo y qué te gustaría saber.",
+      "helpAction": "Consulta a nuestro equipo",
+      "footnote": "PREGUNTAS SOBRE PRODUCTOS. RESPUESTAS PRÁCTICAS.",
+      "helpful": "Información útil",
+      "questions": [
         {
-          "action": "Tecnología de filtración ",
-          "description": "Captura las partículas microscópicas suspendidas en el aire."
+          "title": "¿Puedo solicitar una muestra primero?",
+          "answer": "Indícanos qué modelo te gustaría evaluar y el país de entrega. Consulta con nuestro equipo la disponibilidad de muestras, su coste y los detalles de envío antes de organizarlo.",
+          "hint": "Nombre del modelo + país de entrega"
         },
         {
-          "action": "Tecnología QuietKEAP™ ",
-          "description": "Funcionamiento silencioso a cualquier hora, incluso mientras duermes."
+          "title": "¿Cuál es la cantidad mínima de pedido?",
+          "answer": "Incluye el modelo, la cantidad estimada y los requisitos de personalización en tu consulta. Pide a nuestro equipo que confirme la cantidad mínima y el precio para tu solicitud.",
+          "hint": "Modelo + cantidad + requisitos del proyecto"
+        },
+        {
+          "title": "¿Qué puedo personalizar?",
+          "answer": "Comparte tus requisitos de logotipo, color, embalaje o funciones. Confirma qué cambios son posibles para el modelo elegido y qué implican para el pedido antes de continuar.",
+          "hint": "Modelo elegido + requisitos de personalización"
+        },
+        {
+          "title": "¿Qué certificaciones están disponibles?",
+          "answer": "Especifica el modelo exacto y el mercado de destino, y solicita la documentación pertinente para revisarla. Comprueba que cada certificado o informe cubra el producto y la configuración que deseas pedir.",
+          "hint": "Modelo exacto + mercado de destino"
+        },
+        {
+          "title": "¿Cómo encuentro el filtro de recambio adecuado?",
+          "answer": "Comparte la marca y el modelo exacto del purificador, así como las medidas o fotos del filtro si las tienes. Confirma la compatibilidad con el recambio concreto antes de realizar el pedido.",
+          "hint": "Modelo del purificador + medidas o fotos del filtro"
         }
-      ]
+      ],
+      "listNote": "Consulta las especificaciones de cada producto en su página de modelo."
     },
     "ecosystem": {
       "title": "Dos fábricas ubicadas en Shenzhen, China.",
@@ -252,6 +278,7 @@ window.SITE_LOCALES.es = {
       "title": "Historias detrás de lo cotidiano.",
       "description": "Un vistazo al trabajo, la tecnología y los detalles que ayudan a crear un hogar más cómodo.",
       "allAction": "Explorar todas las historias",
+      "archiveHref": "/es/stories/",
       "read": "Leer historia",
       "minutes": "min de lectura",
       "footnote": "NOTAS SOBRE NUESTRO EQUIPO Y NUESTROS ESPACIOS",
@@ -303,7 +330,7 @@ window.SITE_LOCALES.es = {
           "title": "Nuestra empresa",
           "aboutAction": "Acerca de {brand}",
           "link": "Consejos y guías ↗",
-          "link2": "Nuestra tecnología"
+          "link2": "Preguntas frecuentes"
         },
         {
           "title": "Descubre",
@@ -481,10 +508,6 @@ window.SITE_LOCALES.es = {
       "position": "{index} de {total}",
       "total": " / {slideCount}"
     },
-    "accordion": {
-      "expanded": "−",
-      "collapsed": "+"
-    },
     "language": {
       "label": "Idioma",
       "saveFailed": "Se ha cambiado el idioma, pero el navegador no ha podido guardar tu preferencia."
@@ -541,12 +564,6 @@ window.SITE_LOCALES.es = {
       "title": "Términos de uso",
       "copy": "Shenzhen XTS Technology Co.,Ltd.\n\nADD：1-3/F, No.350 Jinlian Road, Tianxin Community, Pingshan Sub-district Office,Pingshan District, Shenzhen City, Guangdong Province, P.R.China\n\nMobile/Wechat/Whatspp：0086-13637463575\nEmail：info.xts.tech@gmail.com"
     }
-  },
-  "technology": {
-    "alts": [
-      "Unas manos retiran el filtro frontal de un purificador de aire blanco",
-      "Una persona duerme junto a un dispositivo de luz tenue sobre una mesita de noche"
-    ]
   },
   "productText": {
     "jh02": {

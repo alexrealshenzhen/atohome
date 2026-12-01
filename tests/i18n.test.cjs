@@ -137,7 +137,7 @@ test('brand journal has an explicit unpublished state and uses the shared articl
   const journal = html.match(/<section\b(?=[^>]*\bid="brand-journal")[\s\S]*?<\/section>/)?.[0];
   assert.ok(journal);
   assert.match(journal, /copy:copy\.journal\.emptyTitle/);
-  assert.doesNotMatch(journal, /href="#(?:factory-gallery|technology|inquiry)"/);
+  assert.doesNotMatch(journal, /href="#(?:factory-gallery|partner-faq|inquiry)"/);
   assert.doesNotMatch(html, /app-section|copy:copy\.app\./);
   for (const language of ['en', 'es']) {
     const copy = window.SITE_LOCALES[language].copy.journal;
@@ -213,7 +213,7 @@ test('placeholder mismatches fail explicitly', () => {
 });
 
 test('translation arrays and product translations must cover the shared catalog', () => {
-  assert.throws(() => harness({mutate: window => {window.SITE_LOCALES.es.technology.alts.pop();}}), /Translation keys differ|Array length differs/);
+  assert.throws(() => harness({mutate: window => {window.SITE_LOCALES.es.copy.faq.questions.pop();}}), /Translation keys differ|Array length differs/);
   assert.throws(() => harness({mutate: window => {window.SITE_CONFIG.products.push({...window.SITE_CONFIG.products[0], id: 'untranslated'});}}), /Product translations differ/);
 });
 

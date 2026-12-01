@@ -21,8 +21,8 @@ function validate(mutate, language = 'en') {
 }
 
 function artwork(config, locales) {
-  config.products.find(product => product.id === 'jh06-pro').detailImages = ['jh06Pro', 'techFilter'];
-  for (const language of ['en', 'es']) locales[language].productText['jh06-pro'].detailImageAlts = [language + ' product', language + ' filtration'];
+  config.products.find(product => product.id === 'jh06-pro').detailImages = ['jh06Pro', 'jh05'];
+  for (const language of ['en', 'es']) locales[language].productText['jh06-pro'].detailImageAlts = [language + ' product', language + ' comparison'];
 }
 
 test('existing products remain valid without invented detail art', () => {

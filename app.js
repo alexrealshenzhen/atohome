@@ -467,20 +467,6 @@ window.addEventListener('resize', () => {
 });
 updateStickyHeader();
 
-document.querySelectorAll('[data-tech]').forEach(button => button.addEventListener('click', () => {
-  const index = Number(button.dataset.tech);
-  document.querySelectorAll('.tech-item').forEach((item, i) => {
-    item.classList.toggle('is-active', i === index);
-    item.querySelector('button').setAttribute('aria-expanded', String(i === index));
-    item.querySelector('button span').textContent = text(i === index ? 'ui.accordion.expanded' : 'ui.accordion.collapsed');
-    item.querySelector('p').hidden = i !== index;
-  });
-  const image = document.querySelector('#technology-image');
-  const item = configured(`technology.images.${index}`);
-  images.apply(image, imageUrl(item.image));
-  image.alt = formatCopy(item.alt);
-}));
-
 document.querySelector('#cart-total').textContent = money(0);
 restoreState();
 renderTrending();
@@ -497,15 +483,6 @@ window.addEventListener('site-language-change', () => {
   document.querySelector('#checkout-note').hidden = !checkoutVisible;
   updateBagCount();
   mobileToggle.setAttribute('aria-label', text(mobileToggle.getAttribute('aria-expanded') === 'true' ? 'ui.navigation.close' : 'ui.navigation.open'));
-  if (document.querySelector('#technology-image')) {
-    const activeTech = Number(document.querySelector('.tech-item.is-active button').dataset.tech);
-    const technologyImage = document.querySelector('#technology-image');
-    images.apply(technologyImage, imageUrl(configured(`technology.images.${activeTech}.image`)));
-    technologyImage.alt = formatCopy(configured(`technology.images.${activeTech}.alt`));
-    document.querySelectorAll('.tech-item').forEach(item => {
-      item.querySelector('button span').textContent = text(item.classList.contains('is-active') ? 'ui.accordion.expanded' : 'ui.accordion.collapsed');
-    });
-  }
   for (const form of newsletterForms) {
     const feedback = document.getElementById(form.elements.email.getAttribute('aria-describedby'));
     if (feedback.dataset.message) newsletterFeedback(form, feedback.dataset.message, feedback.dataset.state === 'error');

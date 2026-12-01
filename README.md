@@ -21,16 +21,17 @@ python -m http.server 4173 --directory _site
 | --- | --- |
 | `brand` / `defaultLanguage` | 品牌名称与默认语言 |
 | 语言文件 `meta` / `copy` | 页面标题、描述、导航、轮播、各内容区块、页尾及表单文案 |
-| `media` | Logo、轮播、产品、技术图及背景图地址 |
+| `media` | Logo、轮播、产品及背景图地址 |
 | `products` / `categoryIds` / `featuredProducts` | 共享商品数据、分类 ID 与首页推荐商品 ID |
 | 语言文件 `categories` / `productText` | 分类名称与按稳定 ID 关联的商品文案 |
 | 语言文件 `ui` / `info` | 按钮、交互提示、无障碍标签及说明弹窗 |
-| `factoryGallery` / `technology` | 工厂图片与视频轮播列表、技术切换图片 |
+| `factoryGallery` | 工厂图片与视频轮播列表 |
+| 语言文件 `copy.faq` | 采购合作 FAQ 标题、五个问答及咨询入口文案 |
 | `format` | 金额显示语言与币种 |
 | `newsletter` | Google Apps Script 订阅地址、超时时间与联系邮箱 |
 | `inquiry` | 页尾需求留言的 Google Apps Script 地址与超时时间 |
 
-图片地址支持相对路径和 HTTP(S) URL；本地素材放在 `assets/`。`products[].image` 和 `technology.images[].image` 引用 `media` 中的键名。图片替代文字由对应区块、技术配置和 `ui.product.imageAlt` 管理。Shop by Category 使用独立浅蓝分类卡片和圆形实拍图片区，分别配置于 `media.categoryAir`、`categoryPetAir`、`categoryCarAir`、`categoryHairDryer`、`categoryFilter`，当前对应 JH06 Pro、宠物净化器、CP06、HD9901 和最新四色滤芯照片。分类入口仅显示分类名称，不展示型号；点击进入该分类的完整商品列表，具体商品保留原有矩形卡片。桌面每行最多五项；601–850px 三列、末两项居中；600px 及以下两列、奇数末项居中。
+图片地址支持相对路径和 HTTP(S) URL；本地素材放在 `assets/`。`products[].image` 引用 `media` 中的键名。图片替代文字由对应区块和 `ui.product.imageAlt` 管理。Shop by Category 使用独立浅蓝分类卡片和圆形实拍图片区，分别配置于 `media.categoryAir`、`categoryPetAir`、`categoryCarAir`、`categoryHairDryer`、`categoryFilter`，当前对应 JH06 Pro、宠物净化器、CP06、HD9901 和最新四色滤芯照片。分类入口仅显示分类名称，不展示型号；点击进入该分类的完整商品列表，具体商品保留原有矩形卡片。桌面每行最多五项；601–850px 三列、末两项居中；600px 及以下两列、奇数末项居中。
 
 工厂区采用左侧介绍、右侧上方大图与缩略图、下方视频轮播。`factoryGallery.photos` 配置 9 张图片；`factoryGallery.videos` 配置 3–6 个视频，每项使用 `video` 和 `poster` 引用 `media` 中的键名。对应标题、替代文字和控件文案在语言文件 `copy.factoryGallery` 中维护，数组顺序须与共享配置一致。图片支持按钮、键盘、触摸切换及放大查看；视频点击播放、保留原比例，切换时暂停，手机和平板每次展示一条。
 
@@ -86,6 +87,6 @@ Stay Informed 邮件订阅将邮箱保存到 `info.atohome@gmail.com` 的 Google
 
 当前前端留言表单复用 `newsletter.endpoint` 指向的 Google Web App；脚本更新到 v5 后使用现有 `/exec` 地址即可，无需新增 OAuth 权限。
 
-技术区保留滤芯与静音两项；工厂介绍使用 `#manufacturing`。浏览器与搜索结果站点图标从 `assets/atohome-logo.svg` 的红色 A 提取，SVG、96px PNG 与 180px Apple 图标均提供静态链接，分别配置于 `media.favicon`、`faviconPng`、`appleTouchIcon`。
+首页采购合作 FAQ 使用 `#partner-faq`，五项问答首项默认展开、可独立折叠，语言切换保留展开状态。咨询入口定位现有页尾留言并聚焦，不改已有内容、不自动发送。问题和建议性答案在 `copy.faq` 维护；采购政策、费用与认证等信息仍以具体型号的业务确认为准。工厂介绍使用 `#manufacturing`。浏览器与搜索结果站点图标从 `assets/atohome-logo.svg` 的红色 A 提取，SVG、96px PNG 与 180px Apple 图标均提供静态链接，分别配置于 `media.favicon`、`faviconPng`、`appleTouchIcon`。
 
 素材来源记录于 `assets/asset-sources.json`。品牌、字体和图片权利归原权利人，商用前须确认授权。

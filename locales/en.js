@@ -66,11 +66,11 @@ window.SITE_LOCALES = { en: {
       "note2": "Make room for easier breathing.",
       "label3": "Better Night",
       "note3": "Find comfort in your everyday.",
-      "link": "Learn ",
+      "link": "Partner FAQ",
       "label4": "Search...",
       "label5": "→",
       "link2": "Find Your Air Solution",
-      "link3": "Discover Our Technology",
+      "link3": "Partner FAQ",
       "supportAction": "Support ↗",
       "desktopNavAriaLabel": "Main navigation",
       "actionAriaLabel": "Search products",
@@ -213,19 +213,45 @@ window.SITE_LOCALES = { en: {
       "title": "Shop by Category",
       "allAction": "Shop all "
     },
-    "technology": {
-      "eyebrow": "THOUGHTFULLY ENGINEERED",
-      "title": "Advanced Technology",
-      "items": [
+    "faq": {
+      "eyebrow": "BEFORE WE BEGIN",
+      "sectionLabel": "PARTNER FAQ",
+      "title1": "Good questions.",
+      "title2": "A clearer start.",
+      "description": "A few things to discuss before your first sample, order, or OEM / ODM project.",
+      "helpTitle": "Something more specific?",
+      "helpDescription": "Tell us your model and what you’d like to know.",
+      "helpAction": "Ask our team",
+      "footnote": "PRODUCT QUESTIONS. PRACTICAL ANSWERS.",
+      "helpful": "Helpful to share",
+      "questions": [
         {
-          "action": "Filtration Technology ",
-          "description": "Captures microscopic particles that linger in the air."
+          "title": "Can I request a sample first?",
+          "answer": "Tell us which model you’d like to evaluate and your delivery country. Ask our team to confirm sample availability, cost, and shipping details before making arrangements.",
+          "hint": "Model name + delivery country"
         },
         {
-          "action": "QuietKEAP Technology™ ",
-          "description": "Whisper-quiet operation for 24/7 use, even while you sleep."
+          "title": "What is the minimum order quantity?",
+          "answer": "Include the model, estimated quantity, and any customization requirements in your inquiry. Ask our team to confirm the minimum order quantity and pricing for your request.",
+          "hint": "Model + quantity + project requirements"
+        },
+        {
+          "title": "What can I customize?",
+          "answer": "Share your logo, color, packaging, or function requirements. Confirm which changes are available for your selected model and what they mean for the order before proceeding.",
+          "hint": "Selected model + your customization brief"
+        },
+        {
+          "title": "Which certifications are available?",
+          "answer": "Specify the exact model and destination market, then ask for the relevant documents for review. Check that any certification or test report covers the product and configuration you intend to order.",
+          "hint": "Exact model + destination market"
+        },
+        {
+          "title": "How do I find the right replacement filter?",
+          "answer": "Share the purifier brand and exact model, along with filter dimensions or photos if available. Confirm compatibility with the specific replacement filter before ordering.",
+          "hint": "Purifier model + filter dimensions or photos"
         }
-      ]
+      ],
+      "listNote": "For product specifications, see the individual model pages."
     },
     "ecosystem": {
       "title": "Two factories based in Shenzhen, China.",
@@ -252,6 +278,7 @@ window.SITE_LOCALES = { en: {
       "title": "Stories behind the everyday.",
       "description": "A closer look at the craft, technology and thoughtful details behind a more comfortable home.",
       "allAction": "Explore all stories",
+      "archiveHref": "/stories/",
       "read": "Read story",
       "minutes": "min read",
       "footnote": "FIELD NOTES FROM OUR PEOPLE & PLACES",
@@ -303,7 +330,7 @@ window.SITE_LOCALES = { en: {
           "title": "Our Company",
           "aboutAction": "About {brand}",
           "link": "Learning Hub ↗",
-          "link2": "Our Technology"
+          "link2": "Partner FAQ"
         },
         {
           "title": "Explore",
@@ -481,10 +508,6 @@ window.SITE_LOCALES = { en: {
       "position": "{index} of {total}",
       "total": " / {slideCount}"
     },
-    "accordion": {
-      "expanded": "−",
-      "collapsed": "+"
-    },
     "language": {
       "label": "Language",
       "saveFailed": "Your language changed, but this browser could not save your preference."
@@ -541,12 +564,6 @@ window.SITE_LOCALES = { en: {
       "title": "Terms of Use",
       "copy": "Shenzhen XTS Technology Co.,Ltd.\n\nADD：1-3/F, No.350 Jinlian Road, Tianxin Community, Pingshan Sub-district Office,Pingshan District, Shenzhen City, Guangdong Province, P.R.China\n\nMobile/Wechat/Whatspp：0086-13637463575\nEmail：info.xts.tech@gmail.com"
     }
-  },
-  "technology": {
-    "alts": [
-      "Hands removing the front filter from a white air purifier",
-      "A person asleep beside a softly glowing device on a bedside table"
-    ]
   },
   "productText": {
     "jh02": {

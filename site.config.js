@@ -33,8 +33,6 @@ window.SITE_CONFIG = {
     "petHero": "assets/pet-hero.webp",
     "petSolution": "assets/pet-solution.webp",
     "sleepSolution": "assets/sleep-solution.webp",
-    "techFilter": "assets/tech-filter.webp",
-    "techQuiet": "assets/tech-quiet.webp",
     "jh02": "assets/jh02.webp",
     "jh05": "assets/jh05.webp",
     "jh06": "assets/jh06.webp",
@@ -295,16 +293,6 @@ window.SITE_CONFIG = {
       "reviews": null
     }
   ],
-  "technology": {
-    "images": [
-      {
-        "image": "techFilter"
-      },
-      {
-        "image": "techQuiet"
-      }
-    ]
-  },
   "categoryIds": [
     "air",
     "pet-air",

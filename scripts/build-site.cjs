@@ -24,7 +24,7 @@ function loadConfiguration() {
 
 function localizedShell(html, language, config, locales, localizeCopy = true) {
   const local = locales[language];
-  const values = {...config, ...local, technology: {images: config.technology.images.map((item, index) => ({...item, alt: local.technology.alts[index]}))}};
+  const values = {...config, ...local};
   function read(key) {
     const value = key.split('.').reduce((node, part) => node?.[part], values);
     if (typeof value !== 'string') throw new Error(`Missing build translation: ${language}.${key}`);
@@ -67,7 +67,7 @@ function documentPage(template, main, language, metadata, config, locales) {
   html = html.replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${journal.escape(metadata.description)}">`);
   html = html.replace(/\s*<link rel="preload" as="image"[^>]*>/g, '');
   html = html.replace(/\s*<script src="(?:slideshow|factory-gallery)\.js"[^>]*><\/script>/g, '');
-  html = html.replace(/href="#(solutions|technology|factory-gallery|manufacturing)"/g, (_, id) => `href="/?lang=${language}#${id}"`);
+  html = html.replace(/href="#(solutions|partner-faq|factory-gallery|manufacturing)"/g, (_, id) => `href="/?lang=${language}#${id}"`);
   html = html.replace(/href="#"/g, `href="/?lang=${language}"`);
   html = html.replace(/(src|href)="(?!\/|#|https?:|mailto:)([^"?]+\.(?:js|css|svg|png|webp|woff2))"/g, '$1="/$2"');
   html = html.replace(/\s*<link rel="canonical"[^>]*>/g, '');
