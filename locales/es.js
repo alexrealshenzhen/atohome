@@ -53,7 +53,7 @@ window.SITE_LOCALES.es = {
           "title2": "Packs de Navidad",
           "description": "El regalo perfecto para cada persona, a los mejores precios de la temporada.",
           "allAction": "Ver exclusivos ",
-          "holidayHeroImageAlt": "Un salón navideño acogedor con un sillón azul, regalos y electrodomésticos"
+          "holidayHeroImageAlt": "Un sillón azul, regalos, una aspiradora sin cable y un purificador de aire junto a un árbol de Navidad"
         },
         {
           "eyebrow": "BLACK FRIDAY · 17–30 NOV",
@@ -61,7 +61,7 @@ window.SITE_LOCALES.es = {
           "title2": "Un hogar más acogedor.",
           "description": "Renueva tu espacio por menos con las ofertas de Black Friday en tus favoritos de {brand}.",
           "allAction": "Ver Black Friday ",
-          "blackFridayImageAlt": "Productos de {brand} para el cuidado del aire y del hogar en Black Friday"
+          "blackFridayImageAlt": "Purificadores de aire, un humidificador y una aspiradora sin cable bajo un cartel de Black Friday"
         },
         {
           "eyebrow": "UN HOGAR MÁS FRESCO. MASCOTAS MÁS FELICES.",
@@ -69,7 +69,7 @@ window.SITE_LOCALES.es = {
           "title2": "para ti y tu mascota",
           "description": "Menos pelo. Más tiempo con tu mejor amigo.",
           "link": "Encuentra tu solución ",
-          "petHeroImageAlt": "Un golden retriever descansando junto a productos para el hogar de {brand}"
+          "petHeroImageAlt": "Un golden retriever tumbado junto a un purificador de aire blanco ante una pared revestida de madera"
         },
         {
           "eyebrow": "CUIDADO DEL AIRE EN CADA HABITACIÓN",
@@ -77,7 +77,7 @@ window.SITE_LOCALES.es = {
           "title2": "Espacio para vivir mejor.",
           "description": "Protección avanzada frente a alérgenos en todos los rincones de tu hogar.",
           "airAction": "Ver purificador de aire ",
-          "airHeroImageAlt": "Purificador de aire de {brand} en un salón"
+          "airHeroImageAlt": "Un purificador de aire cilíndrico en primer plano en un salón familiar"
         }
       ],
       "controls": {
@@ -129,12 +129,12 @@ window.SITE_LOCALES.es = {
       "photos": [
         {"title": "Exposición de productos", "alt": "Exposición de productos y componentes para el cuidado del aire"},
         {"title": "Taller de moldeo por inyección", "alt": "Un taller de moldeo por inyección con máquinas industriales"},
-        {"title": "Inspección de calidad", "alt": "Una estación de inspección de calidad en la fábrica"},
-        {"title": "Producción de filtros", "alt": "Material de filtro avanzando por una máquina de producción"},
-        {"title": "Montaje de componentes", "alt": "Una persona montando componentes en una estación de fábrica"},
+        {"title": "Inspección de calidad", "alt": "Una mesa de trabajo junto a una sala acristalada en la fábrica"},
+        {"title": "Producción de filtros", "alt": "Material filtrante blanco plisado en una línea de producción de la fábrica"},
+        {"title": "Montaje de componentes", "alt": "Personal operando equipos junto a pilas de material filtrante blanco"},
         {"title": "Zona de embalaje", "alt": "Cajas preparadas en la zona de embalaje de la fábrica"},
         {"title": "Carga de contenedores", "alt": "Un contenedor preparado para la carga"},
-        {"title": "Detalle de envío", "alt": "Información de envío en la puerta de un contenedor"},
+        {"title": "Detalle de envío", "alt": "Las puertas traseras cerradas de un contenedor de transporte sobre un camión"},
         {"title": "Listos para entregar", "alt": "Cajas de productos terminados listas para su entrega"}
       ],
       "videos": [
@@ -154,7 +154,7 @@ window.SITE_LOCALES.es = {
           "benefit2": "Aire más fresco para ti y tus mascotas",
           "benefit3": "Ayuda a eliminar los olores de las mascotas",
           "airAction": "Ver soluciones para mascotas ",
-          "petSolutionImageAlt": "Una persona y su golden retriever en un hogar fresco y acogedor"
+          "petSolutionImageAlt": "Una persona pasea a un golden retriever junto a un purificador de aire blanco en la entrada"
         },
         {
           "title": "Frente a los alérgenos",
@@ -162,14 +162,14 @@ window.SITE_LOCALES.es = {
           "benefit2": "Captura el polvo microscópico",
           "benefit3": "Ayuda a reducir los alérgenos del aire",
           "airAction": "Ver protección frente a alérgenos ",
-          "allergySolutionImageAlt": "Un purificador de aire junto a la ventana de un dormitorio luminoso"
+          "allergySolutionImageAlt": "Una persona hace la cama junto a un purificador de aire y una ventana soleada"
         },
         {
           "title": "Para descansar mejor",
           "benefit": "Ruido blanco para un ambiente relajante",
           "benefit2": "Cuida el aire de tu dormitorio",
           "benefit3": "Filtra alérgenos y polvo del aire",
-          "sleepSolutionImageAlt": "Un dormitorio azul tranquilo con un purificador de {brand} junto a la cama",
+          "sleepSolutionImageAlt": "Una persona duerme junto a un purificador de aire en un dormitorio con luz azul",
           "airAction": "Ver soluciones de bienestar "
         }
       ]
@@ -517,8 +517,8 @@ window.SITE_LOCALES.es = {
   },
   "technology": {
     "alts": [
-      "Sustitución del filtro de un purificador de aire de {brand}",
-      "Tecnología de funcionamiento silencioso de {brand} para un hogar tranquilo"
+      "Unas manos retiran el filtro frontal de un purificador de aire blanco",
+      "Una persona duerme junto a un dispositivo de luz tenue sobre una mesita de noche"
     ]
   },
   "productText": {

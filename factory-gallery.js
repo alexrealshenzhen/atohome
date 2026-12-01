@@ -2,6 +2,7 @@
 
 (() => {
   const i18n = window.StoreI18n;
+  const images = window.AtohomeImages;
   const area = document.querySelector('#factory-gallery');
   const gallery = i18n.read('factoryGallery');
   const byId = id => document.getElementById('factory-' + id);
@@ -58,11 +59,9 @@
     button.type = 'button';
     button.className = 'factory-photo-thumb';
     const image = document.createElement('img');
-    image.src = asset(item.image);
     image.alt = '';
     image.loading = 'lazy';
-    image.width = 240;
-    image.height = 140;
+    images.apply(image, asset(item.image), '(max-width: 700px) 82px, (max-width: 960px) 108px, 132px');
     button.append(image, document.createElement('span'));
     button.addEventListener('click', () => selectPhoto(index));
     rail.append(button);
@@ -73,7 +72,7 @@
     const title = copy('photos.' + photoIndex + '.title');
     const alt = copy('photos.' + photoIndex + '.alt');
     const src = asset(gallery.photos[photoIndex].image);
-    if (photo.getAttribute('src') !== src) photo.src = src;
+    images.apply(photo, src);
     photo.alt = alt;
     byId('photo-title').textContent = title;
     byId('photo-index').textContent = counter(photoIndex, gallery.photos.length);
@@ -90,7 +89,7 @@
     if (top < rail.scrollTop) rail.scrollTop = top;
     else if (top + selected.offsetHeight > rail.scrollTop + rail.clientHeight) rail.scrollTop = top + selected.offsetHeight - rail.clientHeight;
     if (dialog.open) {
-      dialogImage.src = asset(gallery.photos[photoIndex].image);
+      images.apply(dialogImage, src);
       dialogImage.alt = alt;
       byId('dialog-title').textContent = title;
       byId('dialog-count').textContent = counter(photoIndex, gallery.photos.length);

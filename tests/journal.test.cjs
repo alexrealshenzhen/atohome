@@ -56,6 +56,8 @@ test('each language has static readable article content, canonical URLs and matc
     assert.ok(html.includes(core.escape(local.blocks[0].text)));
     assert.match(html, /class="journal-body"/);
     assert.match(html, new RegExp(`rel="canonical" href="https://atohome.cn/${prefix}stories/story-1/"`));
+    assert.equal((html.match(/<link\b[^>]*\brel="canonical"/g) || []).length, 1);
+    assert.equal((read(prefix + 'stories/index.html').match(/<link\b[^>]*\brel="canonical"/g) || []).length, 1);
     for (const code of core.languages) assert.match(html, new RegExp(`hreflang="${code}" href="https://atohome.cn${core.href(code, 'story-1')}"`));
     assert.match(html, /property="og:type" content="article"/);
     assert.doesNotMatch(html, /<!--copy:|<section class="hero"|slideshow\.js|factory-gallery\.js/);

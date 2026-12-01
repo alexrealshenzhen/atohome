@@ -1,13 +1,20 @@
 'use strict';
 
 ((root, factory) => {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.AtohomeJournal = factory();
-})(typeof window === 'undefined' ? globalThis : window, () => {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./image-assets.js'));
+  else root.AtohomeJournal = factory(root.AtohomeImages);
+})(typeof window === 'undefined' ? globalThis : window, images => {
   const languages = ['en', 'es'];
   const topics = ['craft', 'air', 'design'];
   const escape = value => String(value).replace(/[&<>"']/g, char => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[char]);
   const arrow = '<svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg>';
+  const imageSizes = {
+    feature: '(max-width: 700px) calc(100vw - 40px), (max-width: 1000px) calc(100vw - 48px), 730px',
+    card: '(max-width: 700px) 38vw, (max-width: 1000px) 22vw, 220px',
+    'archive-card': '(max-width: 700px) calc(100vw - 40px), (max-width: 1000px) 45vw, 420px',
+    cover: '(max-width: 700px) calc(100vw - 40px), (max-width: 1400px) calc(100vw - 96px), 1320px',
+    body: '(max-width: 768px) calc(100vw - 40px), 720px',
+  };
 
   function requireText(value, name) {
     if (typeof value !== 'string' || !value.trim()) throw new Error(`Invalid story text: ${name}`);
@@ -34,7 +41,10 @@
         if (!Array.isArray(copy.blocks) || !copy.blocks.length) throw new Error(`Story body required: ${item.slug}.${language}`);
         for (const block of copy.blocks) {
           if (!block || !['paragraph', 'heading', 'quote', 'image', 'list'].includes(block.type)) throw new Error(`Invalid story block: ${item.slug}.${language}`);
-          if (block.type === 'image') {requireImage(block.src); requireText(block.alt, 'image.alt');}
+          if (block.type === 'image') {
+            requireImage(block.src);
+            if (typeof block.alt !== 'string' || (block.alt && !block.alt.trim())) throw new Error('Invalid story text: image.alt');
+          }
           else if (block.type === 'list') {
             if (!Array.isArray(block.items) || !block.items.length) throw new Error('Story list requires items');
             block.items.forEach(value => requireText(value, 'list.item'));
@@ -82,16 +92,16 @@
     return `<div class="journal-empty"><span class="journal-empty-mark" aria-hidden="true">a.</span><h2>${escape(copy.emptyTitle)}</h2><p>${escape(copy.emptyDescription)}</p><span class="journal-empty-caption">${escape(copy.emptyCaption)}</span></div>`;
   }
 
-  function card(item, language, copy, kind, state = {}) {
+  function card(item, language, copy, kind, state = {}, fullWidth = false) {
     const local = item.locales[language];
     const description = `<p class="journal-story-description">${escape(local.description)}</p>`;
-    return `<a class="journal-story journal-${kind}" href="${escape(href(language, item.slug, state))}"><img src="/${escape(item.image)}" alt="${escape(local.imageAlt)}" width="800" height="530" loading="lazy"><span class="journal-${kind === 'feature' ? 'feature-copy' : 'card-copy'}"><span class="journal-tag">${escape(copy.topics[item.topic])}</span><h3 class="journal-story-title">${escape(local.title)}</h3>${description}${meta(item, language, copy)}${kind !== 'feature' ? `<span class="journal-story-action">${escape(copy.read)} ${arrow}</span>` : ''}</span>${kind === 'feature' ? `<span class="journal-arrow" aria-hidden="true">${arrow}</span>` : ''}</a>`;
+    return `<a class="journal-story journal-${kind}" href="${escape(href(language, item.slug, state))}"><img src="/${escape(item.image)}" alt="${escape(local.imageAlt)}" ${images.attributes('/' + item.image, fullWidth ? imageSizes.cover : imageSizes[kind])} loading="lazy"><span class="journal-${kind === 'feature' ? 'feature-copy' : 'card-copy'}"><span class="journal-tag">${escape(copy.topics[item.topic])}</span><h3 class="journal-story-title">${escape(local.title)}</h3>${description}${meta(item, language, copy)}${kind !== 'feature' ? `<span class="journal-story-action">${escape(copy.read)} ${arrow}</span>` : ''}</span>${kind === 'feature' ? `<span class="journal-arrow" aria-hidden="true">${arrow}</span>` : ''}</a>`;
   }
 
   function home(articles, language, copy) {
     const selected = articles.slice(0, 3);
     const all = selected.length ? `<a class="journal-heading-link" href="${href(language)}">${escape(copy.allAction)} ${arrow}</a>` : '';
-    const grid = selected.length ? `<div class="journal-grid journal-count-${selected.length}">${card(selected[0], language, copy, 'feature')}${selected.length > 1 ? `<div class="journal-aside">${selected.slice(1).map(item => card(item, language, copy, 'card')).join('')}</div>` : ''}</div><div class="journal-footnote"><span>${escape(copy.footnote)}</span><span>${String(selected.length).padStart(2, '0')} · ${escape(copy.footnoteLabel)}</span></div>` : empty(copy);
+    const grid = selected.length ? `<div class="journal-grid journal-count-${selected.length}">${card(selected[0], language, copy, 'feature', {}, selected.length === 1)}${selected.length > 1 ? `<div class="journal-aside">${selected.slice(1).map(item => card(item, language, copy, 'card')).join('')}</div>` : ''}</div><div class="journal-footnote"><span>${escape(copy.footnote)}</span><span>${String(selected.length).padStart(2, '0')} · ${escape(copy.footnoteLabel)}</span></div>` : empty(copy);
     return `<div class="journal-heading"><div><span class="section-kicker">${escape(copy.eyebrow)}</span><h2 id="journal-title">${escape(copy.title)}</h2><p>${escape(copy.description)}</p></div>${all}</div>${grid}`;
   }
 
@@ -112,7 +122,7 @@
 
   function body(blocks) {
     return blocks.map(block => {
-      if (block.type === 'image') return `<figure><img src="/${escape(block.src)}" alt="${escape(block.alt)}" loading="lazy">${block.caption ? `<figcaption>${escape(block.caption)}</figcaption>` : ''}</figure>`;
+      if (block.type === 'image') return `<figure><img src="/${escape(block.src)}" alt="${escape(block.alt)}" ${images.attributes('/' + block.src, imageSizes.body)} loading="lazy">${block.caption ? `<figcaption>${escape(block.caption)}</figcaption>` : ''}</figure>`;
       if (block.type === 'list') return `<ul>${block.items.map(item => `<li>${escape(item)}</li>`).join('')}</ul>`;
       const tag = {paragraph: 'p', heading: 'h2', quote: 'blockquote'}[block.type];
       return `<${tag}>${escape(block.text)}</${tag}>`;
@@ -122,7 +132,7 @@
   function article(item, articles, language, copy) {
     const local = item.locales[language];
     const related = articles.filter(other => other.slug !== item.slug).slice(0, 3);
-    return `<article class="journal-article page-width"><header class="journal-article-heading">${crumbs(language, copy, item.topic)}<span class="journal-tag">${escape(copy.topics[item.topic])}</span><h1>${escape(local.title)}</h1><p class="journal-lead">${escape(local.description)}</p><div class="journal-byline"><span>${escape(local.author)}</span>${meta(item, language, copy)}</div></header><figure class="journal-article-cover"><img src="/${escape(item.image)}" alt="${escape(local.imageAlt)}" width="1320" height="555" fetchpriority="high"></figure><div class="journal-body">${body(local.blocks)}<a class="journal-back" data-journal-back href="${href(language)}">← ${escape(copy.back)}</a></div>${related.length ? `<section class="journal-related" aria-labelledby="journal-related-title"><div class="journal-related-heading"><h2 id="journal-related-title">${escape(copy.related)}</h2><a class="journal-heading-link" data-journal-back href="${href(language)}">${escape(copy.allAction)} ${arrow}</a></div><div class="journal-related-grid">${related.map(other => `<a data-journal-article="${escape(other.slug)}" class="journal-related-card" href="${href(language, other.slug)}"><img src="/${escape(other.image)}" alt="" width="86" height="90" loading="lazy"><span>${escape(other.locales[language].title)}</span></a>`).join('')}</div></section>` : ''}</article>`;
+    return `<article class="journal-article page-width"><header class="journal-article-heading">${crumbs(language, copy, item.topic)}<span class="journal-tag">${escape(copy.topics[item.topic])}</span><h1>${escape(local.title)}</h1><p class="journal-lead">${escape(local.description)}</p><div class="journal-byline"><span>${escape(local.author)}</span>${meta(item, language, copy)}</div></header><figure class="journal-article-cover"><img src="/${escape(item.image)}" alt="${escape(local.imageAlt)}" ${images.attributes('/' + item.image, imageSizes.cover)} fetchpriority="high"></figure><div class="journal-body">${body(local.blocks)}<a class="journal-back" data-journal-back href="${href(language)}">← ${escape(copy.back)}</a></div>${related.length ? `<section class="journal-related" aria-labelledby="journal-related-title"><div class="journal-related-heading"><h2 id="journal-related-title">${escape(copy.related)}</h2><a class="journal-heading-link" data-journal-back href="${href(language)}">${escape(copy.allAction)} ${arrow}</a></div><div class="journal-related-grid">${related.map(other => `<a data-journal-article="${escape(other.slug)}" class="journal-related-card" href="${href(language, other.slug)}"><img src="/${escape(other.image)}" alt="" ${images.attributes('/' + other.image, '86px')} loading="lazy"><span>${escape(other.locales[language].title)}</span></a>`).join('')}</div></section>` : ''}</article>`;
   }
 
   return {languages, topics, escape, validate, published, href, homeHref, filter, home, archive, results, article};

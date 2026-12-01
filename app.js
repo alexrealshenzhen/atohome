@@ -1,6 +1,7 @@
 'use strict';
 
 let config = window.StoreI18n.configuration();
+const images = window.AtohomeImages;
 
 function configurationError(message) {
   const notice = document.createElement('pre');
@@ -153,7 +154,7 @@ function productCard(product) {
   return `<article class="product-card">
     <span class="product-badge${product.specifications.length ? ' product-badge-specs' : ''}">${escapeHtml(product.badge)}</span>
     <button class="icon-button favorite-button" data-favorite="${escapeHtml(product.id)}" aria-label="${escapeHtml(text(favorite ? 'ui.product.favoriteRemove' : 'ui.product.favoriteAdd', values))}" aria-pressed="${favorite}">${icon('heart')}</button>
-    <button class="product-image-button" data-product="${escapeHtml(product.id)}" aria-label="${escapeHtml(text('ui.product.view', values))}"><img src="${escapeHtml(imageUrl(product.image))}" alt="${escapeHtml(text('ui.product.imageAlt', values))}" width="600" height="600" loading="lazy"></button>
+    <button class="product-image-button" data-product="${escapeHtml(product.id)}" aria-label="${escapeHtml(text('ui.product.view', values))}"><img src="${escapeHtml(imageUrl(product.image))}" alt="" ${images.attributes(imageUrl(product.image), '(max-width: 700px) 45vw, (max-width: 1000px) 30vw, 300px')} loading="lazy"></button>
     <div class="product-card-copy">${rating}<button class="product-title" data-product="${escapeHtml(product.id)}">${escapeHtml(product.name)}</button>${summary}${productPrices(product)}<button class="quick-add" ${action}>${escapeHtml(text(isPurchasable(product) ? 'ui.product.add' : 'ui.product.details'))} ${icon(isPurchasable(product) ? 'plus' : 'arrow')}</button></div>
   </article>`;
 }
@@ -214,7 +215,7 @@ function openProduct(id) {
   const layout = product.specifications.length ? 'detail-layout detail-layout-specs' : 'detail-layout';
   const badgeClass = product.specifications.length ? 'section-kicker product-badge-specs' : 'section-kicker';
   const badge = product.specifications.length ? product.badge : product.badge.toUpperCase();
-  document.querySelector('#product-detail').innerHTML = `<div class="${layout}"><div class="detail-image"><img src="${escapeHtml(imageUrl(product.image))}" alt="${escapeHtml(text('ui.product.imageAlt', values))}" width="600" height="600"></div><div class="detail-copy"><span class="${badgeClass}">${escapeHtml(badge)}</span><h2 id="detail-title">${escapeHtml(product.name)}</h2>${rating}<p class="detail-description">${escapeHtml(product.description)}</p>${productPrices(product)}${purchase}${productInformation(product)}</div></div>`;
+  document.querySelector('#product-detail').innerHTML = `<div class="${layout}"><div class="detail-image"><img src="${escapeHtml(imageUrl(product.image))}" alt="${escapeHtml(text('ui.product.imageAlt', values))}" ${images.attributes(imageUrl(product.image), '(max-width: 700px) calc(100vw - 170px), 480px')}></div><div class="detail-copy"><span class="${badgeClass}">${escapeHtml(badge)}</span><h2 id="detail-title">${escapeHtml(product.name)}</h2>${rating}<p class="detail-description">${escapeHtml(product.description)}</p>${productPrices(product)}${purchase}${productInformation(product)}</div></div>`;
   productDialog.setAttribute('aria-labelledby', 'detail-title');
   productDialog.dataset.productId = id;
   if (!productDialog.open) productDialog.showModal();
@@ -262,7 +263,7 @@ function renderCart() {
     const product = productById.get(row.id);
     if (!isPurchasable(product)) return `<article class="cart-row cart-row-retired"><span class="retired-item-icon">${icon('bag')}</span><div><h3>${escapeHtml(text('ui.cart.unavailableTitle'))}</h3><p>${escapeHtml(text('ui.cart.unavailableDescription'))}</p><button class="remove-item" data-remove="${escapeHtml(row.id)}">${escapeHtml(text('ui.cart.remove'))}</button></div></article>`;
     const values = { name: product.name };
-    return `<article class="cart-row"><img src="${escapeHtml(imageUrl(product.image))}" alt="${escapeHtml(text('ui.product.imageAlt', values))}" width="90" height="100"><div><h3>${escapeHtml(product.name)}</h3><p class="cart-row-price">${money(product.price)}</p><div class="cart-row-bottom"><div class="quantity-control"><button data-quantity="${escapeHtml(row.id)}" data-change="-1" aria-label="${escapeHtml(text('ui.cart.decrease', values))}">${icon('minus')}</button><span aria-label="${escapeHtml(text('ui.cart.quantityLabel'))}">${row.quantity}</span><button data-quantity="${escapeHtml(row.id)}" data-change="1" aria-label="${escapeHtml(text('ui.cart.increase', values))}" ${row.quantity >= 99 ? 'disabled' : ''}>${icon('plus')}</button></div><button class="remove-item" data-remove="${escapeHtml(row.id)}" aria-label="${escapeHtml(text('ui.cart.removeLabel', values))}">${escapeHtml(text('ui.cart.remove'))}</button></div></div></article>`;
+    return `<article class="cart-row"><img src="${escapeHtml(imageUrl(product.image))}" alt="" ${images.attributes(imageUrl(product.image), '90px')}><div><h3>${escapeHtml(product.name)}</h3><p class="cart-row-price">${money(product.price)}</p><div class="cart-row-bottom"><div class="quantity-control"><button data-quantity="${escapeHtml(row.id)}" data-change="-1" aria-label="${escapeHtml(text('ui.cart.decrease', values))}">${icon('minus')}</button><span aria-label="${escapeHtml(text('ui.cart.quantityLabel'))}">${row.quantity}</span><button data-quantity="${escapeHtml(row.id)}" data-change="1" aria-label="${escapeHtml(text('ui.cart.increase', values))}" ${row.quantity >= 99 ? 'disabled' : ''}>${icon('plus')}</button></div><button class="remove-item" data-remove="${escapeHtml(row.id)}" aria-label="${escapeHtml(text('ui.cart.removeLabel', values))}">${escapeHtml(text('ui.cart.remove'))}</button></div></div></article>`;
   }).join('');
   const cents = state.cart.reduce((total, row) => total + (isPurchasable(productById.get(row.id)) ? Math.round(productById.get(row.id).price * 100) * row.quantity : 0), 0);
   document.querySelector('#cart-total').textContent = money(cents / 100);
@@ -490,7 +491,7 @@ document.querySelectorAll('[data-tech]').forEach(button => button.addEventListen
   });
   const image = document.querySelector('#technology-image');
   const item = configured(`technology.images.${index}`);
-  image.src = imageUrl(item.image);
+  images.apply(image, imageUrl(item.image));
   image.alt = formatCopy(item.alt);
 }));
 
@@ -514,7 +515,7 @@ window.addEventListener('site-language-change', () => {
   if (document.querySelector('#technology-image')) {
     const activeTech = Number(document.querySelector('.tech-item.is-active button').dataset.tech);
     const technologyImage = document.querySelector('#technology-image');
-    technologyImage.src = imageUrl(configured(`technology.images.${activeTech}.image`));
+    images.apply(technologyImage, imageUrl(configured(`technology.images.${activeTech}.image`)));
     technologyImage.alt = formatCopy(configured(`technology.images.${activeTech}.alt`));
     document.querySelectorAll('.tech-item').forEach(item => {
       item.querySelector('button span').textContent = text(item.classList.contains('is-active') ? 'ui.accordion.expanded' : 'ui.accordion.collapsed');

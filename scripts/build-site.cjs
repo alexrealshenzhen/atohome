@@ -3,9 +3,11 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const {createHash} = require('node:crypto');
+const images = require('../image-assets.js');
 const journal = require('../journal-core.js');
 const root = path.resolve(__dirname, '..');
-const publicFiles = ['index.html', 'styles.css', 'app.js', 'slideshow.js', 'i18n.js', 'google-form.js', 'inquiry.js', 'factory-gallery.js', 'site.config.js', 'journal-core.js', 'journal.js', 'journal.css', 'robots.txt', 'sitemap.xml', 'CNAME', '.nojekyll'];
+const publicFiles = ['index.html', 'styles.css', 'image-data.js', 'image-assets.js', 'app.js', 'slideshow.js', 'i18n.js', 'google-form.js', 'inquiry.js', 'factory-gallery.js', 'site.config.js', 'journal-core.js', 'journal.js', 'journal.css', 'robots.txt', 'sitemap.xml', 'CNAME', '.nojekyll'];
 const origin = 'https://atohome.cn';
 
 function loadConfiguration() {
@@ -14,23 +16,37 @@ function loadConfiguration() {
   return {config: context.window.SITE_CONFIG, locales: context.window.SITE_LOCALES};
 }
 
-function localizedShell(html, language, config, locales) {
+function localizedShell(html, language, config, locales, localizeCopy = true) {
   const local = locales[language];
-  const values = {...config, ...local};
+  const values = {...config, ...local, technology: {images: config.technology.images.map((item, index) => ({...item, alt: local.technology.alts[index]}))}};
   function read(key) {
     const value = key.split('.').reduce((node, part) => node?.[part], values);
     if (typeof value !== 'string') throw new Error(`Missing build translation: ${language}.${key}`);
     return journal.escape(value.replaceAll('{brand}', config.brand.name).replaceAll('{contactEmail}', config.newsletter.contactEmail).replaceAll('{slideCount}', '04'));
   }
-  let result = html.replace(/<!--copy:([^>]+)-->/g, (_, key) => read(key));
+  // Homepage comments remain the runtime bindings for in-place language switching.
+  let result = localizeCopy ? html.replace(/<!--copy:([^>]+)-->/g, (_, key) => read(key)) : html;
   result = result.replace(/<([a-z][\w-]*)(\s[^>]*?)?>/gi, tag => {
     for (const match of [...tag.matchAll(/data-config-([\w-]+)="([^"]+)"/g)]) {
       const [binding, name, key] = match;
-      const value = read(key);
+      let value = name === 'image' ? read('media.' + read(key)) : read(key);
+      if (name === 'srcset') value = images.srcset(value) || value;
       if (name === 'text') continue;
-      const attr = name === 'mailto' ? 'href' : name;
+      const attr = name === 'image' ? 'src' : name === 'mailto' ? 'href' : name;
       tag = tag.replace(new RegExp(`(?<![\\w-])${attr}="[^"]*"\\s?`), '');
       tag = tag.replace(binding, `${attr}="${name === 'mailto' ? 'mailto:' : ''}${value}" ${binding}`);
+    }
+    const src = tag.match(/\ssrc="([^"]+)"/)?.[1];
+    if (/^<img\b/i.test(tag) && src) {
+      const sizes = tag.match(/\ssizes="([^"]+)"/)?.[1] || '100vw';
+      if (images.get(src)) tag = tag.replace(/\s(?:width|height|srcset|sizes)="[^"]*"/g, '').replace(/>$/, ` ${images.attributes(src, sizes)}>`);
+      else tag = tag.replace(/\s(?:srcset|sizes)="[^"]*"/g, '');
+    }
+    if (/^<link\b/i.test(tag) && /\sas="image"/.test(tag)) {
+      const href = tag.match(/\shref="([^"]+)"/)?.[1];
+      const candidates = href && images.srcset(href);
+      tag = tag.replace(/\s(?:imagesrcset|imagesizes)="[^"]*"/g, '');
+      if (candidates) tag = tag.replace(/>$/, ` imagesrcset="${journal.escape(candidates)}" imagesizes="100vw">`);
     }
     return tag;
   });
@@ -48,6 +64,7 @@ function documentPage(template, main, language, metadata, config, locales) {
   html = html.replace(/href="#(solutions|technology|factory-gallery|manufacturing)"/g, (_, id) => `href="/?lang=${language}#${id}"`);
   html = html.replace(/href="#"/g, `href="/?lang=${language}"`);
   html = html.replace(/(src|href)="(?!\/|#|https?:|mailto:)([^"?]+\.(?:js|css|svg|png|webp|woff2))"/g, '$1="/$2"');
+  html = html.replace(/\s*<link rel="canonical"[^>]*>/g, '');
   const canonical = origin + journal.href(language, metadata.slug);
   const alternate = journal.languages.map(code => `<link rel="alternate" hreflang="${code}" href="${origin + journal.href(code, metadata.slug)}">`).join('\n  ');
   html = html.replace('</head>', `  <link rel="canonical" href="${canonical}">\n  ${alternate}\n  <meta property="og:type" content="${metadata.slug ? 'article' : 'website'}">\n  <meta property="og:title" content="${journal.escape(metadata.title)}">\n  <meta property="og:description" content="${journal.escape(metadata.description)}">\n  <meta property="og:url" content="${canonical}">${metadata.image ? `\n  <meta property="og:image" content="${origin}/${journal.escape(metadata.image)}">` : ''}\n</head>`);
@@ -64,6 +81,15 @@ function build({outDir = path.join(root, '_site'), data = JSON.parse(fs.readFile
     for (const image of images) if (!fs.existsSync(path.join(root, image))) throw new Error(`Missing story image: ${image}`);
   }
   const {config, locales} = loadConfiguration();
+  const referencedImages = new Set([
+    ...Object.values(config.media).filter(value => value.startsWith('assets/') && /\.(?:svg|webp|png|jpe?g)$/.test(value)),
+    ...articles.flatMap(item => [item.image, ...journal.languages.flatMap(code => item.locales[code].blocks.filter(block => block.type === 'image').map(block => block.src))]),
+  ]);
+  for (const source of referencedImages) {
+    const metadata = images.get(source);
+    if (!metadata || metadata.sha256 !== createHash('sha256').update(fs.readFileSync(path.join(root, source))).digest('hex')) throw new Error(`Missing or stale image metadata: ${source}. Run python scripts/prepare-images.py.`);
+    for (const variant of metadata.variants) if (!fs.existsSync(path.join(root, variant.src))) throw new Error(`Missing responsive image: ${variant.src}. Run python scripts/prepare-images.py.`);
+  }
   const template = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   // Only this generated directory is replaced; authored content is never removed.
   fs.rmSync(target, {recursive: true, force: true});
@@ -74,7 +100,7 @@ function build({outDir = path.join(root, '_site'), data = JSON.parse(fs.readFile
   fs.writeFileSync(path.join(target, 'site.config.js'), `'use strict';\nwindow.SITE_CONFIG = ${JSON.stringify(config, null, 2)};\n`);
   fs.writeFileSync(path.join(target, 'journal-data.js'), `'use strict';\nwindow.JOURNAL_ARTICLES = ${JSON.stringify(articles).replace(/</g, '\\u003c')};\n`);
   const homepage = template.replace(/(<section\b[^>]*id="brand-journal"[^>]*>)[\s\S]*?<\/section>/, (_, start) => `${start}${journal.home(articles, 'en', locales.en.copy.journal)}</section>`);
-  fs.writeFileSync(path.join(target, 'index.html'), homepage);
+  fs.writeFileSync(path.join(target, 'index.html'), localizedShell(homepage, 'en', config, locales, false));
   const urls = [];
   for (const language of journal.languages) {
     const copy = locales[language].copy.journal;

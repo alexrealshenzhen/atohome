@@ -41,6 +41,14 @@ python -m http.server 4173
 
 在项目目录运行 `node --test tests/*.test.cjs`，可验证语言覆盖、分类、发布清单和 Google 联系人处理逻辑，不会访问真实通讯录。
 
+## 图片可访问性与响应式资源
+
+信息型图片使用与画面一致的英西双语替代文字；已有文字或按钮标签覆盖含义的 Logo、分类图片、商品卡片和工厂缩略图使用 `alt=""`，商品详情与文章正文保留有意义的描述。
+
+`image-data.js` 记录本地图片的实际尺寸与响应式候选文件，由 `scripts/prepare-images.py` 自动生成；缩小后的 WebP 位于 `assets/responsive/`。页面构建和动态切图共用 `image-assets.js`，同步设置 `width`、`height`、`srcset` 与适合展示位置的 `sizes`，首屏预加载与移动端 `<picture>` 使用一致的候选集。
+
+新增或替换本地图片后，先运行 `python scripts/prepare-images.py`（需要 Pillow），再运行 `node scripts/build-site.cjs`。源图、生成的 WebP 和 `image-data.js` 应一并发布；构建会检查源图指纹与候选文件，缺失或过期时明确报错。外部图片地址沿用原地址，不套用本地图的候选集。
+
 ## 部署
 
 推送至 `main` 后，由 GitHub Actions 自动部署到 GitHub Pages。工作流仅发布页面、配置、脚本、样式和素材，使用 GitHub 自动提供的令牌，无需额外部署密钥。

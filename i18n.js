@@ -109,6 +109,7 @@
       const {element, name} = binding;
       const value = name === 'image' ? read(`media.${raw}`) : format(raw);
       if (name === 'text') element.textContent = value;
+      else if (['IMG:src', 'IMG:image', 'SOURCE:srcset'].includes(`${element.tagName}:${name}`) || (element.tagName === 'LINK' && name === 'href' && element.getAttribute('as') === 'image')) window.AtohomeImages.apply(element, value);
       else element.setAttribute(name === 'image' ? 'src' : name === 'mailto' ? 'href' : name, name === 'mailto' ? `mailto:${value}` : value);
     }
     document.querySelectorAll('[data-language]').forEach(select => {select.value = language;});

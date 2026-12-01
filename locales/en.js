@@ -53,7 +53,7 @@ window.SITE_LOCALES = { en: {
           "title2": "Holiday Bundles",
           "description": "The perfect gift for every wishlist, now at the best prices of the season.",
           "allAction": "Shop Exclusives ",
-          "holidayHeroImageAlt": "A cozy holiday living room with a blue armchair, wrapped gifts, and home appliances"
+          "holidayHeroImageAlt": "A blue armchair, wrapped gifts, a cordless vacuum and an air purifier beside a Christmas tree"
         },
         {
           "eyebrow": "BLACK FRIDAY · NOV 17–30",
@@ -61,7 +61,7 @@ window.SITE_LOCALES = { en: {
           "title2": "A Cozier Home.",
           "description": "Refresh your space for less with Black Friday deals on your {brand} favorites.",
           "allAction": "Shop Black Friday ",
-          "blackFridayImageAlt": "{brand} air care and floor care essentials for Black Friday"
+          "blackFridayImageAlt": "Air purifiers, a humidifier and a cordless vacuum beneath a Black Friday sign"
         },
         {
           "eyebrow": "A FRESHER HOME. A HAPPIER PACK.",
@@ -69,7 +69,7 @@ window.SITE_LOCALES = { en: {
           "title2": "for Pet People",
           "description": "Less pet hair. More best-friend time.",
           "link": "Find Your Solution ",
-          "petHeroImageAlt": "A golden retriever relaxing beside {brand} home essentials"
+          "petHeroImageAlt": "A golden retriever lying beside a white air purifier against a wood-paneled wall"
         },
         {
           "eyebrow": "AIR CARE FOR EVERY ROOM",
@@ -77,7 +77,7 @@ window.SITE_LOCALES = { en: {
           "title2": "Room to Thrive.",
           "description": "Advanced allergen defense, from the front door to the family room.",
           "airAction": "Explore Air Purifier ",
-          "airHeroImageAlt": "{brand} air purifier in a living room"
+          "airHeroImageAlt": "A cylindrical air purifier in the foreground of a family living room"
         }
       ],
       "controls": {
@@ -129,12 +129,12 @@ window.SITE_LOCALES = { en: {
       "photos": [
         {"title": "Product display", "alt": "Factory product display with air care components"},
         {"title": "Injection molding workshop", "alt": "An injection molding workshop with industrial molding machines"},
-        {"title": "Quality inspection", "alt": "A quality inspection station on the factory floor"},
-        {"title": "Filter production", "alt": "Filter material moving through a production machine"},
-        {"title": "Component assembly", "alt": "A worker assembling components at a factory station"},
+        {"title": "Quality inspection", "alt": "A workbench beside a glass-partitioned room on the factory floor"},
+        {"title": "Filter production", "alt": "Pleated white filter material on a factory processing line"},
+        {"title": "Component assembly", "alt": "Workers operating equipment beside stacks of white filter material"},
         {"title": "Packing area", "alt": "Packed cartons prepared in the factory packing area"},
         {"title": "Container loading", "alt": "A shipping container being prepared for loading"},
-        {"title": "Shipping detail", "alt": "Shipping information on a container door"},
+        {"title": "Shipping detail", "alt": "The closed rear doors of a shipping container on a truck"},
         {"title": "Ready for delivery", "alt": "Finished product cartons ready for delivery"}
       ],
       "videos": [
@@ -154,7 +154,7 @@ window.SITE_LOCALES = { en: {
           "benefit2": "Freshens the air for you and your pets",
           "benefit3": "Helps eliminate pet odors",
           "airAction": "Shop for Pet Owners ",
-          "petSolutionImageAlt": "A pet owner and golden retriever in a fresh, welcoming home"
+          "petSolutionImageAlt": "A person walking a golden retriever past a white air purifier by the front door"
         },
         {
           "title": "For Allergens",
@@ -162,14 +162,14 @@ window.SITE_LOCALES = { en: {
           "benefit2": "Captures microscopic dust",
           "benefit3": "Helps reduce airborne allergens",
           "airAction": "Shop Allergen Defense ",
-          "allergySolutionImageAlt": "An air purifier beside a bright bedroom window"
+          "allergySolutionImageAlt": "A person making a bed beside an air purifier by a sunlit window"
         },
         {
           "title": "For Better Night",
           "benefit": "White noise for soothing spaces",
           "benefit2": "Air care for a comfortable bedroom",
           "benefit3": "Filters airborne allergens and dust",
-          "sleepSolutionImageAlt": "A quiet blue bedroom with a {brand} purifier beside the bed",
+          "sleepSolutionImageAlt": "A person asleep beside an air purifier in a blue-lit bedroom",
           "airAction": "Shop Comfort Solutions "
         }
       ]
@@ -517,8 +517,8 @@ window.SITE_LOCALES = { en: {
   },
   "technology": {
     "alts": [
-      "Replacing a {brand} air purifier filter",
-      "{brand} quiet operation technology for a peaceful home"
+      "Hands removing the front filter from a white air purifier",
+      "A person asleep beside a softly glowing device on a bedside table"
     ]
   },
   "productText": {
