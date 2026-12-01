@@ -823,6 +823,79 @@ window.SITE_LOCALES.es = {
         "Funciones de iones negativos y UVC opcionales."
       ]
     },
+    "air-sterilizer": {
+      "name": "Esterilizador de aire UV",
+      "badge": "UV + Ozono + Iones",
+      "summary": "80 W · 40–100 m² · 822 m³/h CADR",
+      "description": "Un equipo de desinfección del aire de 80 W que combina UV, ozono, iones negativos y un prefiltro de acero inoxidable. El proveedor indica un CADR de partículas de 822 m³/h y una superficie de 40–100 m², con mando a distancia por infrarrojos y modos de funcionamiento seleccionables. El modo UV + ozono solo debe utilizarse en estancias desocupadas.",
+      "specifications": [
+        {
+          "label": "Potencia nominal",
+          "value": "80 W"
+        },
+        {
+          "label": "Potencia de las lámparas UV",
+          "value": "20 W × 2"
+        },
+        {
+          "label": "Tensión de funcionamiento",
+          "value": "CA 220 V, 50 Hz"
+        },
+        {
+          "label": "Emisión de iones negativos",
+          "value": "75 millones de iones/s"
+        },
+        {
+          "label": "CADR de partículas",
+          "value": "822 m³/h"
+        },
+        {
+          "label": "Volumen de aire aplicable",
+          "value": "100 m³"
+        },
+        {
+          "label": "Superficie de la estancia",
+          "value": "40–100 m²"
+        },
+        {
+          "label": "Ruido de funcionamiento",
+          "value": "35–55 dB"
+        },
+        {
+          "label": "Velocidades del ventilador",
+          "value": "3 niveles"
+        },
+        {
+          "label": "Temporizador",
+          "value": "1–24 horas"
+        },
+        {
+          "label": "Detección de polvo",
+          "value": "Sensor de polvo por infrarrojos"
+        },
+        {
+          "label": "Control",
+          "value": "Mando a distancia por infrarrojos"
+        },
+        {
+          "label": "Sistema de purificación",
+          "value": "UV + ozono + iones negativos + prefiltro de acero inoxidable"
+        },
+        {
+          "label": "Modos de funcionamiento",
+          "value": "Automático, descanso y silencioso"
+        }
+      ],
+      "features": [
+        "Sistema de varias etapas con UV, ozono, iones negativos y un prefiltro de acero inoxidable.",
+        "Tres velocidades de ventilación y un temporizador de 1–24 horas.",
+        "Funcionamiento automático inteligente, modo de descanso y modo silencioso.",
+        "Mando a distancia y sensor de polvo por infrarrojos.",
+        "Las funciones indicadas por el proveedor incluyen purificación de partículas PM2.5, eliminación de formaldehído, humo de tabaco y olores.",
+        "El modo UV + ozono solo debe utilizarse cuando la estancia esté completamente desocupada.",
+        "Tras el tratamiento con ozono, las instrucciones suministradas exigen ventilar durante 30 minutos antes de volver a entrar; siga todas las instrucciones de uso y seguridad."
+      ]
+    },
     "hd-8820": {
       "name": "Secador de pelo HD-8820",
       "badge": "1800 W",

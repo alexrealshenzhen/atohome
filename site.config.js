@@ -43,6 +43,7 @@ window.SITE_CONFIG = {
     "jh06Pro": "assets/jh06-pro.webp",
     "jh12": "assets/jh12.webp",
     "jh16": "assets/jh16.webp",
+    "airSterilizer": "assets/air-sterilizer.webp",
     "hd8820": "assets/hd-8820.webp",
     "hd8821": "assets/hd-8821.webp",
     "hd8822": "assets/hd-8822.webp",
@@ -161,6 +162,15 @@ window.SITE_CONFIG = {
       "id": "jh16",
       "category": "air",
       "image": "jh16",
+      "price": null,
+      "regular": null,
+      "rating": null,
+      "reviews": null
+    },
+    {
+      "id": "air-sterilizer",
+      "category": "air",
+      "image": "airSterilizer",
       "price": null,
       "regular": null,
       "rating": null,

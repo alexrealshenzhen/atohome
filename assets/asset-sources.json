@@ -182,5 +182,14 @@
     "local": "assets/filter-levoit.webp",
     "variant": "User-supplied Levoit replacement filter photo converted to WebP without cropping",
     "specifications_source": "E:/ai-img/空气滤芯.docx"
+  },
+  {
+    "name": "air-sterilizer",
+    "source": "E:/ai-img/空气消毒机.png",
+    "sourceSha256": "028f39010d03beb7011304a2559f4c0693445c12c70db31296e0ca31fe1b5ec4",
+    "local": "assets/air-sterilizer.webp",
+    "variant": "User-provided product graphic converted to WebP at quality 90; original 1254 x 1254 dimensions and complete graphic preserved without cropping",
+    "specifications_source": "E:/ai-img/Technical Specifications.pdf",
+    "specifications_source_sha256": "a3c0ffb2a895639dfad2cb27bfd9bc1e2df699b2f43f3b67e0d270b0bb9e30a0"
   }
 ]

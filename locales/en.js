@@ -823,6 +823,79 @@ window.SITE_LOCALES = { en: {
         "Negative-ion and UVC functions are optional."
       ]
     },
+    "air-sterilizer": {
+      "name": "UV Air Sterilizer",
+      "badge": "UV + Ozone + Ions",
+      "summary": "80 W · 40–100 m² · 822 m³/h CADR",
+      "description": "An 80 W air disinfection unit combining UV, ozone, negative ions and a stainless-steel pre-filter. The supplier specifies a particulate CADR of 822 m³/h and a room area of 40–100 m², with infrared remote control and selectable operating modes. UV + ozone mode is strictly for unoccupied rooms.",
+      "specifications": [
+        {
+          "label": "Rated power",
+          "value": "80 W"
+        },
+        {
+          "label": "UV lamp power",
+          "value": "20 W × 2"
+        },
+        {
+          "label": "Working voltage",
+          "value": "AC 220 V, 50 Hz"
+        },
+        {
+          "label": "Negative-ion output",
+          "value": "75 million ions/s"
+        },
+        {
+          "label": "Particulate CADR",
+          "value": "822 m³/h"
+        },
+        {
+          "label": "Applicable air volume",
+          "value": "100 m³"
+        },
+        {
+          "label": "Applicable room area",
+          "value": "40–100 m²"
+        },
+        {
+          "label": "Working noise",
+          "value": "35–55 dB"
+        },
+        {
+          "label": "Fan speeds",
+          "value": "3 levels"
+        },
+        {
+          "label": "Timer",
+          "value": "1–24 hours"
+        },
+        {
+          "label": "Dust detection",
+          "value": "Infrared dust sensor"
+        },
+        {
+          "label": "Control",
+          "value": "Infrared remote control"
+        },
+        {
+          "label": "Purification system",
+          "value": "UV + ozone + negative ions + stainless-steel pre-filter"
+        },
+        {
+          "label": "Operating modes",
+          "value": "Automatic, sleep and silent"
+        }
+      ],
+      "features": [
+        "Multi-stage system with UV, ozone, negative ions and a stainless-steel pre-filter.",
+        "Three adjustable fan speeds and a 1–24-hour timer.",
+        "Intelligent automatic operation, sleep mode and silent working mode.",
+        "Infrared remote control and an infrared dust sensor.",
+        "Supplier-listed functions include PM2.5 particle purification, formaldehyde removal, second-hand smoke removal and odor elimination.",
+        "UV + ozone mode must only be used when the room is completely unoccupied.",
+        "After ozone treatment, the supplied instructions require 30 minutes of ventilation before re-entry; follow all operating and safety instructions."
+      ]
+    },
     "hd-8820": {
       "name": "HD-8820 Hair Dryer",
       "badge": "1800 W",
