@@ -17,8 +17,8 @@
     "name": "black-friday",
     "local": "assets/black-friday.webp",
     "source": "E:/ai-img/black-friday.png",
-    "sourceSha256": "bf6424e7002cbe887dcb3e3d7ae23f0253390bf2d2fe7f7c5ed1fe5473d603e5",
-    "variant": "User-provided PNG converted to WebP at quality 90; original 1672 x 941 dimensions and aspect ratio preserved without cropping"
+    "sourceSha256": "f743d96b140c06f8fb45d6e6b36e3569e2694ae2c61f2635ca23923c17c71172",
+    "variant": "User-provided PNG converted to WebP at quality 90; original 1536 x 1024 dimensions and aspect ratio preserved without cropping"
   },
   {
     "name": "pet-hero",

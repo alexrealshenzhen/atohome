@@ -93,7 +93,7 @@ window.SITE_LOCALES = { en: {
           "title2": "A Cozier Home.",
           "description": "Refresh your space for less with Black Friday deals on your {brand} favorites.",
           "allAction": "Shop Black Friday ",
-          "blackFridayImageAlt": "Two air purifiers, a car air purifier and a green hair dryer on a golden display"
+          "blackFridayImageAlt": "A white floor-standing air purifier with blue accent lights on a golden display"
         },
         {
           "eyebrow": "A FRESHER HOME. A HAPPIER PACK.",

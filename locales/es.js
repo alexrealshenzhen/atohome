@@ -93,7 +93,7 @@ window.SITE_LOCALES.es = {
           "title2": "Un hogar más acogedor.",
           "description": "Renueva tu espacio por menos con las ofertas de Black Friday en tus favoritos de {brand}.",
           "allAction": "Ver Black Friday ",
-          "blackFridayImageAlt": "Dos purificadores de aire, un purificador para coche y un secador verde sobre una plataforma dorada"
+          "blackFridayImageAlt": "Un purificador de aire blanco de pie con luces azules sobre una plataforma dorada"
         },
         {
           "eyebrow": "UN HOGAR MÁS FRESCO. MASCOTAS MÁS FELICES.",
