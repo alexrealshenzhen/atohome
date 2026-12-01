@@ -82,7 +82,7 @@ html:has(.is-product-page){scroll-padding-top:148px}
 .pd-kicker{text-transform:uppercase;font-size:12px;letter-spacing:1.8px;font-weight:700;margin-bottom:15px}
 .pd-heading>p{font-size:14px;line-height:1.7;max-width:300px}
 .pd-art-stack{max-width:1080px;margin:auto;display:grid;gap:20px}
-.pd-art-stack>img{width:100%;height:auto}
+.pd-art-stack>img{max-width:100%;height:auto;justify-self:center}
 .pd-feature-layout{display:grid;grid-template-columns:.82fr 1.18fr;gap:70px}
 .pd-feature-intro{background:var(--pale);border-radius:20px;padding:32px;display:flex;flex-direction:column;justify-content:space-between;min-height:340px;gap:60px}
 .pd-feature-intro>.icon{width:36px;height:36px;color:var(--teal)}
