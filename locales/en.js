@@ -858,6 +858,46 @@ window.SITE_LOCALES = { en: {
         "Negative-ion and UVC functions are optional."
       ]
     },
+    "jh18": {
+      "name": "JH18 Air Purifier",
+      "badge": "520 m³/h CADR",
+      "summary": "40–60 m² · H13 HEPA · Tuya app control",
+      "description": "The JH18 combines 520 m³/h CADR with H13 HEPA filtration for 40–60 m² rooms. Ultrasonic atomization humidification, four fan modes and Tuya app control support everyday air care, with negative ions, UV light and a filter-replacement reminder.",
+      "specifications": [
+        {"label": "CADR", "value": "520 m³/h"},
+        {"label": "Air volume", "value": "513 m³/h"},
+        {"label": "Applicable area", "value": "40–60 m²"},
+        {"label": "Rated voltage", "value": "220–240 V"},
+        {"label": "Maximum power", "value": "47 W"},
+        {"label": "Maximum noise", "value": "≤28–55 dB"},
+        {"label": "Product dimensions", "value": "320 × 320 × 660 mm"},
+        {"label": "Package dimensions", "value": "365 × 365 × 680 mm"},
+        {"label": "Net / gross weight", "value": "8.2 kg / 9 kg"},
+        {"label": "Filter", "value": "H13 HEPA"},
+        {"label": "Fan modes", "value": "Sleep / Middle / High / Auto"},
+        {"label": "Filter replacement reminder", "value": "3,000 hours"},
+        {"label": "Container loading (20GP / 40HQ)", "value": "306 / 750 units"}
+      ],
+      "features": [
+        "H13 HEPA filtration.",
+        "Sleep, middle, high and automatic fan modes.",
+        "Timer operation.",
+        "Filter-replacement reminder after 3,000 hours.",
+        "Ultrasonic atomization humidification.",
+        "Negative-ion function and built-in UV light.",
+        "Tuya app control."
+      ],
+      "detailImageAlts": [
+        "JH18 air purifier in a living room, with mist rising from the top outlet.",
+        "Exploded view of the JH18 air purifier showing the top outlet, fan, housing and cylindrical filter.",
+        "JH18 filter cutaway showing its layered cylindrical construction.",
+        "Supplier graphic showing the built-in UV light inside the JH18 air purifier.",
+        "JH18 airflow illustration showing air moving through the cylindrical filter and upward to the fan.",
+        "Close-up of the JH18 round display showing PM2.5, temperature, humidity and fan speed.",
+        "Close-up of the JH18 top controls for power, fan speed, timer, operating mode and UV light.",
+        "JH18 smart-control graphic showing the Tuya logo and a mobile app interface."
+      ]
+    },
     "air-sterilizer": {
       "name": "UV Air Sterilizer",
       "badge": "UV + Ozone + Ions",

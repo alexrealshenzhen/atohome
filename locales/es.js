@@ -858,6 +858,46 @@ window.SITE_LOCALES.es = {
         "Funciones de iones negativos y UVC opcionales."
       ]
     },
+    "jh18": {
+      "name": "JH18 — Purificador de aire",
+      "badge": "CADR de 520 m³/h",
+      "summary": "40–60 m² · HEPA H13 · Control mediante Tuya",
+      "description": "El JH18 combina un CADR de 520 m³/h con filtración HEPA H13 para habitaciones de 40–60 m². La humidificación por atomización ultrasónica, sus cuatro modos de ventilación y el control mediante la aplicación Tuya facilitan el cuidado diario del aire, con iones negativos, luz UV y aviso de cambio de filtro.",
+      "specifications": [
+        {"label": "CADR", "value": "520 m³/h"},
+        {"label": "Caudal de aire", "value": "513 m³/h"},
+        {"label": "Superficie recomendada", "value": "40–60 m²"},
+        {"label": "Tensión nominal", "value": "220–240 V"},
+        {"label": "Potencia máxima", "value": "47 W"},
+        {"label": "Ruido máximo", "value": "≤28–55 dB"},
+        {"label": "Dimensiones del producto", "value": "320 × 320 × 660 mm"},
+        {"label": "Dimensiones del embalaje", "value": "365 × 365 × 680 mm"},
+        {"label": "Peso neto / bruto", "value": "8,2 kg / 9 kg"},
+        {"label": "Filtro", "value": "HEPA H13"},
+        {"label": "Modos de ventilación", "value": "Sueño / Medio / Alto / Automático"},
+        {"label": "Aviso de cambio de filtro", "value": "3.000 horas"},
+        {"label": "Carga por contenedor (20GP / 40HQ)", "value": "306 / 750 unidades"}
+      ],
+      "features": [
+        "Filtración HEPA H13.",
+        "Modos de ventilación sueño, medio, alto y automático.",
+        "Funcionamiento con temporizador.",
+        "Aviso de cambio de filtro después de 3.000 horas.",
+        "Humidificación por atomización ultrasónica.",
+        "Función de iones negativos y luz UV integrada.",
+        "Control mediante la aplicación Tuya."
+      ],
+      "detailImageAlts": [
+        "Purificador JH18 en un salón, con vapor que sale por la parte superior.",
+        "Vista del despiece del JH18 con la salida superior, el ventilador, la carcasa y el filtro cilíndrico.",
+        "Sección del filtro del JH18 que muestra su estructura cilíndrica por capas.",
+        "Gráfico del proveedor que muestra la luz UV integrada en el purificador JH18.",
+        "Ilustración del flujo de aire del JH18 a través del filtro cilíndrico hacia el ventilador superior.",
+        "Detalle de la pantalla circular del JH18 con PM2,5, temperatura, humedad y velocidad del ventilador.",
+        "Detalle de los controles superiores del JH18 para encendido, velocidad, temporizador, modo y luz UV.",
+        "Gráfico de control inteligente del JH18 con el logotipo Tuya y la interfaz de una aplicación móvil."
+      ]
+    },
     "air-sterilizer": {
       "name": "Esterilizador de aire UV",
       "badge": "UV + Ozono + Iones",

@@ -214,5 +214,71 @@
     "local": "assets/factory-video-06.mp4",
     "outputSha256": "da84caad2ccc7e80fbed7b84cb19549144d7f4b47d0dca40a51d55ef9e0a203f",
     "variant": "HEVC source transcoded to browser-compatible H.264/yuv420p MP4 with faststart and AAC audio; original 720 x 1280 resolution, aspect ratio and complete duration preserved; first-frame WebP poster at assets/factory-video-06-poster.webp, no cropping"
+  },
+  {
+    "name": "jh18",
+    "source": "E:/ai-img/空气净化器-JH18.png",
+    "sourceSha256": "20075923ac823f7bd822f8d7af729b97dcae0501e77d610c02a3449f4ac030e1",
+    "local": "assets/jh18.webp",
+    "variant": "User-provided image converted to WebP at quality 90; original 1254 x 1254 dimensions, aspect ratio and complete artwork preserved without cropping",
+    "specifications_source": "E:/ai-img/8个型号.docx",
+    "specifications_source_sha256": "3c94c716ba0e72f48462619630f1d0134848d811612002c8d84865cc9eb99bc1",
+    "source_note": "Supplier document labels this model H18; listed as JH18 per the user-provided product name and main image."
+  },
+  {
+    "name": "jh18-detail-01",
+    "source": "E:/ai-img/JH18/b79c876d7cf079ba9f83b2fdbd2e64a8.jpg",
+    "sourceSha256": "c009caa85a1dcfb9fc481ba418be8a14270d42f0bdd1433b36967a1ee2d9dc61",
+    "local": "assets/jh18/detail-01-lifestyle.webp",
+    "variant": "User-provided image converted to WebP at quality 90; original 800 x 800 dimensions, aspect ratio and complete artwork preserved without cropping"
+  },
+  {
+    "name": "jh18-detail-02",
+    "source": "E:/ai-img/JH18/bd76742c25d3309c862bcc249be7fd91.jpg",
+    "sourceSha256": "a6d2fe7d608bd736641d531cf28cf45255eaa7d6d9dbead94651e5cd13537d9c",
+    "local": "assets/jh18/detail-02-structure.webp",
+    "variant": "User-provided image converted to WebP at quality 90; original 800 x 936 dimensions, aspect ratio and complete artwork preserved without cropping"
+  },
+  {
+    "name": "jh18-detail-03",
+    "source": "E:/ai-img/JH18/bd5fcdb32a1398d0f13dfb635755825b.jpg",
+    "sourceSha256": "46e67071623abcd8b5fb44ec866796acdcff74aa71cc63d46409f4ccd01e9802",
+    "local": "assets/jh18/detail-03-filtration.webp",
+    "variant": "User-provided image converted to WebP at quality 90; original 790 x 790 dimensions, aspect ratio and complete artwork preserved without cropping"
+  },
+  {
+    "name": "jh18-detail-04",
+    "source": "E:/ai-img/JH18/21fa718a73e2b19be89b2436a8e426ad.jpg",
+    "sourceSha256": "460a34625311eab34de6a39daaec2e67416f359fd94fc8470c6ee9c4d4c78a68",
+    "local": "assets/jh18/detail-04-uv-light.webp",
+    "variant": "User-provided image converted to WebP at quality 90; original 800 x 800 dimensions, aspect ratio and complete artwork preserved without cropping"
+  },
+  {
+    "name": "jh18-detail-05",
+    "source": "E:/ai-img/JH18/f827648374f29af3201d2ec403dd2181.jpg",
+    "sourceSha256": "5f65cedfc270b9e5ff6cab0ac1e8e13e54724e0cf07c56518761cc50d146fe59",
+    "local": "assets/jh18/detail-05-airflow.webp",
+    "variant": "User-provided image converted to WebP at quality 90; original 790 x 790 dimensions, aspect ratio and complete artwork preserved without cropping"
+  },
+  {
+    "name": "jh18-detail-06",
+    "source": "E:/ai-img/JH18/938ddd54209fe88fba520a4f161d0054.jpg",
+    "sourceSha256": "ca235294e1676a537452ec99a63b3557df9848e1da233e86cb89553a6da809f2",
+    "local": "assets/jh18/detail-06-display.webp",
+    "variant": "User-provided image converted to WebP at quality 90; original 790 x 790 dimensions, aspect ratio and complete artwork preserved without cropping"
+  },
+  {
+    "name": "jh18-detail-07",
+    "source": "E:/ai-img/JH18/eb29c9dd931ec18b340e0897e9966f6c.jpg",
+    "sourceSha256": "98c70400fd3d3adc9e97d6dc39af0eae7c69912e1a2aeee2b55fa9f5952686d9",
+    "local": "assets/jh18/detail-07-controls.webp",
+    "variant": "User-provided image converted to WebP at quality 90; original 790 x 790 dimensions, aspect ratio and complete artwork preserved without cropping"
+  },
+  {
+    "name": "jh18-detail-08",
+    "source": "E:/ai-img/JH18/ceae5571166c1829629a81dd6b3d450e.jpg",
+    "sourceSha256": "38fdeaf20be19b76e62b4440b000dc822b1d73307cf16f188e9d6e49291e6e95",
+    "local": "assets/jh18/detail-08-tuya-app.webp",
+    "variant": "User-provided image converted to WebP at quality 90; original 800 x 800 dimensions, aspect ratio and complete artwork preserved without cropping"
   }
 ]
