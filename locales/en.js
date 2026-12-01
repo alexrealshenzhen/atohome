@@ -255,14 +255,10 @@ window.SITE_LOCALES = { en: {
     "footer": {
       "brand": {
         "description": "Make yourself at home.",
-        "socialAction": "◎",
-        "socialAction2": "f",
-        "socialAction3": "♪",
-        "socialAction4": "▷",
-        "socialActionAriaLabel": "{brand} on Instagram",
-        "socialActionAriaLabel2": "{brand} on Facebook",
-        "socialActionAriaLabel3": "{brand} on TikTok",
-        "socialActionAriaLabel4": "{brand} on YouTube"
+        "facebookAriaLabel": "Visit Facebook (opens in a new tab)",
+        "instagramAriaLabel": "Visit Instagram (opens in a new tab)",
+        "xAriaLabel": "Visit X (opens in a new tab)",
+        "tiktokAriaLabel": "Visit TikTok (opens in a new tab)"
       },
       "columns": [
         {
@@ -489,10 +485,6 @@ window.SITE_LOCALES = { en: {
     "manuals": {
       "title": "{brand} User Manuals",
       "copy": "Product manuals have not been added to this storefront preview."
-    },
-    "social": {
-      "title": "Connect with {brand}",
-      "copy": "Social profiles for {brand} have not been connected to this storefront preview."
     },
     "account": {
       "title": "Make yourself at home.",

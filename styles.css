@@ -201,8 +201,10 @@ p{line-height:1.5}
 .footer-newsletter small{font-size:11px;color:#d0e0e7}
 .footer-main{display:grid;grid-template-columns:1.7fr repeat(3,1fr) 1.4fr;gap:30px;padding:65px 0}
 .footer-brand img{width:142px;height:59px;object-fit:contain;margin-bottom:20px}
-.social-links button{display:grid;place-items:center;border:1px solid #ffffff40;width:32px;height:32px;border-radius:50%;font-size:20px;font-weight:600;transition:background .2s;padding:0}
-.social-links button:hover{background:#ffffff20}
+.social-links a{display:grid;place-items:center;border:1px solid #ffffff40;width:32px;height:32px;border-radius:50%;transition:background .2s}
+.social-links a:hover{background:#ffffff20}
+.social-links a:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.social-links svg{display:block;width:17px;height:17px;fill:currentColor}
 
 .footer-brand p{color:#bed3df;font-size:14px}
 .social-links{display:flex;gap:13px;margin:23px 0 25px}

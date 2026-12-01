@@ -255,14 +255,10 @@ window.SITE_LOCALES.es = {
     "footer": {
       "brand": {
         "description": "Siéntete como en casa.",
-        "socialAction": "◎",
-        "socialAction2": "f",
-        "socialAction3": "♪",
-        "socialAction4": "▷",
-        "socialActionAriaLabel": "{brand} en Instagram",
-        "socialActionAriaLabel2": "{brand} en Facebook",
-        "socialActionAriaLabel3": "{brand} en TikTok",
-        "socialActionAriaLabel4": "{brand} en YouTube"
+        "facebookAriaLabel": "Visitar Facebook (se abre en una pestaña nueva)",
+        "instagramAriaLabel": "Visitar Instagram (se abre en una pestaña nueva)",
+        "xAriaLabel": "Visitar X (se abre en una pestaña nueva)",
+        "tiktokAriaLabel": "Visitar TikTok (se abre en una pestaña nueva)"
       },
       "columns": [
         {
@@ -489,10 +485,6 @@ window.SITE_LOCALES.es = {
     "manuals": {
       "title": "Manuales de usuario de {brand}",
       "copy": "Todavía no se han añadido manuales a esta tienda de demostración."
-    },
-    "social": {
-      "title": "Conecta con {brand}",
-      "copy": "Las redes sociales de {brand} aún no están conectadas a esta tienda de demostración."
     },
     "account": {
       "title": "Siéntete como en casa.",
