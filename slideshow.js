@@ -9,9 +9,27 @@
   let currentSlide = 0;
   let userPaused = reducedMotion.matches;
   let slideTimer;
+  let preloadTimer;
+
+  function loadSlideImage(index) {
+    const slide = slides[(index + slides.length) % slides.length];
+    const image = slide.querySelector('[data-hero-image]');
+    if (!image || image.getAttribute('src')) return;
+    const source = window.StoreI18n.read('media.' + image.dataset.heroImage);
+    window.AtohomeImages.apply(image, source, image.getAttribute('sizes') || '100vw');
+    image.removeAttribute('data-hero-image');
+  }
+
+  function clearSlideTimers() {
+    clearInterval(slideTimer);
+    clearTimeout(preloadTimer);
+    slideTimer = undefined;
+    preloadTimer = undefined;
+  }
 
   function showSlide(index) {
     currentSlide = (index + slides.length) % slides.length;
+    loadSlideImage(currentSlide);
     slides.forEach((slide, i) => {
       slide.classList.toggle('is-active', i === currentSlide);
       slide.setAttribute('aria-hidden', String(i !== currentSlide));
@@ -26,9 +44,13 @@
   }
 
   function scheduleSlide() {
-    clearInterval(slideTimer);
+    clearSlideTimers();
     if (userPaused || document.hidden || document.querySelector('dialog[open]') || document.querySelector('.hero').contains(document.activeElement)) return;
-    slideTimer = setInterval(() => showSlide(currentSlide + 1), 8000);
+    slideTimer = setInterval(() => {
+      showSlide(currentSlide + 1);
+      scheduleSlide();
+    }, 8000);
+    preloadTimer = setTimeout(() => loadSlideImage(currentSlide + 1), 6000);
   }
 
   function updatePauseButton() {
@@ -37,10 +59,15 @@
     pauseButton.querySelector('span').textContent = text(userPaused ? 'ui.slideshow.playSymbol' : 'ui.slideshow.pauseSymbol');
   }
 
-  dots.forEach(dot => dot.addEventListener('click', () => {
-    showSlide(Number(dot.dataset.goto));
-    scheduleSlide();
-  }));
+  dots.forEach(dot => {
+    const loadImage = () => loadSlideImage(Number(dot.dataset.goto));
+    dot.addEventListener('pointerenter', loadImage);
+    dot.addEventListener('focus', loadImage);
+    dot.addEventListener('click', () => {
+      showSlide(Number(dot.dataset.goto));
+      scheduleSlide();
+    });
+  });
   pauseButton.addEventListener('click', () => {
     userPaused = !userPaused;
     updatePauseButton();
@@ -52,11 +79,10 @@
     scheduleSlide();
   });
   document.addEventListener('visibilitychange', scheduleSlide);
-  document.querySelector('.hero').addEventListener('focusin', () => clearInterval(slideTimer));
+  document.querySelector('.hero').addEventListener('focusin', clearSlideTimers);
   document.querySelector('.hero').addEventListener('focusout', () => setTimeout(scheduleSlide, 0));
   new MutationObserver(scheduleSlide).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['open'] });
   updatePauseButton();
-  scheduleSlide();
 
   let touchStartX = 0;
   let touchStartY = 0;
@@ -74,5 +100,6 @@
   }, { passive: true });
 
   showSlide(0);
+  scheduleSlide();
   window.addEventListener('site-language-change', () => {showSlide(currentSlide); updatePauseButton();});
 })();
