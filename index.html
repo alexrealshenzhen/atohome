@@ -13,6 +13,7 @@
   <link rel="preload" as="image" media="(min-width: 701px)" data-config-href="media.holidayHero" href="assets/holiday-hero.webp" imagesrcset="assets/responsive/holiday-hero-320w.webp 320w, assets/responsive/holiday-hero-640w.webp 640w, assets/responsive/holiday-hero-960w.webp 960w, assets/responsive/holiday-hero-1280w.webp 1280w, assets/holiday-hero.webp 1600w" imagesizes="100vw">
   <link rel="preload" as="image" media="(max-width: 700px)" data-config-href="media.holidayMobile" href="assets/holiday-mobile.webp" imagesrcset="assets/responsive/holiday-mobile-320w.webp 320w, assets/responsive/holiday-mobile-640w.webp 640w, assets/holiday-mobile.webp 900w" imagesizes="100vw">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="product-page.css">
   <link rel="stylesheet" href="journal.css">
   <script src="image-data.js" defer=""></script>
   <script src="image-assets.js" defer=""></script>
@@ -21,6 +22,7 @@
   <script src="locales/es.js" defer=""></script>
   <script src="i18n.js" defer=""></script>
   <script src="google-form.js" defer=""></script>
+  <script src="product-page.js" defer=""></script>
   <script src="app.js" defer=""></script>
   <script src="slideshow.js" defer=""></script>
   <script src="journal-data.js" defer=""></script>
@@ -38,6 +40,9 @@
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"></path></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"></path></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m6-6-6 6 6 6"></path></symbol>
+    <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"></circle><path d="m15 15 6 6M7 10h6m-3-3v6"></path></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M5 2h14v20H5zM8 6h8M8 10h8M8 14h8M8 18h8"></path></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></symbol>
     <symbol id="i-paw" viewBox="0 0 24 24"><ellipse cx="6" cy="7" rx="2" ry="3"></ellipse><ellipse cx="12" cy="5" rx="2" ry="3"></ellipse><ellipse cx="18" cy="7" rx="2" ry="3"></ellipse><path d="M5 16c0-3 4-6 7-6s7 3 7 6c0 5-5 1-7 1s-7 4-7-1Z"></path></symbol>
     <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h12a3 3 0 1 0-3-3M2 12h17a3 3 0 1 1-3 3M4 16h5a3 3 0 1 1-3 3"></path></symbol>
@@ -78,6 +83,7 @@
   <a class="skip-link" href="#main"><!--copy:copy.common.link--></a>
 
   <div class="announcement">
+    <span class="pd-announcement"></span>
     <div class="announcement-copy">
       <span class="announcement-message"><svg class="icon" aria-hidden="true"><use href="#i-speaker"></use></svg><!--copy:copy.announcement.label--></span>
       <a class="announcement-link" href="#inquiry"><u><!--copy:copy.announcement.label2--></u></a>
@@ -98,6 +104,7 @@
       <button class="icon-button cart-trigger" data-cart=""><svg class="icon"><use href="#i-bag"></use></svg><span class="cart-count" hidden=""></span></button>
       <button class="icon-button account-trigger" data-info="account" data-config-aria-label="copy.navigation.accountActionAriaLabel"><svg class="icon"><use href="#i-user"></use></svg></button>
       <button class="icon-button mobile-menu-toggle" id="mobile-menu-toggle" aria-expanded="false" aria-controls="mobile-menu" data-config-aria-label="ui.navigation.open"><svg class="icon"><use href="#i-menu"></use></svg></button>
+      <button class="pd-header-contact" type="button" data-pd-quote></button>
     </div>
       <nav class="mobile-menu" id="mobile-menu" hidden="" data-config-aria-label="copy.navigation.mobileMenuAriaLabel"><button data-shop="air"><!--copy:categories.air--><span><!--copy:copy.navigation.label5--></span></button><button data-shop="pet-air"><!--copy:categories.pet-air--><span><!--copy:copy.navigation.label5--></span></button><button data-shop="car-air"><!--copy:categories.car-air--><span><!--copy:copy.navigation.label5--></span></button><button data-shop="hair-dryer"><!--copy:categories.hair-dryer--><span><!--copy:copy.navigation.label5--></span></button><button data-shop="filters"><!--copy:categories.filters--><span><!--copy:copy.navigation.label5--></span></button><a href="#solutions"><!--copy:copy.navigation.link2--></a><a href="#technology"><!--copy:copy.navigation.link3--></a><button type="button" data-info="support"><!--copy:copy.navigation.supportAction--></button></nav>
   </header>
@@ -247,7 +254,8 @@
 </div></div><div class="footer-column"><h3><!--copy:categories.all--></h3><button data-shop="air"><!--copy:categories.air--></button><button data-shop="pet-air"><!--copy:categories.pet-air--></button><button data-shop="car-air"><!--copy:categories.car-air--></button><button data-shop="hair-dryer"><!--copy:categories.hair-dryer--></button><button data-shop="filters"><!--copy:categories.filters--></button><a href="#factory-gallery"><!--copy:copy.footer.columns.0.link--></a></div><div class="footer-column"><h3><!--copy:copy.footer.columns.1.title--></h3><button type="button" data-info="about"><!--copy:copy.footer.columns.1.aboutAction--></button><a href="#technology"><!--copy:copy.footer.columns.1.link--></a><a href="#technology"><!--copy:copy.footer.columns.1.link2--></a></div><div class="footer-column"><h3><!--copy:copy.footer.columns.2.title--></h3><a href="#solutions"><!--copy:copy.footer.columns.2.link--></a><a href="#solutions"><!--copy:copy.footer.columns.2.link2--></a><a href="#solutions"><!--copy:copy.footer.columns.2.link3--></a><button data-shop="all"><!--copy:copy.footer.columns.2.allAction--></button></div><div class="footer-column"><h3><!--copy:copy.footer.columns.3.title--></h3><button type="button" data-info="support"><!--copy:copy.footer.columns.3.supportAction--></button><button data-info="shipping"><!--copy:copy.footer.columns.3.shippingAction--></button><button data-info="returns"><!--copy:copy.footer.columns.3.returnsAction--></button><button type="button" data-info="manuals"><!--copy:copy.footer.columns.3.manualsAction--></button><button data-info="privacy"><!--copy:ui.shared.privacy--></button></div></div><div class="footer-bottom"><small><!--copy:copy.footer.legal.note--></small><div><button data-info="privacy"><!--copy:ui.shared.privacy--></button><button data-info="terms"><!--copy:ui.shared.terms--></button><span><!--copy:copy.footer.legal.label--></span></div></div></div></footer>
 
   <dialog id="shop-dialog" class="shop-dialog"><div class="dialog-top"><div><span class="section-kicker"><!--copy:copy.shop.eyebrow--></span><h2 id="shop-title"><!--copy:categories.all--></h2></div><button class="icon-button" data-close="" data-config-aria-label="copy.shop.actionAriaLabel"><svg class="icon"><use href="#i-close"></use></svg></button></div><div class="shop-search"><svg class="icon"><use href="#i-search"></use></svg><label class="sr-only" for="product-search"><!--copy:copy.shop.label--></label><input type="search" id="product-search" autocomplete="off" data-config-placeholder="copy.shop.productSearchPlaceholder"></div><div class="filter-tabs" role="group" data-config-aria-label="copy.shop.filterTabsAriaLabel"><button data-filter="all" aria-pressed="true"><!--copy:copy.shop.action--></button><button data-filter="air" aria-pressed="false"><!--copy:categories.air--></button><button data-filter="pet-air" aria-pressed="false"><!--copy:categories.pet-air--></button><button data-filter="car-air" aria-pressed="false"><!--copy:categories.car-air--></button><button data-filter="hair-dryer" aria-pressed="false"><!--copy:categories.hair-dryer--></button><button data-filter="filters" aria-pressed="false"><!--copy:categories.filters--></button><button data-filter="favorites" aria-pressed="false"><!--copy:copy.shop.action3--></button></div><p class="result-count" id="result-count" role="status"></p><p id="retired-favorites" class="catalog-notice" hidden></p><div class="product-grid shop-products" id="shop-products"></div><p class="empty-state" id="no-results" hidden=""><!--copy:copy.shop.description--></p></dialog>
-  <dialog id="product-dialog" class="product-dialog"><button class="icon-button floating-close" data-close="" data-config-aria-label="copy.product.actionAriaLabel"><svg class="icon"><use href="#i-close"></use></svg></button><div id="product-detail"></div></dialog>
+  <div id="product-page" class="pd-page" hidden></div>
+  <dialog id="product-image-dialog" class="pd-image-dialog"><button class="icon-button" type="button" data-close data-config-aria-label="copy.product.actionAriaLabel"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button><div class="pd-zoom-content"></div></dialog>
   <dialog id="cart-dialog" class="cart-dialog" data-config-aria-label="ui.cart.dialogLabel"><div class="dialog-top"><h2><!--copy:copy.cart.title--><span id="bag-quantity"></span></h2><button class="icon-button" data-close="" data-config-aria-label="copy.cart.actionAriaLabel"><svg class="icon"><use href="#i-close"></use></svg></button></div><div class="cart-body" id="cart-items"></div><div class="cart-summary" id="cart-summary" hidden=""><div class="cart-subtotal"><span><!--copy:copy.cart.label--></span><strong id="cart-total"></strong></div><p><!--copy:copy.cart.description--></p><button class="button button-primary" id="checkout-button"><!--copy:copy.cart.checkoutButton--><svg class="icon"><use href="#i-arrow"></use></svg></button><div class="checkout-note" id="checkout-note" role="status" hidden=""><!--copy:copy.cart.checkoutNote--></div><div class="cart-assurance"><svg class="icon"><use href="#i-shield"></use></svg><!--copy:copy.cart.cartAssurance--></div></div></dialog>
   <dialog id="info-dialog" class="info-dialog"><button class="icon-button floating-close" data-close="" data-config-aria-label="copy.information.actionAriaLabel"><svg class="icon"><use href="#i-close"></use></svg></button><span class="section-kicker"><!--copy:copy.information.eyebrow--></span><h2 id="info-title"></h2><p id="info-copy"></p><button class="button button-primary" data-close=""><!--copy:copy.information.action--><svg class="icon"><use href="#i-check"></use></svg></button></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

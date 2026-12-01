@@ -19,6 +19,38 @@ window.SITE_LOCALES.es = {
     "favorites": "Tus favoritos"
   },
   "copy": {
+    "productPage": {
+      "home": "Inicio",
+      "products": "Productos",
+      "back": "Volver a la colección",
+      "contact": "Contáctanos",
+      "view": "Ver detalles",
+      "specs": "Especificaciones",
+      "overview": "Resumen",
+      "features": "Funciones",
+      "related": "Productos relacionados",
+      "quote": "Solicitar presupuesto",
+      "quoteShort": "Consultar",
+      "image": "Imagen del producto",
+      "enlarge": "Ampliar imagen",
+      "ask": "¿Tienes un proyecto en mente?",
+      "askBody": "Cuéntanos qué modelo te interesa y qué necesitas. Podemos hablar del producto y sus opciones disponibles.",
+      "detailNote": "Información del producto y opciones disponibles",
+      "priceNote": "Precios y detalles del pedido bajo consulta.",
+      "benefits": "Detalles que marcan la diferencia.",
+      "featureIntro": "Control diario. Diseño cuidado.",
+      "featureDescription": "Descubre las funciones y opciones de este modelo.",
+      "specIntro": "Los detalles, más de cerca.",
+      "specDescription": "Información técnica de este modelo, en un solo lugar.",
+      "relatedIntro": "También en esta colección",
+      "collection": "Ver colección",
+      "contactDetail": "Consulta del producto",
+      "detailKicker": "MÁS DE CERCA",
+      "detailImages": "Detalles",
+      "detailRelated": "Relacionados",
+      "notFound": "Producto no encontrado",
+      "breadcrumb": "Ruta de navegación"
+    },
     "common": {
       "link": "Saltar al contenido"
     },

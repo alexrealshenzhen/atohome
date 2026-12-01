@@ -1,16 +1,17 @@
 # atohome
 
-面向家居品牌的响应式展示站，使用原生 HTML、CSS 和 JavaScript 实现，无需安装依赖或构建。
+面向家居品牌的响应式展示站，使用原生 HTML、CSS 和 JavaScript 实现，无需安装依赖，使用 Node.js 生成发布文件。
 
 ## 本地预览
 
 在项目目录运行：
 
 ```bash
-python -m http.server 4173
+node scripts/build-site.cjs
+python -m http.server 4173 --directory _site
 ```
 
-访问 `http://localhost:4173`。也可直接打开 `index.html`。
+访问 `http://localhost:4173`。构建包含首页、商品详情交互和文章页面，预览应服务 `_site/`。
 
 ## 内容配置
 
@@ -62,6 +63,16 @@ python -m http.server 4173
 站点地图收录默认英语首页 `/` 与西班牙语首页 `/?lang=es`，通过 `hreflang` 互相关联，`x-default` 指向默认首页。`/?lang=en` 与默认英语首页内容相同，不重复收录；商品、分类、工厂等内容目前为首页弹窗或锚点，不作为独立页面收录。未设置缺乏准确维护依据的 `lastmod`、`changefreq` 或 `priority`。
 
 `robots.txt` 允许抓取公开页面及其样式、脚本和素材，排除内容后台、Google 脚本源码、测试与开发产物目录。更换正式域名时同步修改 `CNAME`、`robots.txt` 的 Sitemap 地址及 `sitemap.xml` 中的绝对地址；新增独立公开页面或语言时同步更新站点地图。
+
+## 商品详情页
+
+商品卡片打开与 A4 设计稿一致的完整详情视图，地址为 `/#product/jh06-pro?from=air`。详情包含产品主图、关键规格、吸顶分区导航、功能、规格表、相关推荐和手机底部询盘条。返回列表保留分类、搜索及滚动位置；收藏沿用原有浏览器存储。页面和样式由 `product-page.js`、`product-page.css` 维护；双语界面文案在语言文件 `copy.productPage` 中维护，商品内容继续使用 `productText`。
+
+点击询盘会进入现有页尾需求表单，选择对应产品类别，并在已有留言前补充所咨询的型号；不自动提交。实际发送沿用现有 Google 表单流程。
+
+详情长图可在 `site.config.js` 的商品项中添加 `detailImages: ["media键名", "另一个media键名"]`，按数组顺序显示；对应两份语言文件的该商品 `productText` 中都须配置等长的 `detailImageAlts`。图片占满内容区宽度、高度按原比例展开；未配置或空数组时隐藏整个长图区及其导航入口，不发布设计稿占位框。新图片仍通过 `media`、`prepare-images.py` 和既有构建流程管理。
+
+商品详情使用首页 hash 地址，可直接分享和刷新；搜索引擎抓取仍以首页 canonical 为准。
 
 ## 使用边界
 

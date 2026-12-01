@@ -7,7 +7,7 @@ const {createHash} = require('node:crypto');
 const images = require('../image-assets.js');
 const journal = require('../journal-core.js');
 const root = path.resolve(__dirname, '..');
-const publicFiles = ['index.html', 'styles.css', 'image-data.js', 'image-assets.js', 'app.js', 'slideshow.js', 'i18n.js', 'google-form.js', 'inquiry.js', 'factory-gallery.js', 'site.config.js', 'journal-core.js', 'journal.js', 'journal.css', 'robots.txt', 'sitemap.xml', 'CNAME', '.nojekyll'];
+const publicFiles = ['index.html', 'styles.css', 'product-page.css', 'product-page.js', 'image-data.js', 'image-assets.js', 'app.js', 'slideshow.js', 'i18n.js', 'google-form.js', 'inquiry.js', 'factory-gallery.js', 'site.config.js', 'journal-core.js', 'journal.js', 'journal.css', 'robots.txt', 'sitemap.xml', 'CNAME', '.nojekyll'];
 const origin = 'https://atohome.cn';
 
 function imageFingerprint(source, content) {

@@ -58,6 +58,10 @@ function applyConfiguration() {
     if (!validRating) configurationError(`Invalid rating for "${product.id}"`);
     if (!Array.isArray(product.specifications) || !product.specifications.every(row => typeof row.label === 'string' && typeof row.value === 'string')) configurationError(`Invalid specifications for "${product.id}"`);
     if (!Array.isArray(product.features) || !product.features.every(value => typeof value === 'string')) configurationError(`Invalid features for "${product.id}"`);
+    if (product.detailImages !== undefined) {
+      if (!Array.isArray(product.detailImages) || !product.detailImages.every(key => typeof key === 'string' && Object.hasOwn(config.media, key))) configurationError(`Invalid detailImages for "${product.id}"`);
+      if (!Array.isArray(product.detailImageAlts) || product.detailImageAlts.length !== product.detailImages.length || !product.detailImageAlts.every(value => typeof value === 'string' && value.trim())) configurationError(`Invalid detailImageAlts for "${product.id}"`);
+    }
   }
   const featured = configured('featuredProducts');
   if (!Array.isArray(featured) || !featured.length || new Set(featured).size !== featured.length || !featured.every(id => ids.has(id))) configurationError('featuredProducts must reference unique existing product IDs');
@@ -76,7 +80,6 @@ refreshCatalog();
 const storageKey = 'atohome-storefront-preview-v1';
 const state = { cart: [], favorites: [], category: 'all', query: '' };
 const shopDialog = document.querySelector('#shop-dialog');
-const productDialog = document.querySelector('#product-dialog');
 const cartDialog = document.querySelector('#cart-dialog');
 const infoDialog = document.querySelector('#info-dialog');
 const searchInput = document.querySelector('#product-search');
@@ -137,12 +140,6 @@ function productPrices(product) {
   if (!isPurchasable(product)) return '';
   const regular = product.regular === null ? '' : `<del>${money(product.regular)}</del>`;
   return `<p class="product-prices">${money(product.price)} ${regular}</p>`;
-}
-
-function productInformation(product) {
-  const specifications = product.specifications.length ? `<section class="product-information"><h3>${escapeHtml(text('ui.product.specifications'))}</h3><dl>${product.specifications.map(row => `<div><dt>${escapeHtml(formatCopy(row.label))}</dt><dd>${escapeHtml(formatCopy(row.value))}</dd></div>`).join('')}</dl></section>` : '';
-  const features = product.features.length ? `<section class="product-information"><h3>${escapeHtml(text('ui.product.features'))}</h3><ul>${product.features.map(value => `<li>${escapeHtml(formatCopy(value))}</li>`).join('')}</ul></section>` : '';
-  return specifications + features;
 }
 
 function productCard(product) {
@@ -207,18 +204,7 @@ function openShop(category = 'all', focusSearch = false) {
 }
 
 function openProduct(id) {
-  const product = productById.get(id);
-  if (!product) return;
-  const values = { name: product.name, rating: product.rating, reviews: product.reviews };
-  const rating = product.rating === null ? '' : `<p class="product-rating"><span aria-hidden="true">${escapeHtml(text('ui.product.stars'))}</span><span>${escapeHtml(text('ui.product.detailRating', values))}</span></p>`;
-  const purchase = isPurchasable(product) ? `<button class="button button-primary" data-add="${escapeHtml(product.id)}">${escapeHtml(text('ui.product.add'))} ${icon('bag')}</button><p class="detail-features">${icon('shield')}${escapeHtml(text('ui.product.benefits'))}</p>` : '';
-  const layout = product.specifications.length ? 'detail-layout detail-layout-specs' : 'detail-layout';
-  const badgeClass = product.specifications.length ? 'section-kicker product-badge-specs' : 'section-kicker';
-  const badge = product.specifications.length ? product.badge : product.badge.toUpperCase();
-  document.querySelector('#product-detail').innerHTML = `<div class="${layout}"><div class="detail-image"><img src="${escapeHtml(imageUrl(product.image))}" alt="${escapeHtml(text('ui.product.imageAlt', values))}" ${images.attributes(imageUrl(product.image), '(max-width: 700px) calc(100vw - 170px), 480px')}></div><div class="detail-copy"><span class="${badgeClass}">${escapeHtml(badge)}</span><h2 id="detail-title">${escapeHtml(product.name)}</h2>${rating}<p class="detail-description">${escapeHtml(product.description)}</p>${productPrices(product)}${purchase}${productInformation(product)}</div></div>`;
-  productDialog.setAttribute('aria-labelledby', 'detail-title');
-  productDialog.dataset.productId = id;
-  if (!productDialog.open) productDialog.showModal();
+  productPage.open(id);
 }
 
 function cartQuantity() {
@@ -505,7 +491,6 @@ window.addEventListener('site-language-change', () => {
   refreshCatalog();
   renderTrending();
   if (shopDialog.open) renderShop();
-  if (productDialog.open) openProduct(productDialog.dataset.productId);
   if (infoDialog.open) openInfo(infoDialog.dataset.infoKey);
   const checkoutVisible = !document.querySelector('#checkout-note').hidden;
   renderCart();
@@ -527,4 +512,9 @@ window.addEventListener('site-language-change', () => {
   }
   if (newsletterPending) newsletterPending.form.querySelector('button[type="submit"]').textContent = text('ui.newsletter.submitting');
   if (toastMessage && document.querySelector('#toast').classList.contains('is-visible')) document.querySelector('#toast').textContent = text(toastMessage.key, toastMessage.values);
+});
+
+const productPage = window.AtohomeProductPage.create({
+  state, products: () => products, text, escape: escapeHtml, icon, image: imageUrl,
+  openShop, renderShop, closeMenus: () => {closeMobileMenu(); closeExploreMenu();},
 });

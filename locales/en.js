@@ -19,6 +19,38 @@ window.SITE_LOCALES = { en: {
     "favorites": "Your Favorites"
   },
   "copy": {
+    "productPage": {
+      "home": "Home",
+      "products": "Products",
+      "back": "Back to collection",
+      "contact": "Contact us",
+      "view": "View details",
+      "specs": "Specifications",
+      "overview": "Overview",
+      "features": "Features",
+      "related": "Related products",
+      "quote": "Request a quote",
+      "quoteShort": "Get a quote",
+      "image": "Product image",
+      "enlarge": "Enlarge image",
+      "ask": "Have a project in mind?",
+      "askBody": "Tell us which model you are interested in and what you need. We can discuss the product and available options.",
+      "detailNote": "Product information and available options",
+      "priceNote": "Pricing and order details available on request.",
+      "benefits": "Details that make the difference.",
+      "featureIntro": "Everyday control. Thoughtfully considered.",
+      "featureDescription": "Explore the functions and options listed for this model.",
+      "specIntro": "A closer look at the details.",
+      "specDescription": "Technical information for this model, all in one place.",
+      "relatedIntro": "Also in this collection",
+      "collection": "View collection",
+      "contactDetail": "Product inquiry",
+      "detailKicker": "A CLOSER LOOK",
+      "detailImages": "Product details",
+      "detailRelated": "Related",
+      "notFound": "Product not found",
+      "breadcrumb": "Breadcrumb"
+    },
     "common": {
       "link": "Skip to content"
     },
