@@ -48,6 +48,8 @@ python -m http.server 4173 --directory _site
 
 `image-data.js` 记录本地图片的实际尺寸与响应式候选文件，由 `scripts/prepare-images.py` 自动生成；缩小后的 WebP 位于 `assets/responsive/`。页面构建和动态切图共用 `image-assets.js`，同步设置 `width`、`height`、`srcset` 与适合展示位置的 `sizes`，首屏预加载与移动端 `<picture>` 使用一致的候选集。
 
+首页仅预加载当前 Hero 图片；其他幻灯片在悬停、键盘聚焦、手动切换时按需加载，自动轮播则在切换前 2 秒预热下一张图片。
+
 新增或替换本地图片后，先运行 `python scripts/prepare-images.py`（需要 Pillow），再运行 `node scripts/build-site.cjs`。源图、生成的 WebP 和 `image-data.js` 应一并发布；构建会检查源图指纹与候选文件，缺失或过期时明确报错。外部图片地址沿用原地址，不套用本地图的候选集。
 
 ## 部署
