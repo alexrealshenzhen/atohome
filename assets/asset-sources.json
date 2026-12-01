@@ -1,18 +1,24 @@
 [
   {
     "name": "holiday-hero",
-    "url": "https://levoit.com/cdn/shop/files/lev-hol-26-hp-desk.png?width=1600",
-    "local": "assets/holiday-hero.webp"
+    "local": "assets/holiday-hero.webp",
+    "source": "E:/ai-img/holiday-hero.png",
+    "sourceSha256": "b06f234df31a01f047d7aefefaf88ac70f0cc9fb47fc717d4afd0923c344b281",
+    "variant": "User-provided PNG converted to WebP at quality 90; original 1672 x 941 dimensions and aspect ratio preserved without cropping"
   },
   {
     "name": "holiday-mobile",
-    "url": "https://levoit.com/cdn/shop/files/lev-hold-26-hp-mob.png?width=900",
-    "local": "assets/holiday-mobile.webp"
+    "local": "assets/holiday-mobile.webp",
+    "source": "E:/ai-img/holiday-mobile.png",
+    "sourceSha256": "5c77a297e3bd7a0b059955ef0b080bb29f049a381b89351945ff122a5c9db549",
+    "variant": "User-provided PNG converted to WebP at quality 90; original 1023 x 1537 dimensions and aspect ratio preserved without cropping"
   },
   {
     "name": "black-friday",
-    "url": "https://levoit.com/cdn/shop/files/Banner__2042_x_938_px.png?width=1600",
-    "local": "assets/black-friday.webp"
+    "local": "assets/black-friday.webp",
+    "source": "E:/ai-img/black-friday.png",
+    "sourceSha256": "bf6424e7002cbe887dcb3e3d7ae23f0253390bf2d2fe7f7c5ed1fe5473d603e5",
+    "variant": "User-provided PNG converted to WebP at quality 90; original 1672 x 941 dimensions and aspect ratio preserved without cropping"
   },
   {
     "name": "pet-hero",

@@ -85,7 +85,7 @@ window.SITE_LOCALES = { en: {
           "title2": "Holiday Bundles",
           "description": "The perfect gift for every wishlist, now at the best prices of the season.",
           "allAction": "Shop Exclusives ",
-          "holidayHeroImageAlt": "A blue armchair, wrapped gifts, a cordless vacuum and an air purifier beside a Christmas tree"
+          "holidayHeroImageAlt": "A blue armchair, wrapped gifts and a white air purifier beside a Christmas tree"
         },
         {
           "eyebrow": "BLACK FRIDAY · NOV 17–30",
@@ -93,7 +93,7 @@ window.SITE_LOCALES = { en: {
           "title2": "A Cozier Home.",
           "description": "Refresh your space for less with Black Friday deals on your {brand} favorites.",
           "allAction": "Shop Black Friday ",
-          "blackFridayImageAlt": "Air purifiers, a humidifier and a cordless vacuum beneath a Black Friday sign"
+          "blackFridayImageAlt": "Two air purifiers, a car air purifier and a green hair dryer on a golden display"
         },
         {
           "eyebrow": "A FRESHER HOME. A HAPPIER PACK.",

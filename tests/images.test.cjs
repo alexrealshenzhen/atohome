@@ -66,8 +66,8 @@ test('mobile picture sources and matching preloads share the same candidates', (
   images.apply(preload, 'assets/holiday-mobile.webp');
   assert.equal(source.getAttribute('srcset'), preload.getAttribute('imagesrcset'));
   assert.equal(source.getAttribute('sizes'), preload.getAttribute('imagesizes'));
-  assert.equal(source.getAttribute('width'), '900');
-  assert.equal(source.getAttribute('height'), '1467');
+  assert.equal(source.getAttribute('width'), String(metadata['assets/holiday-mobile.webp'].width));
+  assert.equal(source.getAttribute('height'), String(metadata['assets/holiday-mobile.webp'].height));
   assert.equal(preload.getAttribute('href'), 'assets/holiday-mobile.webp');
 });
 
@@ -106,7 +106,7 @@ test('built homepage and bilingual articles declare alt, real dimensions and res
   const home = fs.readFileSync(path.join(output, 'index.html'), 'utf8');
   assert.match(home, /<!--copy:copy\.introduction\.title-->/, 'Homepage copy bindings must survive image preprocessing');
   assert.match(home, /class="brand-logo"[^>]*alt=""/);
-  assert.match(home, /alt="A blue armchair, wrapped gifts, a cordless vacuum/);
+  assert.match(home, /alt="A blue armchair, wrapped gifts and a white air purifier/);
   const spanish = fs.readFileSync(path.join(output, 'es/stories/story-1/index.html'), 'utf8');
   assert.match(spanish, /src="\/assets\/factory-03.webp" alt=""[^>]*width="1279" height="1706"/);
 });

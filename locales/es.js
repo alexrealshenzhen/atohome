@@ -85,7 +85,7 @@ window.SITE_LOCALES.es = {
           "title2": "Packs de Navidad",
           "description": "El regalo perfecto para cada persona, a los mejores precios de la temporada.",
           "allAction": "Ver exclusivos ",
-          "holidayHeroImageAlt": "Un sillón azul, regalos, una aspiradora sin cable y un purificador de aire junto a un árbol de Navidad"
+          "holidayHeroImageAlt": "Un sillón azul, regalos y un purificador de aire blanco junto a un árbol de Navidad"
         },
         {
           "eyebrow": "BLACK FRIDAY · 17–30 NOV",
@@ -93,7 +93,7 @@ window.SITE_LOCALES.es = {
           "title2": "Un hogar más acogedor.",
           "description": "Renueva tu espacio por menos con las ofertas de Black Friday en tus favoritos de {brand}.",
           "allAction": "Ver Black Friday ",
-          "blackFridayImageAlt": "Purificadores de aire, un humidificador y una aspiradora sin cable bajo un cartel de Black Friday"
+          "blackFridayImageAlt": "Dos purificadores de aire, un purificador para coche y un secador verde sobre una plataforma dorada"
         },
         {
           "eyebrow": "UN HOGAR MÁS FRESCO. MASCOTAS MÁS FELICES.",
