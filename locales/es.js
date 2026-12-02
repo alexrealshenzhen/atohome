@@ -227,27 +227,27 @@ window.SITE_LOCALES.es = {
       "questions": [
         {
           "title": "¿Puedo solicitar una muestra primero?",
-          "answer": "Puedes solicitar una muestra antes de realizar un pedido mayor. Indícanos el modelo y el país de entrega; nuestro equipo confirmará la disponibilidad, el coste y el envío antes de que avances.",
+          "answer": "Elige el modelo de muestra que prefieras y contacta con nuestro especialista en ventas. Hay muestras gratuitas disponibles.",
           "hint": "Nombre del modelo + país de entrega"
         },
         {
           "title": "¿Cuál es la cantidad mínima de pedido?",
-          "answer": "La cantidad mínima y el precio varían según el modelo, el volumen del pedido, la personalización y el destino. Comparte el modelo, la cantidad estimada y los requisitos del proyecto para que nuestro equipo confirme las condiciones aplicables.",
+          "answer": "La cantidad mínima de pedido suele oscilar entre 100 y 1.000 unidades. Las cajas de color personalizado requieren un mínimo de 500 o 1.000 unidades.",
           "hint": "Modelo + cantidad + requisitos del proyecto"
         },
         {
           "title": "¿Qué puedo personalizar?",
-          "answer": "Las opciones de personalización dependen del modelo y del pedido. Envíanos tus requisitos de logotipo, color, embalaje o funciones; nuestro equipo confirmará qué opciones están disponibles para el modelo elegido.",
+          "answer": "Las opciones de personalización pueden incluir el color de la carcasa de plástico; el motor y el sistema de alimentación; UVC, N-ion y filtro HEPA; color personalizado y caja de embalaje amarilla; logotipo de marca personalizado; etiqueta de control de calidad; especificación; etiqueta; y manual de usuario.",
           "hint": "Modelo elegido + requisitos de personalización"
         },
         {
           "title": "¿Qué certificaciones están disponibles?",
-          "answer": "La disponibilidad y el alcance de certificados e informes de ensayo varían según el modelo y el mercado. Indica el modelo exacto y el mercado de destino para solicitar la documentación pertinente, y comprueba que cubra la configuración que deseas pedir.",
+          "answer": "Entre las certificaciones e informes disponibles se incluyen ISO 9001, CE, GS, ETL, RoHS, PAH, SGS, CB, TISI, SIRIM, SNI y patente de diseño industrial (ID).",
           "hint": "Modelo exacto + mercado de destino"
         },
         {
           "title": "¿Cómo encuentro el filtro de recambio adecuado?",
-          "answer": "La compatibilidad del filtro depende del modelo exacto del purificador. Comparte la marca y el modelo, además de las medidas o una foto del filtro si la tienes, y confirma que el recambio específico sea compatible antes de comprarlo.",
+          "answer": "Producimos y tenemos en stock filtros de repuesto para modelos de casi todas las marcas. Indícanos la marca y el modelo a nuestro especialista en ventas; si es posible, envíale fotos y las dimensiones exactas.",
           "hint": "Modelo del purificador + medidas o fotos del filtro"
         }
       ],

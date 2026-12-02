@@ -227,27 +227,27 @@ window.SITE_LOCALES = { en: {
       "questions": [
         {
           "title": "Can I request a sample first?",
-          "answer": "You can request a sample before placing a larger order. Share the model and delivery country, and our team will confirm availability, cost, and shipping before you proceed.",
+          "answer": "Choose your preferred sample model and contact our sales expert. Free samples are available.",
           "hint": "Model name + delivery country"
         },
         {
           "title": "What is the minimum order quantity?",
-          "answer": "Minimum order quantities and pricing vary by model, order volume, customization, and destination. Share the model, estimated quantity, and project requirements so our team can confirm the terms for your order.",
+          "answer": "MOQ generally ranges from 100 to 1,000 units. Custom color boxes require an MOQ of 500 or 1,000 pieces.",
           "hint": "Model + quantity + project requirements"
         },
         {
           "title": "What can I customize?",
-          "answer": "Customization options depend on the model and order. Send us your logo, color, packaging, or function requirements, and our team can confirm which options are available for your selected model.",
+          "answer": "Customization options can include plastic housing color; motor and power system; UVC, N-ion, and HEPA filter; custom color and yellow packing box; custom brand logo; QC label; specification; label; and user manual.",
           "hint": "Selected model + your customization brief"
         },
         {
           "title": "Which certifications are available?",
-          "answer": "Certification and test documentation vary by model and market. Tell us the exact model and destination market to request the relevant documents, then check that they cover the product configuration you plan to order.",
+          "answer": "Available certifications and reports include ISO 9001, CE, GS, ETL, RoHS, PAH, SGS, CB, TISI, SIRIM, SNI, and ID patent.",
           "hint": "Exact model + destination market"
         },
         {
           "title": "How do I find the right replacement filter?",
-          "answer": "Filter fit depends on the exact purifier model. Share the brand and model, plus filter dimensions or a photo if available, and confirm compatibility with the specific replacement filter before ordering.",
+          "answer": "We produce and stock replacement filters for models from nearly all brands. Please provide the brand and model to our sales expert; photos and exact dimensions are helpful if available.",
           "hint": "Purifier model + filter dimensions or photos"
         }
       ],
