@@ -7,18 +7,26 @@ const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('only the active hero slide has an image source in the initial document', () => {
+test('the new lifestyle slide leads the carousel and uses a custom video toggle', () => {
   const html = read('index.html');
   const images = [...html.matchAll(/<img\b[^>]*class="hero-image"[^>]*>/g)].map(match => match[0]);
-  assert.equal(images.length, 4);
-  assert.match(images[0], /\bsrc="assets\/holiday-hero\.webp"/);
-  assert.match(images[0], /\bsrcset="assets\/responsive\/holiday-hero-/);
+  assert.equal(images.length, 5);
+  assert.match(images[0], /\bsrc="assets\/hero-lifestyle\.webp"/);
+  assert.match(images[0], /\bsrcset="assets\/responsive\/hero-lifestyle-/);
   for (const image of images.slice(1)) {
     assert.match(image, /\bdata-hero-image="[^"]+"/);
     assert.doesNotMatch(image, /\b(?:src|srcset|data-config-src)="/);
     assert.match(image, /\bwidth="\d+"/);
     assert.match(image, /\bheight="\d+"/);
   }
+  assert.match(html, /<source[^>]+data-hero-mobile-image="holidayMobile"[^>]*>/);
+  const video = html.match(/<video\b[^>]*id="hero-video"[^>]*>/)?.[0];
+  assert.ok(video);
+  assert.match(video, /\bpreload="none"/);
+  assert.doesNotMatch(video, /(?:^|\s)controls(?:\s|=|>)/);
+  assert.match(html, /id="hero-video-toggle"/);
+  assert.match(html, /data-goto="4"/);
+  assert.match(read('styles.css'), /flex-direction:column/);
 });
 
 function runSlideshow() {
@@ -39,7 +47,7 @@ function runSlideshow() {
       attributes: attrs,
       classList: {toggle() {}},
       addEventListener(type, listener) { nodeListeners.set(type, listener); },
-      dispatch(type, event = {}) { nodeListeners.get(type)?.(event); },
+      dispatch(type, event = {}) { return nodeListeners.get(type)?.(event); },
       getAttribute(name) { return attrs.get(name) ?? null; },
       hasAttribute(name) { return attrs.has(name); },
       setAttribute(name, value) { attrs.set(name, String(value)); },
@@ -48,16 +56,34 @@ function runSlideshow() {
     };
   }
 
-  const keys = ['holidayHero', 'blackFriday', 'petHero', 'airHero'];
+  const keys = ['heroLifestyle', 'holidayHero', 'blackFriday', 'petHero', 'airHero'];
   const slides = keys.map((key, index) => {
-    const image = element('IMG', index ? {heroImage: key} : {}, index ? {} : {src: configWindow.SITE_CONFIG.media[key]});
+    const lazy = index > 0;
+    const image = element('IMG', lazy ? {heroImage: key} : {}, lazy ? {} : {src: configWindow.SITE_CONFIG.media[key]});
+    const mobileSource = index === 1 ? element('SOURCE', {heroMobileImage: 'holidayMobile'}, {sizes: '100vw'}) : null;
     const slide = element('DIV');
-    slide.querySelector = selector => selector === '[data-hero-image]' && index ? image : null;
+    slide.querySelector = selector => (selector === '[data-hero-image]' && lazy) || (selector === '[data-hero-mobile-image]' && mobileSource) || (selector === '.hero-image' && index === 0) ? selector === '[data-hero-mobile-image]' ? mobileSource : image : null;
     slide.image = image;
+    slide.mobileSource = mobileSource;
     return slide;
   });
   const dots = slides.map((_, index) => element('BUTTON', {goto: String(index)}));
   const pauseButton = element('BUTTON');
+  const videoLabel = element('SPAN');
+  const videoIcon = element('SPAN');
+  const videoToggle = element('BUTTON');
+  videoToggle.querySelector = selector => selector === '.hero-video-label' ? videoLabel : selector === '.hero-video-icon' ? videoIcon : null;
+  const videoStatus = element('SPAN');
+  const videoListeners = new Map();
+  const heroVideo = {
+    paused: true,
+    hidden: true,
+    currentTime: 0,
+    addEventListener(type, listener) { videoListeners.set(type, listener); },
+    dispatch(type) { videoListeners.get(type)?.(); },
+    async play() { this.paused = false; this.dispatch('play'); },
+    pause() { if (!this.paused) { this.paused = true; this.dispatch('pause'); } },
+  };
   const hero = element('SECTION');
   hero.contains = () => false;
   const currentLabel = element('SPAN');
@@ -70,6 +96,9 @@ function runSlideshow() {
     querySelector(selector) {
       if (selector === '.hero') return hero;
       if (selector === '#slide-pause') return pauseButton;
+      if (selector === '#hero-video') return heroVideo;
+      if (selector === '#hero-video-toggle') return videoToggle;
+      if (selector === '#hero-video-status') return videoStatus;
       if (selector === '#current-slide') return currentLabel;
       return null;
     },
@@ -93,36 +122,62 @@ function runSlideshow() {
     clearTimeout(id) {timeouts.delete(id);},
   });
   vm.runInContext(read('slideshow.js'), context);
-  return {slides, dots, currentLabel, intervals, timeouts};
+  return {slides, dots, currentLabel, intervals, timeouts, heroVideo, videoToggle};
 }
 
 test('initial loading, manual changes and the automatic preload request only needed hero images', () => {
   const {slides, dots, currentLabel, intervals, timeouts} = runSlideshow();
+  assert.equal(slides.length, 5);
   assert.equal(currentLabel.textContent, '01');
-  assert.deepEqual(slides.slice(1).map(slide => slide.image.getAttribute('src')), [null, null, null]);
+  assert.equal(slides[0].image.getAttribute('src'), 'assets/hero-lifestyle.webp');
+  assert.equal(slides[1].image.getAttribute('src'), null);
+  assert.equal(slides[1].mobileSource.getAttribute('srcset'), null);
+  assert.deepEqual(slides.slice(2).map(slide => slide.image.getAttribute('src')), [null, null, null]);
 
-  dots[2].dispatch('pointerenter');
-  assert.equal(slides[2].image.getAttribute('src'), 'assets/pet-hero.webp');
-  dots[2].dispatch('click');
-  const petImage = slides[2].image;
+  dots[1].dispatch('click');
+  assert.equal(slides[1].image.getAttribute('src'), 'assets/holiday-hero.webp');
+  assert.match(slides[1].mobileSource.getAttribute('srcset'), /assets\/responsive\/holiday-mobile-/);
+  assert.equal(slides[1].mobileSource.getAttribute('data-hero-mobile-image'), null);
+  dots[0].dispatch('click');
+
+  dots[3].dispatch('pointerenter');
+  assert.equal(slides[3].image.getAttribute('src'), 'assets/pet-hero.webp');
+  dots[3].dispatch('click');
+  const petImage = slides[3].image;
   assert.equal(petImage.getAttribute('src'), 'assets/pet-hero.webp');
   assert.equal(petImage.getAttribute('data-hero-image'), null);
   assert.match(petImage.getAttribute('srcset'), /assets\/responsive\/pet-hero-/);
   assert.equal(petImage.getAttribute('sizes'), '100vw');
-  assert.equal(currentLabel.textContent, '03');
-  assert.deepEqual(slides.slice(1).map(slide => slide.image.getAttribute('src')), [null, 'assets/pet-hero.webp', null]);
+  assert.equal(currentLabel.textContent, '04');
+  assert.deepEqual(slides.slice(2).map(slide => slide.image.getAttribute('src')), [null, 'assets/pet-hero.webp', null]);
 
   const preload = [...timeouts.values()].find(timer => timer.delay === 6000);
   assert.ok(preload);
   timeouts.delete([...timeouts].find(([, timer]) => timer === preload)[0]);
   preload.callback();
-  assert.equal(slides[3].image.getAttribute('src'), 'assets/air-hero.webp');
-  assert.equal(slides[1].image.getAttribute('src'), null);
+  assert.equal(slides[4].image.getAttribute('src'), 'assets/air-hero.webp');
+  assert.equal(slides[2].image.getAttribute('src'), null);
 
   const rotation = [...intervals.values()][0];
   assert.equal(rotation.delay, 8000);
   rotation.callback();
-  assert.equal(currentLabel.textContent, '04');
-  assert.match(slides[3].image.getAttribute('srcset'), /assets\/responsive\/air-hero-/);
+  assert.equal(currentLabel.textContent, '05');
+  assert.match(slides[4].image.getAttribute('srcset'), /assets\/responsive\/air-hero-/);
   assert.ok([...timeouts.values()].some(timer => timer.delay === 6000));
+});
+
+test('playing the first-slide video pauses auto-rotation and leaving the slide resets to its poster', async () => {
+  const {dots, intervals, heroVideo, videoToggle, slides} = runSlideshow();
+
+  await videoToggle.dispatch('click');
+  assert.equal(heroVideo.paused, false);
+  assert.equal(heroVideo.hidden, false);
+  assert.equal(slides[0].image.hidden, true);
+  assert.equal(intervals.size, 0);
+
+  dots[1].dispatch('click');
+  assert.equal(heroVideo.paused, true);
+  assert.equal(heroVideo.currentTime, 0);
+  assert.equal(heroVideo.hidden, true);
+  assert.equal(slides[0].image.hidden, false);
 });

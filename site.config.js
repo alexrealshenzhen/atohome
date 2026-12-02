@@ -27,6 +27,7 @@ window.SITE_CONFIG = {
     "favicon": "assets/favicon.svg",
     "faviconPng": "assets/favicon-96.png",
     "appleTouchIcon": "assets/apple-touch-icon.png",
+    "heroLifestyle": "assets/hero-lifestyle.webp",
     "holidayHero": "assets/holiday-hero.webp",
     "holidayMobile": "assets/holiday-mobile.webp",
     "livingRoom": "assets/living-room.webp",

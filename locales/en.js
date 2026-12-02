@@ -80,6 +80,13 @@ window.SITE_LOCALES = { en: {
     "hero": {
       "slides": [
         {
+          "eyebrow": "DESIGNED FOR THE WHOLE HOME",
+          "title": "Cleaner air",
+          "title2": "for every friend",
+          "description": "Double sides & double filter",
+          "heroLifestyleImageAlt": "A white air purifier in a bright, pet-friendly living room"
+        },
+        {
           "eyebrow": "A LITTLE MORE COMFORT. A LOT MORE JOY.",
           "title": "Exclusive",
           "title2": "Holiday Bundles",
@@ -116,10 +123,17 @@ window.SITE_LOCALES = { en: {
         "heroCaption": "Made for the moments at home.",
         "heroAriaLabel": "Featured collections",
         "heroAriaRoledescription": "carousel",
-        "actionAriaLabel": "Show holiday bundles",
-        "actionAriaLabel2": "Show Black Friday",
-        "actionAriaLabel3": "Show pet collection",
-        "actionAriaLabel4": "Show air purifier"
+        "actionAriaLabel": "Show pet-friendly lifestyle film",
+        "actionAriaLabel2": "Show holiday bundles",
+        "actionAriaLabel3": "Show Black Friday",
+        "actionAriaLabel4": "Show pet collection",
+        "actionAriaLabel5": "Show air purifier",
+        "playVideoAction": "SEE IT IN ACTION",
+        "playVideoAriaLabel": "Play lifestyle video",
+        "pauseVideoAction": "PAUSE LIFESTYLE FILM",
+        "pauseVideoAriaLabel": "Pause lifestyle video",
+        "videoAriaLabel": "Pet-friendly air purifier lifestyle video",
+        "videoPlaybackError": "The lifestyle video couldn't be played. Please try again."
       }
     },
     "introduction": {

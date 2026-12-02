@@ -80,6 +80,13 @@ window.SITE_LOCALES.es = {
     "hero": {
       "slides": [
         {
+          "eyebrow": "DISEÑADO PARA TODO EL HOGAR",
+          "title": "Aire más limpio",
+          "title2": "para cada compañero",
+          "description": "Doble entrada y doble filtro",
+          "heroLifestyleImageAlt": "Un purificador de aire blanco en una sala luminosa y acogedora para mascotas"
+        },
+        {
           "eyebrow": "MÁS BIENESTAR. MÁS ALEGRÍA.",
           "title": "Exclusivos",
           "title2": "Packs de Navidad",
@@ -116,10 +123,17 @@ window.SITE_LOCALES.es = {
         "heroCaption": "Para disfrutar de cada momento en casa.",
         "heroAriaLabel": "Colecciones destacadas",
         "heroAriaRoledescription": "carrusel",
-        "actionAriaLabel": "Mostrar packs de Navidad",
-        "actionAriaLabel2": "Mostrar Black Friday",
-        "actionAriaLabel3": "Mostrar colección para mascotas",
-        "actionAriaLabel4": "Mostrar purificador de aire"
+        "actionAriaLabel": "Mostrar video de estilo de vida para mascotas",
+        "actionAriaLabel2": "Mostrar packs de Navidad",
+        "actionAriaLabel3": "Mostrar Black Friday",
+        "actionAriaLabel4": "Mostrar colección para mascotas",
+        "actionAriaLabel5": "Mostrar purificador de aire",
+        "playVideoAction": "VER EN ACCIÓN",
+        "playVideoAriaLabel": "Reproducir video de estilo de vida",
+        "pauseVideoAction": "PAUSAR VIDEO",
+        "pauseVideoAriaLabel": "Pausar video de estilo de vida",
+        "videoAriaLabel": "Video de estilo de vida con purificador y mascotas",
+        "videoPlaybackError": "No se pudo reproducir el video. Inténtalo de nuevo."
       }
     },
     "introduction": {

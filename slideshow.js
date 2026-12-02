@@ -5,9 +5,16 @@
   const slides = [...document.querySelectorAll('.hero-slide')];
   const dots = [...document.querySelectorAll('[data-goto]')];
   const pauseButton = document.querySelector('#slide-pause');
+  const heroVideo = document.querySelector('#hero-video');
+  const heroImage = slides[0].querySelector('.hero-image');
+  const videoToggle = document.querySelector('#hero-video-toggle');
+  const videoLabel = videoToggle.querySelector('.hero-video-label');
+  const videoIcon = videoToggle.querySelector('.hero-video-icon');
+  const videoStatus = document.querySelector('#hero-video-status');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let currentSlide = 0;
   let userPaused = reducedMotion.matches;
+  let videoPlaybackError = false;
   let slideTimer;
   let preloadTimer;
 
@@ -17,6 +24,12 @@
     if (!image || image.getAttribute('src')) return;
     const source = window.StoreI18n.read('media.' + image.dataset.heroImage);
     window.AtohomeImages.apply(image, source, image.getAttribute('sizes') || '100vw');
+    const mobileSource = slide.querySelector('[data-hero-mobile-image]');
+    if (mobileSource) {
+      const mobileImage = window.StoreI18n.read('media.' + mobileSource.dataset.heroMobileImage);
+      window.AtohomeImages.apply(mobileSource, mobileImage, mobileSource.getAttribute('sizes') || '100vw');
+      mobileSource.removeAttribute('data-hero-mobile-image');
+    }
     image.removeAttribute('data-hero-image');
   }
 
@@ -28,7 +41,9 @@
   }
 
   function showSlide(index) {
-    currentSlide = (index + slides.length) % slides.length;
+    const nextSlide = (index + slides.length) % slides.length;
+    if (nextSlide !== currentSlide) resetHeroVideo();
+    currentSlide = nextSlide;
     loadSlideImage(currentSlide);
     slides.forEach((slide, i) => {
       slide.classList.toggle('is-active', i === currentSlide);
@@ -45,11 +60,12 @@
 
   function scheduleSlide() {
     clearSlideTimers();
-    if (userPaused || document.hidden || document.querySelector('dialog[open]') || document.querySelector('.hero').contains(document.activeElement)) return;
+    if (userPaused || !heroVideo.paused || document.hidden || document.querySelector('dialog[open]') || document.querySelector('.hero').contains(document.activeElement)) return;
     slideTimer = setInterval(() => {
       showSlide(currentSlide + 1);
       scheduleSlide();
     }, 8000);
+
     preloadTimer = setTimeout(() => loadSlideImage(currentSlide + 1), 6000);
   }
 
@@ -57,6 +73,32 @@
     pauseButton.setAttribute('aria-label', text(userPaused ? 'ui.slideshow.playLabel' : 'ui.slideshow.pauseLabel'));
     pauseButton.setAttribute('aria-pressed', String(userPaused));
     pauseButton.querySelector('span').textContent = text(userPaused ? 'ui.slideshow.playSymbol' : 'ui.slideshow.pauseSymbol');
+  }
+
+  function updateVideoButton(playing) {
+    const key = playing ? 'pauseVideo' : 'playVideo';
+    videoToggle.setAttribute('aria-label', text(`copy.hero.controls.${key}AriaLabel`));
+    videoLabel.textContent = text(`copy.hero.controls.${key}Action`);
+    videoIcon.textContent = playing ? 'Ⅱ' : '▶';
+    videoStatus.textContent = videoPlaybackError ? text('copy.hero.controls.videoPlaybackError') : '';
+  }
+
+  function resetHeroVideo() {
+    if (!heroVideo.paused) heroVideo.pause();
+    heroVideo.currentTime = 0;
+    heroVideo.hidden = true;
+    heroImage.hidden = false;
+    videoPlaybackError = false;
+    updateVideoButton(false);
+  }
+
+  function failHeroVideo(error) {
+    videoPlaybackError = true;
+    resetHeroVideo();
+    videoPlaybackError = true;
+    updateVideoButton(false);
+    scheduleSlide();
+    console.error('Lifestyle video playback failed:', error.name);
   }
 
   dots.forEach(dot => {
@@ -73,6 +115,30 @@
     updatePauseButton();
     scheduleSlide();
   });
+  videoToggle.addEventListener('click', async () => {
+    if (!heroVideo.paused) {
+      heroVideo.pause();
+      return;
+    }
+    heroImage.hidden = true;
+    heroVideo.hidden = false;
+    videoPlaybackError = false;
+    updateVideoButton(false);
+    clearSlideTimers();
+    try { await heroVideo.play(); }
+    catch (error) { failHeroVideo(error); }
+  });
+  heroVideo.addEventListener('play', () => {
+    videoPlaybackError = false;
+    updateVideoButton(true);
+    scheduleSlide();
+  });
+  heroVideo.addEventListener('pause', () => {
+    updateVideoButton(false);
+    scheduleSlide();
+  });
+  heroVideo.addEventListener('ended', () => {resetHeroVideo(); scheduleSlide();});
+  heroVideo.addEventListener('error', () => failHeroVideo(heroVideo.error || new Error('Media error')));
   reducedMotion.addEventListener('change', event => {
     userPaused = event.matches;
     updatePauseButton();
@@ -101,5 +167,5 @@
 
   showSlide(0);
   scheduleSlide();
-  window.addEventListener('site-language-change', () => {showSlide(currentSlide); updatePauseButton();});
+  window.addEventListener('site-language-change', () => {showSlide(currentSlide); updatePauseButton(); updateVideoButton(!heroVideo.paused);});
 })();
