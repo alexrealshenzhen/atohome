@@ -538,7 +538,7 @@ window.SITE_LOCALES.es = {
     },
     "about": {
       "title": "Acerca de {brand}",
-      "copy": "Un poco más de bienestar, cada día. Descubre el cuidado del aire y los productos para el hogar en la tienda de demostración de {brand}."
+      "copy": "{brand} está operado por Shenzhen XTS Technology Co.,Ltd.\nDirección: 1-3/F, No.350 Jinlian Road, Tianxin Community, Pingshan Sub-district Office,Pingshan District, Shenzhen City, Guangdong Province, P.R.China\nMóvil / WeChat / WhatsApp: 0086-13637463575\nCorreo electrónico: info.xts.tech@gmail.com"
     },
     "manuals": {
       "title": "Manuales de usuario de {brand}",
