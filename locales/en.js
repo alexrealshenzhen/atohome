@@ -538,7 +538,7 @@ window.SITE_LOCALES = { en: {
     },
     "about": {
       "title": "About {brand}",
-      "copy": "{brand} is operated by Shenzhen XTS Technology Co.,Ltd.\nADD: 1-3/F, No.350 Jinlian Road, Tianxin Community, Pingshan Sub-district Office,Pingshan District, Shenzhen City, Guangdong Province, P.R.China\nMobile / WeChat / WhatsApp: 0086-13637463575\nEmail: info.xts.tech@gmail.com"
+      "copy": "A little more comfort, every day. Explore the {brand} storefront preview to discover air care and home essentials.\n\nCompany: Shenzhen XTS Technology Co.,Ltd.\nAddress: 1-3/F, No.350 Jinlian Road, Tianxin Community, Pingshan Sub-district Office,Pingshan District, Shenzhen City, Guangdong Province, P.R.China\nMobile / WeChat / WhatsApp: 0086-13637463575\nEmail: info.xts.tech@gmail.com"
     },
     "manuals": {
       "title": "{brand} User Manuals",
