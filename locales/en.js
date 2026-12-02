@@ -1133,7 +1133,12 @@ window.SITE_LOCALES = { en: {
         "Sleep mode and four fan speeds.",
         "Child lock and a 1–8 hour timer.",
         "Touch panel with a digital PM2.5 display.",
-        "Four-color indicator light: red, green, yellow and blue."
+        "Four-color indicator light: red, green, yellow and blue.",
+      ],
+      "detailImageAlts": [
+        "A three-quarter view of the JH15 Pet Air Purifier.",
+        "Close-up of the JH15 Pet Air Purifier touch control panel and display.",
+        "Front view of the JH15 Pet Air Purifier."
       ]
     },
     "cp06": {

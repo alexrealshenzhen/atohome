@@ -293,5 +293,26 @@
     "source": "E:/ai-img/宠物空气净化器-JH15.jpg",
     "sourceSha256": "26db1bae1863e138553f71fad3a3d9070a871b45ca1b3c5d598156f683c2f0e7",
     "variant": "User-provided JPEG converted to WebP at quality 90; original 2000 x 2000 dimensions and aspect ratio preserved without cropping"
+  },
+  {
+    "name": "jh15-detail-01-overview",
+    "source": "E:/ai-img/JH15/2c525f91759de228dff666d317d1c750.jpg",
+    "sourceSha256": "9e570e90a194d15056986f7c4e69249400d598db83e2bc7b6597c5fc057e0d42",
+    "local": "assets/jh15/detail-01-overview.webp",
+    "variant": "User-provided JPEG converted to WebP at quality 90; original 2000 x 2000 dimensions and aspect ratio preserved without cropping"
+  },
+  {
+    "name": "jh15-detail-02-controls",
+    "source": "E:/ai-img/JH15/7e879ce24ef048a002600e91f098bdbb.jpg",
+    "sourceSha256": "221afdbd49faa29c21a5a461149451812edb2a8529f9177a4f5f372d06850a5f",
+    "local": "assets/jh15/detail-02-controls.webp",
+    "variant": "User-provided JPEG converted to WebP at quality 90; original 2000 x 2000 dimensions and aspect ratio preserved without cropping"
+  },
+  {
+    "name": "jh15-detail-03-front",
+    "source": "E:/ai-img/JH15/c6c765da9a2532d66d29f73aa0bfb5eb.jpg",
+    "sourceSha256": "8591868aeaed93773e8974fe42fbd9548ab343d7b3418d7ec36839b0b6c0cf2e",
+    "local": "assets/jh15/detail-03-front.webp",
+    "variant": "User-provided JPEG converted to WebP at quality 90; original 2000 x 2000 dimensions and aspect ratio preserved without cropping"
   }
 ]

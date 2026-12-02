@@ -1133,7 +1133,12 @@ window.SITE_LOCALES.es = {
         "Modo de descanso y cuatro velocidades de ventilación.",
         "Bloqueo infantil y temporizador de 1–8 horas.",
         "Panel táctil con pantalla digital de PM2.5.",
-        "Indicador luminoso de cuatro colores: rojo, verde, amarillo y azul."
+        "Indicador luminoso de cuatro colores: rojo, verde, amarillo y azul.",
+      ],
+      "detailImageAlts": [
+        "Vista en tres cuartos del purificador de aire para mascotas JH15.",
+        "Primer plano del panel táctil y la pantalla del purificador de aire para mascotas JH15.",
+        "Vista frontal del purificador de aire para mascotas JH15."
       ]
     },
     "cp06": {

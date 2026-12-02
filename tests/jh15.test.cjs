@@ -46,3 +46,30 @@ test('JH15 image is optimized, responsive, and attributed to the supplied source
   assert.ok(source?.source.endsWith('JH15.jpg'));
   assert.match(source?.sourceSha256 || '', /^[a-f0-9]{64}$/);
 });
+
+
+test('JH15 publishes three supplied detail images with ordered bilingual alt text', () => {
+  const product = config.products.find(product => product.id === id);
+  const expected = [
+    ['jh15Detail01', '2c525f91759de228dff666d317d1c750.jpg'],
+    ['jh15Detail02', '7e879ce24ef048a002600e91f098bdbb.jpg'],
+    ['jh15Detail03', 'c6c765da9a2532d66d29f73aa0bfb5eb.jpg'],
+  ];
+  assert.deepEqual(Array.from(product.detailImages), expected.map(([key]) => key));
+  const sources = JSON.parse(fs.readFileSync(path.join(root, 'assets/asset-sources.json'), 'utf8'));
+  const metadata = require('../image-data.js');
+  for (const [index, [key, filename]] of expected.entries()) {
+    const file = config.media[key];
+    assert.equal(file, `assets/jh15/detail-${String(index + 1).padStart(2, '0')}-${['overview', 'controls', 'front'][index]}.webp`);
+    assert.ok(fs.statSync(path.join(root, file)).size > 0, file);
+    assert.deepEqual(Array.from(metadata[file].variants, variant => variant.width), [320, 640, 960, 1280, metadata[file].width]);
+    const source = sources.find(item => item.local === file);
+    assert.equal(source?.source, `E:/ai-img/JH15/${filename}`);
+    assert.match(source?.sourceSha256 || '', /^[a-f0-9]{64}$/);
+  }
+  for (const language of ['en', 'es']) {
+    const alts = locales[language].productText[id].detailImageAlts;
+    assert.equal(alts.length, expected.length);
+    assert.ok(alts.every(alt => typeof alt === 'string' && alt.includes('JH15')));
+  }
+});
