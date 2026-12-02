@@ -1107,6 +1107,35 @@ window.SITE_LOCALES = { en: {
         "Large copper motor, magnetic front-door lock and front-cover safety switch."
       ]
     },
+    "jh15-pet-air-purifier": {
+      "name": "JH15 Pet Air Purifier",
+      "badge": "350 m³/h CADR",
+      "summary": "42 m² · Auto mode · 3-in-1 filter",
+      "description": "The JH15 Pet Air Purifier is designed for pet-owning spaces up to 42 m². Its 350 m³/h CADR, pre-filter, HEPA and activated-carbon filtration, and dust-sensor auto mode support everyday air cleaning.",
+      "specifications": [
+        {"label": "Model", "value": "JH15"},
+        {"label": "CADR (CMH)", "value": "350 m³/h"},
+        {"label": "CADR (CFM)", "value": "205 ft³/min"},
+        {"label": "Coverage area (5 air changes/hour)", "value": "42 m² / 452 ft²"},
+        {"label": "Power input", "value": "DC 24 V"},
+        {"label": "Filter", "value": "Pre-filter + HEPA + carbon filter (3-in-1)"},
+        {"label": "Product dimensions", "value": "312 × 412 × 166 mm"},
+        {"label": "Gift box dimensions", "value": "345 × 445 × 197 mm"},
+        {"label": "Net weight", "value": "4.1 kg"},
+        {"label": "Gross weight", "value": "4.6 kg"},
+        {"label": "Master carton dimensions (3 units)", "value": "575 × 335 × 445 mm"},
+        {"label": "Master carton net weight", "value": "12.3 kg"},
+        {"label": "Master carton gross weight", "value": "14 kg"},
+        {"label": "Noise level", "value": "25–58 dB(A)"}
+      ],
+      "features": [
+        "Automatic mode with a dust sensor.",
+        "Sleep mode and four fan speeds.",
+        "Child lock and a 1–8 hour timer.",
+        "Touch panel with a digital PM2.5 display.",
+        "Four-color indicator light: red, green, yellow and blue."
+      ]
+    },
     "cp06": {
       "name": "CP06 Car Air Purifier",
       "badge": "H13 HEPA",

@@ -286,5 +286,12 @@
     "sourceSha256": "38fdeaf20be19b76e62b4440b000dc822b1d73307cf16f188e9d6e49291e6e95",
     "local": "assets/jh18/detail-08-tuya-app.webp",
     "variant": "User-provided image converted to WebP at quality 90; original 800 x 800 dimensions, aspect ratio and complete artwork preserved without cropping"
+  },
+  {
+    "name": "jh15-pet-air",
+    "local": "assets/jh15-pet-air.webp",
+    "source": "E:/ai-img/宠物空气净化器-JH15.jpg",
+    "sourceSha256": "26db1bae1863e138553f71fad3a3d9070a871b45ca1b3c5d598156f683c2f0e7",
+    "variant": "User-provided JPEG converted to WebP at quality 90; original 2000 x 2000 dimensions and aspect ratio preserved without cropping"
   }
 ]

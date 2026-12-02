@@ -1107,6 +1107,35 @@ window.SITE_LOCALES.es = {
         "Motor grande de cobre, cierre magnético de la puerta frontal e interruptor de seguridad de la cubierta frontal."
       ]
     },
+    "jh15-pet-air-purifier": {
+      "name": "Purificador de aire para mascotas JH15",
+      "badge": "CADR de 350 m³/h",
+      "summary": "42 m² · Modo automático · Filtro 3 en 1",
+      "description": "El purificador de aire para mascotas JH15 está diseñado para espacios de hasta 42 m². Su CADR de 350 m³/h, la filtración con prefiltro, HEPA y carbón activado, y el modo automático con sensor de polvo favorecen la limpieza diaria del aire.",
+      "specifications": [
+        {"label": "Modelo", "value": "JH15"},
+        {"label": "CADR (CMH)", "value": "350 m³/h"},
+        {"label": "CADR (CFM)", "value": "205 ft³/min"},
+        {"label": "Área de cobertura (5 renovaciones/hora)", "value": "42 m² / 452 ft²"},
+        {"label": "Alimentación", "value": "DC 24 V"},
+        {"label": "Filtro", "value": "Prefiltro + HEPA + carbón (3 en 1)"},
+        {"label": "Dimensiones del producto", "value": "312 × 412 × 166 mm"},
+        {"label": "Dimensiones de la caja de regalo", "value": "345 × 445 × 197 mm"},
+        {"label": "Peso neto", "value": "4.1 kg"},
+        {"label": "Peso bruto", "value": "4.6 kg"},
+        {"label": "Dimensiones de la caja máster (3 unidades)", "value": "575 × 335 × 445 mm"},
+        {"label": "Peso neto de la caja máster", "value": "12.3 kg"},
+        {"label": "Peso bruto de la caja máster", "value": "14 kg"},
+        {"label": "Nivel de ruido", "value": "25–58 dB(A)"}
+      ],
+      "features": [
+        "Modo automático con sensor de polvo.",
+        "Modo de descanso y cuatro velocidades de ventilación.",
+        "Bloqueo infantil y temporizador de 1–8 horas.",
+        "Panel táctil con pantalla digital de PM2.5.",
+        "Indicador luminoso de cuatro colores: rojo, verde, amarillo y azul."
+      ]
+    },
     "cp06": {
       "name": "Purificador de aire para coche CP06",
       "badge": "HEPA H13",

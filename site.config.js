@@ -57,6 +57,7 @@ window.SITE_CONFIG = {
     "hd8801": "assets/hd-8801.webp",
     "hd9901": "assets/hd-9901.webp",
     "h13PetAir": "assets/h13-pet-air.webp",
+    "jh15PetAir": "assets/jh15-pet-air.webp",
     "cp06": "assets/cp06.webp",
     "cp05": "assets/cp05.webp",
     "filterH13": "assets/filter-h13.webp",
@@ -251,6 +252,15 @@ window.SITE_CONFIG = {
       "id": "h13-pet-air-purifier",
       "category": "pet-air",
       "image": "h13PetAir",
+      "price": null,
+      "regular": null,
+      "rating": null,
+      "reviews": null
+    },
+    {
+      "id": "jh15-pet-air-purifier",
+      "category": "pet-air",
+      "image": "jh15PetAir",
       "price": null,
       "regular": null,
       "rating": null,
