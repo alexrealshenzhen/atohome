@@ -227,27 +227,27 @@ window.SITE_LOCALES = { en: {
       "questions": [
         {
           "title": "Can I request a sample first?",
-          "answer": "Tell us which model you’d like to evaluate and your delivery country. Ask our team to confirm sample availability, cost, and shipping details before making arrangements.",
+          "answer": "You can request a sample before placing a larger order. Share the model and delivery country, and our team will confirm availability, cost, and shipping before you proceed.",
           "hint": "Model name + delivery country"
         },
         {
           "title": "What is the minimum order quantity?",
-          "answer": "Include the model, estimated quantity, and any customization requirements in your inquiry. Ask our team to confirm the minimum order quantity and pricing for your request.",
+          "answer": "Minimum order quantities and pricing vary by model, order volume, customization, and destination. Share the model, estimated quantity, and project requirements so our team can confirm the terms for your order.",
           "hint": "Model + quantity + project requirements"
         },
         {
           "title": "What can I customize?",
-          "answer": "Share your logo, color, packaging, or function requirements. Confirm which changes are available for your selected model and what they mean for the order before proceeding.",
+          "answer": "Customization options depend on the model and order. Send us your logo, color, packaging, or function requirements, and our team can confirm which options are available for your selected model.",
           "hint": "Selected model + your customization brief"
         },
         {
           "title": "Which certifications are available?",
-          "answer": "Specify the exact model and destination market, then ask for the relevant documents for review. Check that any certification or test report covers the product and configuration you intend to order.",
+          "answer": "Certification and test documentation vary by model and market. Tell us the exact model and destination market to request the relevant documents, then check that they cover the product configuration you plan to order.",
           "hint": "Exact model + destination market"
         },
         {
           "title": "How do I find the right replacement filter?",
-          "answer": "Share the purifier brand and exact model, along with filter dimensions or photos if available. Confirm compatibility with the specific replacement filter before ordering.",
+          "answer": "Filter fit depends on the exact purifier model. Share the brand and model, plus filter dimensions or a photo if available, and confirm compatibility with the specific replacement filter before ordering.",
           "hint": "Purifier model + filter dimensions or photos"
         }
       ],

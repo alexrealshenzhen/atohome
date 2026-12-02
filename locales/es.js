@@ -227,27 +227,27 @@ window.SITE_LOCALES.es = {
       "questions": [
         {
           "title": "¿Puedo solicitar una muestra primero?",
-          "answer": "Indícanos qué modelo te gustaría evaluar y el país de entrega. Consulta con nuestro equipo la disponibilidad de muestras, su coste y los detalles de envío antes de organizarlo.",
+          "answer": "Puedes solicitar una muestra antes de realizar un pedido mayor. Indícanos el modelo y el país de entrega; nuestro equipo confirmará la disponibilidad, el coste y el envío antes de que avances.",
           "hint": "Nombre del modelo + país de entrega"
         },
         {
           "title": "¿Cuál es la cantidad mínima de pedido?",
-          "answer": "Incluye el modelo, la cantidad estimada y los requisitos de personalización en tu consulta. Pide a nuestro equipo que confirme la cantidad mínima y el precio para tu solicitud.",
+          "answer": "La cantidad mínima y el precio varían según el modelo, el volumen del pedido, la personalización y el destino. Comparte el modelo, la cantidad estimada y los requisitos del proyecto para que nuestro equipo confirme las condiciones aplicables.",
           "hint": "Modelo + cantidad + requisitos del proyecto"
         },
         {
           "title": "¿Qué puedo personalizar?",
-          "answer": "Comparte tus requisitos de logotipo, color, embalaje o funciones. Confirma qué cambios son posibles para el modelo elegido y qué implican para el pedido antes de continuar.",
+          "answer": "Las opciones de personalización dependen del modelo y del pedido. Envíanos tus requisitos de logotipo, color, embalaje o funciones; nuestro equipo confirmará qué opciones están disponibles para el modelo elegido.",
           "hint": "Modelo elegido + requisitos de personalización"
         },
         {
           "title": "¿Qué certificaciones están disponibles?",
-          "answer": "Especifica el modelo exacto y el mercado de destino, y solicita la documentación pertinente para revisarla. Comprueba que cada certificado o informe cubra el producto y la configuración que deseas pedir.",
+          "answer": "La disponibilidad y el alcance de certificados e informes de ensayo varían según el modelo y el mercado. Indica el modelo exacto y el mercado de destino para solicitar la documentación pertinente, y comprueba que cubra la configuración que deseas pedir.",
           "hint": "Modelo exacto + mercado de destino"
         },
         {
           "title": "¿Cómo encuentro el filtro de recambio adecuado?",
-          "answer": "Comparte la marca y el modelo exacto del purificador, así como las medidas o fotos del filtro si las tienes. Confirma la compatibilidad con el recambio concreto antes de realizar el pedido.",
+          "answer": "La compatibilidad del filtro depende del modelo exacto del purificador. Comparte la marca y el modelo, además de las medidas o una foto del filtro si la tienes, y confirma que el recambio específico sea compatible antes de comprarlo.",
           "hint": "Modelo del purificador + medidas o fotos del filtro"
         }
       ],
