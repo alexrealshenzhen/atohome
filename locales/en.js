@@ -561,8 +561,8 @@ window.SITE_LOCALES = { en: {
       "copy": "Your cart and favorites stay in this browser. The Stay Informed subscription saves your email in Google Contacts under the atohome Subscribers label when you consent. The footer enquiry sends your reply email and selected request or message to {contactEmail} through Google, and does not add you to the subscriber list. We do not save your email or message in browser storage. To ask about your information or unsubscribe, email {contactEmail}."
     },
     "terms": {
-      "title": "Terms of Use",
-      "copy": "Shenzhen XTS Technology Co.,Ltd.\n\nADD：1-3/F, No.350 Jinlian Road, Tianxin Community, Pingshan Sub-district Office,Pingshan District, Shenzhen City, Guangdong Province, P.R.China\n\nMobile/Wechat/Whatspp：0086-13637463575\nEmail：info.xts.tech@gmail.com"
+      "title": "About this storefront preview.",
+      "copy": "This storefront does not process purchases or accounts. Subscribing to Stay Informed allows {brand} to save your email as a Google contact and send product updates. The footer message form is for product enquiries and does not subscribe you to marketing. You can contact {contactEmail} about your enquiry or subscription."
     }
   },
   "productText": {
