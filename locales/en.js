@@ -82,7 +82,7 @@ window.SITE_LOCALES = { en: {
         {
           "eyebrow": "DESIGNED FOR THE WHOLE HOME",
           "title": "Cleaner air",
-          "title2": "for every friend",
+          "title2": "for everywhere",
           "description": "Double sides & double filter",
           "heroLifestyleImageAlt": "A white air purifier in a bright, pet-friendly living room"
         },
