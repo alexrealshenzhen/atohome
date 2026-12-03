@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "aegis.schema.v0",
+  "baselineRefs": [
+    "README.md; site.config.js; locales/en.js; scripts/build-site.cjs; admin/README.md; google-apps-script/README.md; docs/stories.md; .birdview/review.json"
+  ],
+  "impactStatement": "docs/aegis/work/2026-12-02-levoit-knowledge-base/impact-statement-draft.json",
+  "compatPlan": "仅新增文档与项目上下文，不修改现有页面逻辑、配置数据、素材和发布流程",
+  "retirementPlan": "无旧代码或数据删除；本任务只新增文档资产。",
+  "evidenceBundle": [
+    "docs/aegis/work/2026-12-02-levoit-knowledge-base/evidence-bundle-draft-documentation-diff-check.json",
+    "docs/aegis/work/2026-12-02-levoit-knowledge-base/evidence-bundle-draft-project-source-readback.json"
+  ]
+}

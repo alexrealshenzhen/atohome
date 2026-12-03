@@ -4,7 +4,7 @@ window.SITE_LOCALES.es = {
   "meta": {
     "language": "es",
     "title": "{brand} — Un poco más de bienestar, cada día",
-    "description": "Descubre los purificadores de aire, purificadores para coche, secadores de pelo, filtros y accesorios de {brand}. Productos para tu hogar y tu día a día."
+    "description": "Uno de los fabricantes originales de Shenzhen de purificadores de aire, filtros y secadores de pelo. OEM y ODM disponibles."
   },
   "format": {
     "locale": "es-ES"
@@ -127,13 +127,7 @@ window.SITE_LOCALES.es = {
         "actionAriaLabel2": "Mostrar packs de Navidad",
         "actionAriaLabel3": "Mostrar Black Friday",
         "actionAriaLabel4": "Mostrar colección para mascotas",
-        "actionAriaLabel5": "Mostrar purificador de aire",
-        "playVideoAction": "VER EN ACCIÓN",
-        "playVideoAriaLabel": "Reproducir video de estilo de vida",
-        "pauseVideoAction": "PAUSAR VIDEO",
-        "pauseVideoAriaLabel": "Pausar video de estilo de vida",
-        "videoAriaLabel": "Video de estilo de vida con purificador y mascotas",
-        "videoPlaybackError": "No se pudo reproducir el video. Inténtalo de nuevo."
+        "actionAriaLabel5": "Mostrar purificador de aire"
       }
     },
     "introduction": {

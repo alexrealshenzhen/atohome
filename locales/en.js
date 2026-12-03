@@ -4,7 +4,7 @@ window.SITE_LOCALES = { en: {
   "meta": {
     "language": "en",
     "title": "{brand} — A Little More Comfort, Every Day",
-    "description": "Discover air purifiers, car air purifiers, hair dryers, filters and accessories from {brand}. Explore products for your home and everyday routine."
+    "description": "One of the original manufacturers in Shenzhen for Air purifiers,Filters & Hair Dryers. OEM & ODM available."
   },
   "format": {
     "locale": "en-US"
@@ -127,13 +127,7 @@ window.SITE_LOCALES = { en: {
         "actionAriaLabel2": "Show holiday bundles",
         "actionAriaLabel3": "Show Black Friday",
         "actionAriaLabel4": "Show pet collection",
-        "actionAriaLabel5": "Show air purifier",
-        "playVideoAction": "SEE IT IN ACTION",
-        "playVideoAriaLabel": "Play lifestyle video",
-        "pauseVideoAction": "PAUSE LIFESTYLE FILM",
-        "pauseVideoAriaLabel": "Pause lifestyle video",
-        "videoAriaLabel": "Pet-friendly air purifier lifestyle video",
-        "videoPlaybackError": "The lifestyle video couldn't be played. Please try again."
+        "actionAriaLabel5": "Show air purifier"
       }
     },
     "introduction": {

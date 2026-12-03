@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "aegis.schema.v0",
+  "taskId": "2026-12-02-levoit-knowledge-base",
+  "lastCheckpointRef": "docs/aegis/work/2026-12-02-levoit-knowledge-base/todo-checkpoint-draft.json",
+  "resumeInstruction": "当前文档编制已结束；客户验收时先填验收版本、网址和环境，再执行第 9 节检查。",
+  "knownPartialWork": [
+    "整理源码/页面/构建/后台/服务端脚本等交付文件目录",
+    "盘点 21 个商品、类别、双语内容、58 张主 WebP、165 张响应式派生图及视频字体图标",
+    "形成客户可填写的功能验收、问题整改和签收模板"
+  ],
+  "mustReadBeforeContinuing": [
+    "docs/aegis/work/2026-12-02-levoit-knowledge-base/10-intent.md",
+    "docs/aegis/work/2026-12-02-levoit-knowledge-base/20-checkpoint.md",
+    "docs/aegis/work/2026-12-02-levoit-knowledge-base/todo-checkpoint-draft.json"
+  ],
+  "unsafeToAssume": []
+}

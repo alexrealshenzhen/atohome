@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "aegis.schema.v0",
+  "taskId": "2026-12-02-levoit-knowledge-base",
+  "taskIntentRef": "docs/aegis/work/2026-12-02-levoit-knowledge-base/task-intent-draft.json",
+  "baselineRefs": [
+    "README.md; site.config.js; locales/en.js; assets/asset-sources.json; scripts/build-site.cjs; tests/"
+  ],
+  "scopeStatus": "本切片在原知识库沉淀目标内新增客户验收版资产清单与导航链接，未扩展业务代码。",
+  "compatStatus": "未更改运行时页面、配置、素材或发布脚本；数量以当前源码工作树为准。",
+  "retirementStatus": "无旧实现或数据删除。",
+  "newRiskSignals": [
+    "实际验收版本尚未指定；Google/GitHub 服务、授权及素材权利仍需客户在指定环境确认。"
+  ],
+  "decision": "continue"
+}

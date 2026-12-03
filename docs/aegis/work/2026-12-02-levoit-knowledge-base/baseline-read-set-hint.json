@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "aegis.schema.v0",
+  "candidateDocs": [
+    "README.md; site.config.js; locales/en.js; locales/es.js; scripts/build-site.cjs; admin/README.md; google-apps-script/README.md; docs/stories.md; .birdview/review.json"
+  ],
+  "whyRelevant": "这些文件分别定义项目边界、运行时数据模型、构建发布、后台发布、表单接入、文章系统和现有架构审查结论",
+  "missingAuthority": [
+    "未发现正式 ADR、真实部署凭据和生产级外部服务验收记录"
+  ]
+}

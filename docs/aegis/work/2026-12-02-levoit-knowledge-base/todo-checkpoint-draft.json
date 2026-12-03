@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "aegis.schema.v0",
+  "taskId": "2026-12-02-levoit-knowledge-base",
+  "currentTodo": "已完成：客户验收资产清单已整理并完成路径核验",
+  "completedTodos": [
+    "整理源码/页面/构建/后台/服务端脚本等交付文件目录",
+    "盘点 21 个商品、类别、双语内容、58 张主 WebP、165 张响应式派生图及视频字体图标",
+    "形成客户可填写的功能验收、问题整改和签收模板"
+  ],
+  "activeSlice": "完成客户验收资产清单交付",
+  "evidenceRefs": [
+    "docs/knowledge-base/client-acceptance-asset-register.md",
+    "docs/knowledge-base/README.md",
+    "73 个文档素材引用逐项存在性核验通过"
+  ],
+  "blockedOn": null,
+  "nextStep": "客户指定验收版本/网址后，按清单执行实际浏览器与生产服务验收。",
+  "updatedAt": "2026-12-02"
+}

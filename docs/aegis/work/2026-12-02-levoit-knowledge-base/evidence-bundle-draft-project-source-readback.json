@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "aegis.schema.v0",
+  "artifactKey": "project-source-readback",
+  "type": "source-review",
+  "source": "README.md; site.config.js; locales/en.js; locales/es.js; scripts/build-site.cjs; admin/README.md; google-apps-script/README.md; docs/stories.md; .github/workflows/pages.yml; .birdview/review.json",
+  "summary": "核实静态站边界、21 个商品、5 个类别、双语结构、文章生成、外部表单与后台发布边界。",
+  "verifier": "逐文件读取并用 Node vm 汇总当前共享配置数据；未调用生产服务。"
+}

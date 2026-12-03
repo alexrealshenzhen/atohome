@@ -17,7 +17,7 @@
     "name": "black-friday",
     "local": "assets/black-friday.webp",
     "source": "E:/ai-img/black-friday.png",
-    "sourceSha256": "f743d96b140c06f8fb45d6e6b36e3569e2694ae2c61f2635ca23923c17c71172",
+    "sourceSha256": "801d0ef9611c52f47eb56e57febb89c1a235dd58db27aaefd8598d6a5641d2bc",
     "variant": "User-provided PNG converted to WebP at quality 90; original 1536 x 1024 dimensions and aspect ratio preserved without cropping"
   },
   {
@@ -314,5 +314,12 @@
     "sourceSha256": "8591868aeaed93773e8974fe42fbd9548ab343d7b3418d7ec36839b0b6c0cf2e",
     "local": "assets/jh15/detail-03-front.webp",
     "variant": "User-provided JPEG converted to WebP at quality 90; original 2000 x 2000 dimensions and aspect ratio preserved without cropping"
+  },
+  {
+    "name": "hd-8820",
+    "source": "E:/ai-img/吹风筒-HD8820.jpg",
+    "sourceSha256": "57c1d40a5eb693a79d130df6db517a6a97c1157396f4dd240c40512608a8ba26",
+    "local": "assets/hd-8820.webp",
+    "variant": "User-provided .jpg file (PNG-encoded) converted to WebP at quality 90; original 1254 x 1254 dimensions and aspect ratio preserved without cropping"
   }
 ]

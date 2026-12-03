@@ -49,13 +49,19 @@ python -m http.server 4173 --directory _site
 
 `image-data.js` 记录本地图片的实际尺寸与响应式候选文件，由 `scripts/prepare-images.py` 自动生成；缩小后的 WebP 位于 `assets/responsive/`。页面构建和动态切图共用 `image-assets.js`，同步设置 `width`、`height`、`srcset` 与适合展示位置的 `sizes`，首屏预加载与移动端 `<picture>` 使用一致的候选集。
 
-首页仅预加载当前 Hero 图片；其他幻灯片在悬停、键盘聚焦、手动切换时按需加载，自动轮播则在切换前 2 秒预热下一张图片。
-
 新增或替换本地图片后，先运行 `python scripts/prepare-images.py`（需要 Pillow），再运行 `node scripts/build-site.cjs`。源图、生成的 WebP 和 `image-data.js` 应一并发布；构建会检查源图指纹与候选文件，缺失或过期时明确报错。外部图片地址沿用原地址，不套用本地图的候选集。
 
 ## 部署
 
 推送至 `main` 后，由 GitHub Actions 自动部署到 GitHub Pages。工作流仅发布页面、配置、脚本、样式和素材，使用 GitHub 自动提供的令牌，无需额外部署密钥。
+
+### Vercel 内容后台
+
+后台位于 `admin/`，可直接在 Vercel 导入此仓库并使用根目录部署，访问 `/admin/`。它读取现有的 `site.config.js`、`locales/en.js` 和 `locales/es.js`，修改后可以导出配置文件，或在后台填写 GitHub owner、仓库、分支和 fine-grained token，通过 Git Data API 创建单个 commit。该 commit 会触发现有 `.github/workflows/pages.yml`，自动发布 GitHub Pages。Token 只保存在当前浏览器，不会写入仓库、配置文件或备份。
+
+日常配置使用分组表单，商品规格逐行编辑；完整 JSON 备份导入位于“导出与发布 → 专家工具”。字段校验失败会阻止保存弹窗、导出和提交，导入成功前会下载当前草稿备份。使用方式见 [后台说明](admin/README.md)。
+
+Vercel 使用仓库根目录的 `vercel.json`；后台是纯静态文件，不需要环境变量、数据库或构建命令。建议给 GitHub token 只授予目标仓库的 Contents Read and write 权限；若需要后台读取 Actions 运行状态，再增加 Actions Read-only。
 
 仓库 Pages 来源使用 **GitHub Actions**；自定义域名为 `atohome.cn`，由仓库 Pages 设置及 `CNAME` 共同维护。更换域名时需同时更新域名解析。
 

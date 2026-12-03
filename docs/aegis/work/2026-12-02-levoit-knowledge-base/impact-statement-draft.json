@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "aegis.schema.v0",
+  "affectedLayers": [
+    "knowledge-base"
+  ],
+  "owners": [
+    "docs/knowledge-base and CONTEXT.md"
+  ],
+  "invariants": [
+    "三份运行时发布源及其稳定 ID、双语键、占位符、媒体引用和构建清单必须保持一致"
+  ],
+  "compatBoundary": "仅新增文档与项目上下文，不修改现有页面逻辑、配置数据、素材和发布流程",
+  "nonGoals": [
+    "不重构 admin 发布耦合，不重新部署 Google Apps Script，不替换素材，不提交或回退当前工作树改动"
+  ]
+}

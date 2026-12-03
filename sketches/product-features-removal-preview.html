@@ -1,0 +1,23 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product detail · Features section removed</title>
+<style>
+html,body{margin:0;min-height:100%;background:#fff;overflow:hidden}iframe{display:block;width:100%;height:100vh;border:0}
+</style>
+</head>
+<body>
+<iframe id="preview" title="Product detail page preview after removing Features section" src="../../_site/index.html#product/jh06-pro?from=air"></iframe>
+<script>
+const frame=document.querySelector('#preview');
+frame.addEventListener('load',()=>setTimeout(()=>{
+  const doc=frame.contentDocument;
+  const style=doc.createElement('style');
+  style.textContent='#product-features{display:none!important}';
+  doc.head.append(style);
+},700));
+</script>
+</body>
+</html>

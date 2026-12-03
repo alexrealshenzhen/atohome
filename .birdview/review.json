@@ -1,0 +1,488 @@
+{
+  "schemaVersion": "3",
+  "project": "levoit-clone",
+  "revision": "2026-12-01-atohome-admin-architecture-review-2",
+  "sourceRevision": "ee4caec40e9062a70aedf5415c39bced7e75fa72",
+  "workingTree": {
+    "dirty": [
+      "README.md",
+      ".birdview/review.json",
+      ".birdview/review.html",
+      "admin/index.html",
+      "admin/admin.js",
+      "admin/admin.css",
+      "admin/config-model.js",
+      "admin/README.md",
+      "vercel.json",
+      "tests/config-editor.test.cjs"
+    ]
+  },
+  "baseline": "以本轮检查时的 Atohome 后台实现为准。此前“分组表单、独立校验、JSON 专家入口”方案已落地；审查剩余的编辑器草稿、配置序列化和 GitHub 发布职责。保持静态 Vercel 后台、三份运行时发布源及现有 Pages 工作流边界。",
+  "sources": [
+    {
+      "path": "README.md",
+      "kind": "doc"
+    },
+    {
+      "path": "admin/README.md",
+      "kind": "doc"
+    },
+    {
+      "path": "vercel.json",
+      "kind": "doc"
+    },
+    {
+      "path": ".github/workflows/pages.yml",
+      "kind": "doc"
+    }
+  ],
+  "scope": "评估 admin 配置编辑器的职责边界、校验与草稿所有权、三文件序列化、GitHub Data API 发布及 Actions 状态查询。",
+  "gaps": [
+    "仓库没有正式 ADR 或配置领域术语表；本轮使用 README、后台说明和当前源码作为基线。",
+    "后台源码、配置编辑测试和说明文档目前为未提交工作树内容；评审引用按本次检查的文件版本核对。",
+    "没有真实目标仓库令牌；发布协议由本地 Chromium 测试模拟 GitHub API 验证，未验证线上权限或 Actions 结果。",
+    "表单与校验已按现有代码实现；尚无字段频繁变更造成维护返工的证据，不将缺少统一 schema 注册表单独判为问题。"
+  ],
+  "language": "zh",
+  "recommendation": {
+    "candidate": "github-publish-seam",
+    "reason": "字段编辑和配置校验边界已建立；剩余证据最充分的职责接缝是将 GitHub 提交及 Actions 查询从页面 DOM 控制器隔离。"
+  },
+  "verdict": {
+    "grade": "needs-work",
+    "headline": "字段编辑已落地，发布传输仍耦合",
+    "reasons": [
+      {
+        "text": "分组表单、独立字段校验和 JSON 专家入口已覆盖原编辑缺口，三份运行时配置仍是发布源。"
+      },
+      {
+        "text": "admin.js 同时持有本机草稿、文件序列化、Git Data API 与 Actions 轮询；发布传输只能通过页面集成流程测试。",
+        "candidates": [
+          "github-publish-seam"
+        ]
+      }
+    ]
+  },
+  "candidates": [
+    {
+      "id": "github-publish-seam",
+      "title": "让 GitHub 发布传输独立可测",
+      "lede": "字段化编辑和无 DOM 校验已落地；Git Data API 请求和 Actions 状态查询仍由页面控制器直接管理。",
+      "impact": "发布顺序、API 错误和部署状态与页面状态耦合，难以在不启动后台的情况下单独验证或定位传输问题。",
+      "strength": "worth-exploring",
+      "dependency": "ports-adapters",
+      "modules": [],
+      "before": {
+        "caption": "页面闭包需要同时理解配置、浏览器存储和 GitHub 传输细节。",
+        "nodes": [
+          {
+            "id": "content-operator",
+            "label": "内容维护者",
+            "kind": "caller",
+            "row": 0,
+            "column": 1,
+            "modules": [],
+            "evidence": []
+          },
+          {
+            "id": "admin-controller",
+            "label": "admin.js 页面控制器",
+            "kind": "module",
+            "row": 1,
+            "column": 1,
+            "modules": [],
+            "evidence": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "id": "draft-storage",
+            "label": "浏览器草稿与令牌",
+            "kind": "module",
+            "row": 2,
+            "column": 0,
+            "modules": [],
+            "evidence": [
+              1,
+              10
+            ]
+          },
+          {
+            "id": "config-model",
+            "label": "配置校验模型",
+            "kind": "module",
+            "row": 2,
+            "column": 1,
+            "modules": [],
+            "evidence": [
+              6
+            ]
+          },
+          {
+            "id": "runtime-config",
+            "label": "三份运行时配置",
+            "kind": "module",
+            "row": 3,
+            "column": 0,
+            "modules": [],
+            "evidence": [
+              2,
+              9
+            ]
+          },
+          {
+            "id": "github-api",
+            "label": "GitHub Data API",
+            "kind": "external",
+            "row": 2,
+            "column": 2,
+            "modules": [],
+            "evidence": [
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "id": "pages-workflow",
+            "label": "GitHub Pages Actions",
+            "kind": "external",
+            "row": 3,
+            "column": 2,
+            "modules": [],
+            "evidence": [
+              8
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "from": "content-operator",
+            "to": "admin-controller",
+            "label": "编辑／提交"
+          },
+          {
+            "from": "admin-controller",
+            "to": "draft-storage",
+            "label": "恢复／保存草稿"
+          },
+          {
+            "from": "admin-controller",
+            "to": "config-model",
+            "label": "校验字段"
+          },
+          {
+            "from": "admin-controller",
+            "to": "runtime-config",
+            "label": "生成配置文件"
+          },
+          {
+            "from": "admin-controller",
+            "to": "github-api",
+            "label": "直接提交／查询"
+          },
+          {
+            "from": "github-api",
+            "to": "pages-workflow",
+            "label": "提交触发部署"
+          }
+        ]
+      },
+      "after": {
+        "caption": "后台协调器调用无 DOM 的 Publisher；配置源与 Pages 部署边界保持不变。",
+        "nodes": [
+          {
+            "id": "content-operator",
+            "label": "内容维护者",
+            "kind": "caller",
+            "row": 0,
+            "column": 1,
+            "modules": [],
+            "evidence": []
+          },
+          {
+            "id": "admin-ui",
+            "label": "后台视图与流程",
+            "kind": "deep",
+            "row": 1,
+            "column": 1,
+            "modules": [],
+            "evidence": [],
+            "absorbs": [
+              "admin-controller"
+            ]
+          },
+          {
+            "id": "config-model",
+            "label": "配置校验模型",
+            "kind": "module",
+            "row": 2,
+            "column": 0,
+            "modules": [],
+            "evidence": [
+              6
+            ]
+          },
+          {
+            "id": "runtime-config",
+            "label": "三份运行时配置",
+            "kind": "module",
+            "row": 3,
+            "column": 0,
+            "modules": [],
+            "evidence": [
+              9
+            ]
+          },
+          {
+            "id": "github-publisher",
+            "label": "GitHub Publisher 适配器",
+            "kind": "module",
+            "row": 2,
+            "column": 2,
+            "modules": [],
+            "evidence": []
+          },
+          {
+            "id": "github-api",
+            "label": "GitHub Data API",
+            "kind": "external",
+            "row": 3,
+            "column": 2,
+            "modules": [],
+            "evidence": [
+              3,
+              4
+            ]
+          },
+          {
+            "id": "pages-workflow",
+            "label": "GitHub Pages Actions",
+            "kind": "external",
+            "row": 4,
+            "column": 2,
+            "modules": [],
+            "evidence": [
+              8
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "from": "content-operator",
+            "to": "admin-ui",
+            "label": "编辑／发布"
+          },
+          {
+            "from": "admin-ui",
+            "to": "config-model",
+            "label": "验证草稿"
+          },
+          {
+            "from": "admin-ui",
+            "to": "runtime-config",
+            "label": "生成三份文件"
+          },
+          {
+            "from": "admin-ui",
+            "to": "github-publisher",
+            "label": "提交文件／查状态"
+          },
+          {
+            "from": "github-publisher",
+            "to": "github-api",
+            "label": "处理请求／错误"
+          },
+          {
+            "from": "github-api",
+            "to": "pages-workflow",
+            "label": "提交触发部署"
+          }
+        ],
+        "seams": [
+          {
+            "label": "GitHub 与部署状态",
+            "below": "github-publisher"
+          }
+        ]
+      },
+      "findings": [
+        {
+          "id": "f-publish-leak",
+          "kind": "leak",
+          "note": "发布传输泄漏",
+          "detail": "页面控制器自己设置认证头、拼装 ref/blob/tree/commit 请求，并轮询 Actions；视图代码必须知道 API 顺序和响应字段。",
+          "targets": [
+            "admin-controller",
+            "github-api"
+          ],
+          "evidence": [
+            3,
+            4,
+            5
+          ],
+          "confidence": "observed"
+        }
+      ],
+      "callerKnowledge": {
+        "before": [
+          "理解 Git 提交顺序",
+          "处理 Actions 状态",
+          "知道 Token 与草稿位置"
+        ],
+        "after": [
+          "编辑并校验内容",
+          "提交并看部署结果"
+        ]
+      },
+      "solution": "抽出无 DOM 的 GitHub Publisher，集中 Git Data API 原子提交和 Actions 查询；admin.js 继续编排页面流程、传入已校验的三份文件并展示状态。",
+      "deletionTest": {
+        "verdict": "narrow",
+        "text": "从页面控制器删除 GitHub URL、认证请求和提交／轮询顺序；表单、配置校验、草稿格式和 Pages 工作流留在现有边界。"
+      },
+      "wins": [
+        {
+          "kind": "locality",
+          "text": "GitHub API 请求和 Actions 响应解释集中在一处。"
+        },
+        {
+          "kind": "testability",
+          "text": "通过注入 fetch，在无 DOM 环境验证 ref/blob/tree/commit/ref 顺序。"
+        },
+        {
+          "kind": "seam",
+          "text": "页面控制器依赖发布接口，不需知道 GitHub 路径和响应结构。"
+        }
+      ],
+      "verification": [
+        "无 DOM 单元测试验证原子提交顺序、认证头和各阶段 API 失败处理。",
+        "独立测试 Actions 无运行记录、运行中、完成和查询失败状态。",
+        "保留浏览器集成检查：三文件导出、Token 不进入配置文件、提交状态反馈。"
+      ],
+      "boundaries": [
+        "后台保持纯静态 Vercel 前端，不新增服务端、数据库或运行依赖。",
+        "site.config.js 与 locales/en.js、locales/es.js 仍是唯一运行时发布源。",
+        "单个 Git commit、GitHub Actions 和 Pages 工作流不变。",
+        "config-model.js 继续负责字段校验；草稿和 Token 继续在当前浏览器。"
+      ],
+      "cost": "中等：新增一个无 DOM Publisher 模块和针对 Git 协议的单元测试；现有三文件与 Pages 兼容边界无需迁移。",
+      "evidence": [
+        {
+          "path": "admin/admin.js",
+          "lines": {
+            "start": 35,
+            "end": 45
+          },
+          "symbol": "state, DRAFT",
+          "quote": "  const state = {config:copy(originConfig), locales:{en:copy(originLocales.en),es:copy(originLocales.es)}, language:'en', view:'dashboard', filter:'all', query:'', page:1, dirty:false, saved:null};\n  const model = window.ConfigEditorModel.create({config:originConfig,locales:originLocales});\n  const titles = {dashboard:'总览',products:'商品与分类',home:'首页内容',content:'双语文案',media:'媒体与画廊',settings:'站点设置',publish:'导出与发布'};\n  const DRAFT = 'atohome-admin-draft-v2', GITHUB = 'atohome-admin-github-v2';\n  let toastTimer, pollTimer, publishing=false;\n  function toast(message, error = false) { const el=$('#toast');el.textContent=message;el.className='toast is-visible'+(error?' toast-error':'');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.className='toast',3600); }\n  function setPath(object,path,value) { const parts=path.split('.'),last=parts.pop();if(parts.concat(last).some(key=>['__proto__','prototype','constructor'].includes(key)))throw new Error('不支持的字段路径');let parent=object;for(const key of parts){if(!parent[key]||typeof parent[key]!=='object')parent[key]={};parent=parent[key]}parent[last]=value; }\n  function fieldLabel(key) {return fieldLabels[key]||String(key).replace(/([A-Z])/g,' $1').replace(/[-_]/g,' ').replace(/^./,c=>c.toUpperCase())}\n  function pathLabel(path) {const key=path.split('.').filter(part=>!/^\\d+$/.test(part)).pop()||path;return fieldLabels[key]||groupLabels[key]||fieldLabel(key)}\n  function pathValue(object,path) {return path.split('.').reduce((value,key)=>value?.[key],object)}\n  function escapePath(path) {return path.replace(/\\\\/g,'\\\\\\\\').replace(/\"/g,'\\\\\"')}",
+          "note": "页面闭包持有配置副本、视图状态和草稿／令牌键。"
+        },
+        {
+          "path": "admin/admin.js",
+          "lines": {
+            "start": 46,
+            "end": 54
+          },
+          "symbol": "remember, load, tokenSettings",
+          "quote": "  function removePath(object,path) { const parts=path.split('.'),last=parts.pop();const parent=parts.reduce((value,key)=>value?.[key],object);if(parent)delete parent[last]; }\n  function imageUrl(value) { if(!window.ConfigEditorModel.address(value))return '';return /^(https?:|\\/)/i.test(value)?value:'../'+value.replace(/^\\.?\\//,''); }\n  function category(id,lang=state.language) { return state.locales[lang]?.categories?.[id]||id; }\n  function product(id) { return state.config.products.find(item=>item.id===id); }\n  function featured() { return (state.config.featuredProducts||[]).map(product).filter(Boolean); }\n  function remember() { try { const saved=new Date().toISOString();localStorage.setItem(DRAFT,JSON.stringify({config:state.config,locales:state.locales,saved,dirty:state.dirty}));state.saved=saved;return true; } catch { toast('本地存储不可用，请立即下载备份。',true);return false; } }\n  function dirty(message='尚有未发布的草稿') { state.dirty=true;const saved=remember();const el=$('#draft-state');if(el){el.classList.add('is-dirty');el.querySelector('span:last-child').textContent=message}$('#nav-draft-dot').hidden=false;$('#sidebar-save-time').textContent=saved?'已自动保存在此浏览器':'保存失败，请下载备份'; }\n  function clean() { state.dirty=false;$('#draft-state').classList.remove('is-dirty');$('#draft-state').querySelector('span:last-child').textContent='已同步';$('#nav-draft-dot').hidden=true; }\n  function load() { try {const raw=localStorage.getItem(DRAFT);if(!raw)return;const d=JSON.parse(raw);if(!model.canRestore(d)){toast('本机草稿结构无效，原草稿保留。请在专家工具中下载恢复后修正。',true);return}state.config=d.config;state.locales=d.locales;state.saved=d.saved;state.dirty=d.dirty!==false;if(state.dirty)toast('已恢复本机保存的未发布修改。')}catch{toast('本机草稿无法读取，未删除原始数据。',true)} }",
+          "note": "草稿与发布令牌直接读写浏览器 localStorage。"
+        },
+        {
+          "path": "admin/admin.js",
+          "lines": {
+            "start": 58,
+            "end": 59
+          },
+          "symbol": "source, files",
+          "quote": "  function source(name) {if(name==='site.config.js')return \"'use strict';\\n\\nwindow.SITE_CONFIG = \"+stringify(state.config)+\";\\n\\nwindow.SITE_CONFIG.inquiry.endpoint = window.SITE_CONFIG.newsletter.endpoint;\\n\";const lang=name==='locales/en.js'?'en':'es';return lang==='en'?\"'use strict';\\n\\nwindow.SITE_LOCALES = { en: \"+stringify(state.locales.en)+\" };\\n\":\"'use strict';\\n\\nwindow.SITE_LOCALES.es = \"+stringify(state.locales.es)+\";\\n\"}\n  function files() {return [['site.config.js',source('site.config.js')],['locales/en.js',source('locales/en.js')],['locales/es.js',source('locales/es.js')]]}",
+          "note": "页面控制器将状态序列化为三份运行时文件。"
+        },
+        {
+          "path": "admin/admin.js",
+          "lines": {
+            "start": 281,
+            "end": 285
+          },
+          "symbol": "githubFetch, testGithub",
+          "quote": "  async function githubFetch(settings,endpoint,options={}) {const headers=Object.assign({'Accept':'application/vnd.github+json','Authorization':'Bearer '+settings.token,'X-GitHub-Api-Version':'2022-11-28'},options.headers||{});return fetch('https://api.github.com'+endpoint,Object.assign({},options,{headers}))}\n  function ghFromForm() {const settings=tokenSettings();$$('[data-gh]').forEach(input=>settings[input.dataset.gh]=input.value.trim());return settings}\n  async function testGithub() {const settings=ghFromForm();if(!settings.owner||!settings.repo||!settings.branch||!settings.token)return toast('owner、repo、branch 和 token 都要填写。',true);toast('正在检查 GitHub 仓库连接…');try{const response=await githubFetch(settings,'/repos/'+encodeURIComponent(settings.owner)+'/'+encodeURIComponent(settings.repo));if(!response.ok)throw new Error(await response.text());const repo=await response.json();if(!saveToken(settings))return;toast('连接成功：'+repo.full_name+' · 当前仓库分支 '+(repo.default_branch||settings.branch));render('settings')}catch(error){toast('连接失败：'+error.message.slice(0,120),true)}}\n  async function githubJson(settings,endpoint,options={}) {const response=await githubFetch(settings,endpoint,Object.assign({headers:{'Content-Type':'application/json'}},options));if(!response.ok)throw new Error(await response.text());return response.json()}\n  function utf8Base64(value) {let binary='';new TextEncoder().encode(value).forEach(byte=>binary+=String.fromCharCode(byte));return btoa(binary)}",
+          "note": "页面控制器直接设置认证头并调用 GitHub API。"
+        },
+        {
+          "path": "admin/admin.js",
+          "lines": {
+            "start": 286,
+            "end": 295
+          },
+          "symbol": "commitAtomic",
+          "quote": "  async function commitAtomic(settings,message,entries=files()) {\n    const repo='/repos/'+encodeURIComponent(settings.owner)+'/'+encodeURIComponent(settings.repo);\n    const ref=await githubJson(settings,repo+'/git/ref/heads/'+encodeURIComponent(settings.branch));\n    const parent=ref.object.sha;\n    const commit=await githubJson(settings,repo+'/git/commits/'+parent);\n    const blobs=[];\n    for(const [path,content] of entries) blobs.push({path,mode:'100644',type:'blob',sha:(await githubJson(settings,repo+'/git/blobs',{method:'POST',body:JSON.stringify({content:utf8Base64(content),encoding:'base64'})})).sha});\n    const tree=await githubJson(settings,repo+'/git/trees',{method:'POST',body:JSON.stringify({base_tree:commit.tree.sha,tree:blobs})});\n    const next=await githubJson(settings,repo+'/git/commits',{method:'POST',body:JSON.stringify({message,tree:tree.sha,parents:[parent]})});\n    return githubJson(settings,repo+'/git/refs/heads/'+encodeURIComponent(settings.branch),{method:'PATCH',body:JSON.stringify({sha:next.sha,force:false})});",
+          "note": "页面控制器实现 Git Data API 的原子提交顺序。"
+        },
+        {
+          "path": "admin/admin.js",
+          "lines": {
+            "start": 297,
+            "end": 314
+          },
+          "symbol": "commit, pollActions",
+          "quote": "  async function commit() {\n    if(publishing||!validateSnapshot())return;\n    const settings=tokenSettings();\n    if(!settings.owner||!settings.repo||!settings.branch||!settings.token)return toast('先在站点设置中连接 GitHub。',true);\n    const message=$('#commit-message')?.value.trim()||'content: update storefront configuration';\n    if(!confirm('将把三份配置文件作为一个 commit 提交到 '+settings.owner+'/'+settings.repo+'@'+settings.branch+'，继续吗？'))return;\n    const entries=files();publishing=true;toast('正在创建 GitHub 原子提交…');\n    try{\n      await commitAtomic(settings,message,entries);\n      const unchanged=JSON.stringify(entries)===JSON.stringify(files());\n      if(unchanged)clean();\n      remember();render('publish');\n      toast(unchanged?'配置已提交。':'配置已提交；提交期间的新修改仍保留在草稿。');\n      pollActions(settings);\n    }catch(error){toast('提交失败：'+error.message.slice(0,160),true)}\n    finally{publishing=false}\n  }\n  async function pollActions(settings) {clearTimeout(pollTimer);const target=$('#deployment-status');if(!target)return;target.textContent='正在查询 GitHub Actions 最新运行状态…';try{const response=await githubFetch(settings,'/repos/'+encodeURIComponent(settings.owner)+'/'+encodeURIComponent(settings.repo)+'/actions/runs?branch='+encodeURIComponent(settings.branch)+'&per_page=1');if(!response.ok)throw new Error(await response.text());const data=await response.json(),run=data.workflow_runs?.[0];if(!run){target.textContent='已提交；尚未读到 Actions 运行记录。请稍后刷新 GitHub。';return}target.innerHTML='最近一次 Actions：<strong>'+safe(run.status==='completed'?run.conclusion||'完成中':run.status)+'</strong> · <a href=\"'+safe(run.html_url)+'\" target=\"_blank\" rel=\"noopener\">打开 GitHub 查看</a>';if(run.status!=='completed')pollTimer=setTimeout(()=>pollActions(settings),7000)}catch(error){target.textContent='提交成功，但暂时无法读取 Actions 状态：'+error.message.slice(0,100)}}",
+          "note": "提交确认、用户反馈和 Actions 状态轮询都由页面闭包处理。"
+        },
+        {
+          "path": "admin/config-model.js",
+          "lines": {
+            "start": 40,
+            "end": 55
+          },
+          "symbol": "create, fieldError",
+          "quote": "  function create(baseline) {\n    function fieldError(path, value, template = get(baseline, path)) {\n      if (typeof template === 'string') {\n        if (typeof value !== 'string') return '请填写文字。';\n        if (template.trim() && !value.trim()) return '此项不能为空。';\n        // Existing runtime placeholders are part of the field contract. The\n        // global placeholders remain available even when a newer baseline\n        // removed them from a particular sentence, which keeps old drafts\n        // editable without allowing arbitrary template expressions.\n        const allowed = [...new Set([...allowedPlaceholders(path), ...tokenNames(template)])];\n        const valueNames = [...new Set(tokenNames(value))];\n        const required = [...new Set(tokenNames(template))];\n        const unknown = valueNames.filter(name => !allowed.includes(name));\n        const missing = required.filter(name => !valueNames.includes(name));\n        if (unknown.length) return '不支持占位符：' + placeholderLabel(unknown) + '。可用占位符：' + placeholderLabel(allowed) + '。';\n        if (missing.length) return '请保留原有占位符：' + placeholderLabel(missing) + '。';",
+          "note": "字段与结构校验已由独立、无 DOM 的配置模型负责。"
+        },
+        {
+          "path": "artifacts/verify-config-editor.cjs",
+          "lines": {
+            "start": 141,
+            "end": 160
+          },
+          "symbol": "mockGitHubSingleCommit",
+          "quote": "  // GitHub is completely mocked; no repository or workflow is modified.\n  await page.evaluate(()=>localStorage.setItem('atohome-admin-github-v2',JSON.stringify({owner:'test',repo:'test',branch:'main',token:'test-only-not-a-real-token'})));\n  await context.route('https://api.github.com/**',async route=>{\n    const req=route.request(),url=new URL(req.url()),body=req.postDataJSON();requests.push({path:url.pathname,method:req.method(),body});\n    let result={};\n    if(url.pathname.endsWith('/git/ref/heads/main'))result={object:{sha:'parent'}};\n    else if(url.pathname.endsWith('/git/commits/parent'))result={tree:{sha:'base-tree'}};\n    else if(url.pathname.endsWith('/git/blobs'))result={sha:'blob-'+requests.length};\n    else if(url.pathname.endsWith('/git/trees'))result={sha:'new-tree'};\n    else if(url.pathname.endsWith('/git/commits'))result={sha:'new-commit'};\n    else if(url.pathname.endsWith('/actions/runs'))result={workflow_runs:[]};\n    await route.fulfill({contentType:'application/json',body:JSON.stringify(result)});\n  });\n  await nav('publish');await page.locator('[data-action=\"commit\"]').first().click();await page.waitForFunction(()=>document.querySelector('#deployment-status').textContent.includes('尚未读到'));\n  const blobs=requests.filter(req=>req.path.endsWith('/git/blobs'));assert.equal(blobs.length,3);\n  for(const blob of blobs)assert.equal(Buffer.from(blob.body.content,'base64').toString('utf8').includes('test-only-not-a-real-token'),false);\n  assert.equal(requests.filter(req=>req.method==='PATCH').length,1);\n  assert.deepEqual(requests.find(req=>req.path.endsWith('/git/trees')).body.tree.map(entry=>entry.path),['site.config.js','locales/en.js','locales/es.js']);\n  await page.reload();assert.equal(await page.locator('#draft-state').innerText(),'已同步');\n  checks.push({mockGitHubSingleCommit:true,tokenAbsentFromPublishedFiles:true,cleanDraftSurvivesReload:true});",
+          "note": "发布顺序目前在 Chromium 流程中通过模拟 GitHub API 验证。"
+        },
+        {
+          "path": ".github/workflows/pages.yml",
+          "lines": {
+            "start": 1,
+            "end": 15
+          },
+          "symbol": "deploy concurrency",
+          "quote": "name: Deploy atohome to GitHub Pages\n\non:\n  push:\n    branches: [main]\n  workflow_dispatch:\n\npermissions:\n  contents: read\n  pages: write\n  id-token: write\n\nconcurrency:\n  group: pages\n  cancel-in-progress: false",
+          "note": "Pages 工作流及部署权限仍由仓库定义。"
+        },
+        {
+          "path": "site.config.js",
+          "lines": {
+            "start": 1,
+            "end": 4
+          },
+          "symbol": "SITE_CONFIG",
+          "quote": "'use strict';\n\n// Shared product, media and service data. Localized text lives in locales/.\nwindow.SITE_CONFIG = {",
+          "note": "共享运行时配置仍是唯一发布源之一。"
+        },
+        {
+          "path": "admin/README.md",
+          "lines": {
+            "start": 13,
+            "end": 21
+          },
+          "symbol": "admin boundaries",
+          "quote": "GitHub token 只存在当前浏览器的 localStorage，不会进入配置文件、备份或提交。建议使用 fine-grained token，仅授予目标仓库的 Contents Read and write 权限；如果要读取 Actions 部署状态，再增加 Actions Read-only。发布使用 Git Data API，把三个文件写入一个原子 commit，再触发一次 Pages 工作流。\n\n后台不提供服务端账号和数据库；草稿保存在当前浏览器，跨设备协作使用 JSON 或 GitHub commit。\n\n普通编辑路径按页面、语言、商品、媒体和服务分组。商品规格使用可增删的名称／内容行；保存、导出和提交共用字段校验，检查必填项、URL、稳定 ID、媒体引用、双语列表和占位符。错误显示在字段旁，校验失败不替换草稿。画廊保留现有 9 张图片、3–5 段视频和两个技术图片位置。\n\n完整 JSON 位于“导出与发布 → 专家工具”。导入会先校验 `config`、`locales.en` 和 `locales.es`，拒绝凭证、危险对象键和不兼容结构，通过后先下载当前草稿备份。结构有效但尚有字段错误的本机草稿可在刷新后恢复修正；无法读取的原始草稿也可在专家工具中下载。\n\n运行 `node --test tests/*.test.cjs` 验证配置契约及现有站点回归。浏览器验收记录在本机忽略目录 `artifacts/config-editor/`。",
+          "note": "后台静态托管，草稿与 Token 留在浏览器。"
+        }
+      ]
+    }
+  ]
+}

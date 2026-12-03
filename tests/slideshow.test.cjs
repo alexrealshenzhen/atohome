@@ -7,7 +7,7 @@ const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('the new lifestyle slide leads the carousel and uses a custom video toggle', () => {
+test('the new lifestyle slide leads the carousel with an accessible, control-free background video', () => {
   const html = read('index.html');
   const images = [...html.matchAll(/<img\b[^>]*class="hero-image"[^>]*>/g)].map(match => match[0]);
   assert.equal(images.length, 5);
@@ -23,13 +23,16 @@ test('the new lifestyle slide leads the carousel and uses a custom video toggle'
   const video = html.match(/<video\b[^>]*id="hero-video"[^>]*>/)?.[0];
   assert.ok(video);
   assert.match(video, /\bpreload="none"/);
+  assert.match(video, /\bmuted=""/);
+  assert.match(video, /\bloop=""/);
+  assert.match(video, /\baria-hidden="true"/);
   assert.doesNotMatch(video, /(?:^|\s)controls(?:\s|=|>)/);
-  assert.match(html, /id="hero-video-toggle"/);
+  assert.doesNotMatch(html, /hero-video-toggle|hero-video-status/);
   assert.match(html, /data-goto="4"/);
   assert.match(read('styles.css'), /flex-direction:column/);
 });
 
-function runSlideshow() {
+function runSlideshow(prefersReducedMotion = false) {
   const configWindow = {};
   vm.runInNewContext(read('site.config.js'), {window: configWindow});
   const assets = require('../image-assets.js');
@@ -60,6 +63,7 @@ function runSlideshow() {
   const slides = keys.map((key, index) => {
     const lazy = index > 0;
     const image = element('IMG', lazy ? {heroImage: key} : {}, lazy ? {} : {src: configWindow.SITE_CONFIG.media[key]});
+    image.hidden = false;
     const mobileSource = index === 1 ? element('SOURCE', {heroMobileImage: 'holidayMobile'}, {sizes: '100vw'}) : null;
     const slide = element('DIV');
     slide.querySelector = selector => (selector === '[data-hero-image]' && lazy) || (selector === '[data-hero-mobile-image]' && mobileSource) || (selector === '.hero-image' && index === 0) ? selector === '[data-hero-mobile-image]' ? mobileSource : image : null;
@@ -69,11 +73,6 @@ function runSlideshow() {
   });
   const dots = slides.map((_, index) => element('BUTTON', {goto: String(index)}));
   const pauseButton = element('BUTTON');
-  const videoLabel = element('SPAN');
-  const videoIcon = element('SPAN');
-  const videoToggle = element('BUTTON');
-  videoToggle.querySelector = selector => selector === '.hero-video-label' ? videoLabel : selector === '.hero-video-icon' ? videoIcon : null;
-  const videoStatus = element('SPAN');
   const videoListeners = new Map();
   const heroVideo = {
     paused: true,
@@ -81,7 +80,7 @@ function runSlideshow() {
     currentTime: 0,
     addEventListener(type, listener) { videoListeners.set(type, listener); },
     dispatch(type) { videoListeners.get(type)?.(); },
-    async play() { this.paused = false; this.dispatch('play'); },
+    async play() { this.paused = false; this.dispatch('play'); this.dispatch('playing'); },
     pause() { if (!this.paused) { this.paused = true; this.dispatch('pause'); } },
   };
   const hero = element('SECTION');
@@ -97,8 +96,6 @@ function runSlideshow() {
       if (selector === '.hero') return hero;
       if (selector === '#slide-pause') return pauseButton;
       if (selector === '#hero-video') return heroVideo;
-      if (selector === '#hero-video-toggle') return videoToggle;
-      if (selector === '#hero-video-status') return videoStatus;
       if (selector === '#current-slide') return currentLabel;
       return null;
     },
@@ -109,7 +106,7 @@ function runSlideshow() {
       read(key) { return key.startsWith('media.') ? configWindow.SITE_CONFIG.media[key.slice(6)] : key; },
     },
     AtohomeImages: assets,
-    matchMedia: () => ({matches: false, addEventListener() {}}),
+    matchMedia: () => ({matches: prefersReducedMotion, addEventListener() {}}),
     addEventListener(type, listener) { listeners.set(type, listener); },
   };
   const context = vm.createContext({
@@ -122,7 +119,7 @@ function runSlideshow() {
     clearTimeout(id) {timeouts.delete(id);},
   });
   vm.runInContext(read('slideshow.js'), context);
-  return {slides, dots, currentLabel, intervals, timeouts, heroVideo, videoToggle};
+  return {slides, dots, currentLabel, intervals, timeouts, heroVideo};
 }
 
 test('initial loading, manual changes and the automatic preload request only needed hero images', () => {
@@ -166,18 +163,25 @@ test('initial loading, manual changes and the automatic preload request only nee
   assert.ok([...timeouts.values()].some(timer => timer.delay === 6000));
 });
 
-test('playing the first-slide video pauses auto-rotation and leaving the slide resets to its poster', async () => {
-  const {dots, intervals, heroVideo, videoToggle, slides} = runSlideshow();
+test('the first-slide video auto-plays without pausing the carousel and stops when leaving the slide', () => {
+  const {dots, intervals, heroVideo, slides} = runSlideshow();
 
-  await videoToggle.dispatch('click');
   assert.equal(heroVideo.paused, false);
   assert.equal(heroVideo.hidden, false);
   assert.equal(slides[0].image.hidden, true);
-  assert.equal(intervals.size, 0);
+  assert.equal(intervals.size, 1);
 
   dots[1].dispatch('click');
   assert.equal(heroVideo.paused, true);
   assert.equal(heroVideo.currentTime, 0);
+  assert.equal(heroVideo.hidden, true);
+  assert.equal(slides[0].image.hidden, false);
+});
+
+test('reduced-motion preference keeps the lifestyle poster static', () => {
+  const {heroVideo, slides} = runSlideshow(true);
+
+  assert.equal(heroVideo.paused, true);
   assert.equal(heroVideo.hidden, true);
   assert.equal(slides[0].image.hidden, false);
 });

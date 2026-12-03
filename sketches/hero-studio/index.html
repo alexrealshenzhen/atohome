@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hero preview — White studio</title>
+  <style>
+    @font-face{font-family:Gilroy;src:url('../../assets/gilroy-regular.woff2') format('woff2');font-weight:400;font-display:swap}
+    @font-face{font-family:Gilroy;src:url('../../assets/gilroy-semibold.woff2') format('woff2');font-weight:600;font-display:swap}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:Gilroy,Arial,sans-serif;color:#064952;background:#fff;-webkit-font-smoothing:antialiased}
+    .hero{height:min(880px,100svh);min-height:700px;position:relative;overflow:hidden;background:#f8f9f6;isolation:isolate}
+    .poster{position:absolute;z-index:-1;right:0;top:0;width:62%;height:100%;object-fit:contain;object-position:right center}
+    .hero-video{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;background:#102e32}
+    .hero-video[hidden]{display:none}
+    .site-header{position:absolute;z-index:4;top:42px;left:4.6%;right:4.6%;height:74px;padding:0 28px;border-radius:16px;background:#123d42d9;backdrop-filter:blur(18px);display:flex;align-items:center;gap:38px;color:#fff}
+    .brand{width:150px;height:44px;object-fit:contain;object-position:left center;filter:brightness(0) invert(1)}
+    nav{display:flex;align-items:center;gap:27px;margin:auto;font-size:13px;letter-spacing:.02em;color:#ffffffeb}
+    .header-actions{display:flex;align-items:center;gap:20px;font-size:12px;letter-spacing:.08em}.mobile-menu{display:none}
+    .hero-copy{position:absolute;left:max(7%,calc((100vw - 1300px)/2));top:49%;transform:translateY(-43%);width:min(520px,40vw);z-index:2}
+    .hero-copy h1{max-width:510px;font-size:clamp(58px,6.25vw,90px);font-weight:600;line-height:.98;letter-spacing:-.055em;text-wrap:balance}
+    .hero-copy p{margin-top:24px;color:#335e62;font-size:22px;letter-spacing:.01em}
+    .play-button{margin-top:36px;min-height:54px;padding:0 23px;border:0;border-radius:3px;background:#064952;color:#fff;display:inline-flex;align-items:center;gap:14px;font:600 12px Gilroy,Arial,sans-serif;letter-spacing:.14em;cursor:pointer;transition:transform .2s,background .2s}
+    .play-button:hover{transform:translateY(-2px);background:#0a626c}
+    .play-icon{width:24px;height:24px;border:1px solid #ffffff90;border-radius:50%;display:grid;place-items:center}
+    .play-icon:after{content:'';margin-left:2px;border-top:4px solid transparent;border-bottom:4px solid transparent;border-left:6px solid #fff}
+    .hero-bottom{position:absolute;z-index:3;left:4.6%;right:4.6%;bottom:30px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;color:#064952}
+    .caption{font-size:11px;letter-spacing:.08em;opacity:.72}
+    .controls{display:flex;align-items:center;gap:9px}
+    .dot{width:21px;height:3px;background:#06495242}.dot.active{width:36px;background:#064952}
+    .slide-number{text-align:right;font-size:11px;letter-spacing:.12em}
+    @media(max-width:780px){
+      .hero{height:calc(100svh - 34px);min-height:720px}
+      .site-header{top:30px;left:16px;right:16px;height:62px;padding:0 17px;gap:12px;border-radius:13px}
+      .brand{width:112px;height:38px}nav{display:none}.header-actions{margin-left:auto;gap:16px;font-size:10px}.header-actions .search,.header-actions .heart,.header-actions .bag{display:none}.mobile-menu{display:inline}
+      .poster{width:100%;height:58%;top:auto;bottom:0;object-position:center bottom}
+      .hero-copy{left:25px;right:25px;top:155px;transform:none;width:auto}
+      .hero-copy h1{font-size:clamp(46px,12vw,62px);max-width:390px}
+      .hero-copy p{font-size:17px;margin-top:14px}
+      .play-button{margin-top:21px;min-height:46px;font-size:10px;padding:0 16px}
+      .hero-bottom{left:25px;right:25px;bottom:22px;grid-template-columns:1fr auto}
+      .caption{display:none}.controls{justify-self:start}.slide-number{justify-self:end}
+    }
+  </style>
+</head>
+<body>
+  <main class="hero" aria-label="First carousel slide preview">
+    <header class="site-header">
+      <img class="brand" src="../../assets/atohome-logo-light.svg" alt="atohome">
+      <nav aria-label="Main navigation"><span>Air Purifiers</span><span>Pet Air</span><span>Car Air</span><span>Hair Dryers</span><span>Filters</span></nav>
+      <div class="header-actions"><span>EN⌄</span><span class="search">SEARCH</span><span class="heart">♡</span><span class="bag">▢</span><span class="mobile-menu">MENU ☰</span></div>
+    </header>
+    <img class="poster" src="file:///E:/ai-img/%E8%BD%AE%E6%92%AD%E4%B8%BB%E5%9B%BE.jpg" alt="White air purifier poster">
+    <video class="hero-video" controls playsinline preload="none" poster="file:///E:/ai-img/%E8%BD%AE%E6%92%AD%E4%B8%BB%E5%9B%BE.jpg" hidden>
+      <source src="file:///E:/ai-img/viedo/1641_raw.mp4" type="video/mp4">
+    </video>
+    <section class="hero-copy">
+      <h1>Clear air everywhere</h1>
+      <p>Double sides &amp; Double filter</p>
+      <button class="play-button" type="button"><span class="play-icon" aria-hidden="true"></span>SEE IT IN ACTION</button>
+    </section>
+    <div class="hero-bottom" aria-hidden="true"><span class="caption">Made for the moments at home.</span><div class="controls"><span class="dot active"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span>Ⅱ</span></div><span class="slide-number">01 / 04</span></div>
+  </main>
+  <script>
+    const button=document.querySelector('.play-button');
+    const video=document.querySelector('.hero-video');
+    button.addEventListener('click',async()=>{document.querySelector('.poster').hidden=true;video.hidden=false;button.hidden=true;try{await video.play()}catch{video.controls=true;button.hidden=false}});
+  </script>
+</body>
+</html>

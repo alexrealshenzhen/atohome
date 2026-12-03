@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#42616b">
+  <title>Carousel design — Online-like full-bleed hero</title>
+  <style>
+    @font-face{font-family:Gilroy;src:url('../../../assets/gilroy-regular.woff2') format('woff2');font-weight:400;font-display:swap}
+    @font-face{font-family:Gilroy;src:url('../../../assets/gilroy-semibold.woff2') format('woff2');font-weight:600;font-display:swap}
+    :root{font-family:Gilroy,"Segoe UI",Arial,sans-serif;color:#fff;background:#f4f2ec;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+    *{box-sizing:border-box}html,body{margin:0}button,a{font:inherit;color:inherit}button{cursor:pointer}
+    .announcement{height:40px;position:relative;z-index:5;display:flex;align-items:center;justify-content:center;gap:28px;background:#a7c3ec;color:#183b62;font-size:12px;letter-spacing:.02em}.announcement a{text-underline-offset:3px;font-weight:600}
+    .hero{position:relative;height:min(830px,calc(100vw * .548));min-height:640px;isolation:isolate;overflow:hidden;background:#65766f;border-radius:0 0 20px 20px}
+    .hero-slide{position:absolute;inset:0;overflow:hidden}.hero-image,.hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center}.hero-image{filter:brightness(.88)}.hero-video{z-index:0;background:#65766f}.hero-video[hidden],.hero-image[hidden]{display:none}
+    .hero-slide:after{position:absolute;inset:0;z-index:1;content:"";pointer-events:none;background:linear-gradient(90deg,rgba(23,57,66,.82) 0%,rgba(23,57,66,.56) 31%,rgba(23,57,66,.12) 62%,transparent 100%),linear-gradient(0deg,rgba(18,44,51,.56) 0%,transparent 38%)}
+    .site-header{position:absolute;z-index:4;top:24px;left:4.2%;right:4.2%;height:74px;display:flex;align-items:center;gap:34px;padding:0 25px;border:1px solid rgba(255,255,255,.2);border-radius:15px;background:rgba(25,58,62,.68);backdrop-filter:blur(18px);box-shadow:0 8px 28px rgba(22,45,50,.18)}
+    .logo{display:flex;flex-shrink:0;align-items:center;width:106px;height:46px}.logo img{width:100%;height:100%;object-fit:contain}.desktop-nav{display:flex;align-items:center;gap:clamp(12px,1.7vw,25px);margin-inline:auto;white-space:nowrap;font-size:13px;font-weight:600}.header-actions{display:flex;align-items:center;gap:18px;white-space:nowrap;font-size:12px}.search{padding:8px 10px;border-left:1px solid rgba(255,255,255,.27);color:rgba(255,255,255,.86)}.icon-action{display:grid;width:34px;height:34px;place-items:center;font-size:21px}.menu-button{display:none;width:38px;height:38px;place-items:center;border:1px solid rgba(255,255,255,.45);border-radius:50%;background:rgba(255,255,255,.06);font-size:17px}
+    .hero-content{position:absolute;z-index:2;top:50%;left:max(5.3%,calc((100vw - 1310px)/2));width:min(520px,43vw);transform:translateY(-42%);pointer-events:none}.eyebrow{display:block;margin-bottom:18px;color:#eff8f8;font-size:12px;font-weight:600;letter-spacing:.16em}.hero-content h1{max-width:520px;margin:0;font-size:clamp(56px,5.2vw,82px);font-weight:400;line-height:.99;letter-spacing:-.055em;text-wrap:balance}.hero-content p{margin:20px 0 28px;color:#edf6f6;font-size:clamp(16px,1.45vw,20px);line-height:1.45}.play-button{pointer-events:auto;display:inline-flex;min-height:48px;align-items:center;gap:12px;padding:0 19px;border:1px solid rgba(255,255,255,.72);border-radius:9px;background:rgba(255,255,255,.92);color:#183b40;font-size:12px;font-weight:600;letter-spacing:.08em;transition:background .18s,transform .18s}.play-button:hover{transform:translateY(-1px);background:#fff}.play-button:focus-visible,.menu-button:focus-visible,.announcement a:focus-visible{outline:3px solid #80e3cd;outline-offset:4px}.play-symbol{display:grid;width:21px;height:21px;place-items:center;border:1px solid rgba(23,66,70,.65);border-radius:50%;font-size:10px;line-height:1}
+    .hero-bottom{position:absolute;z-index:3;right:4.6%;bottom:23px;left:4.6%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:40px;pointer-events:none}.hero-caption{color:#fff;font-size:11px;letter-spacing:.06em;opacity:.9}.slider-controls{display:flex;align-items:center;gap:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:rgba(24,54,60,.4);backdrop-filter:blur(10px);pointer-events:auto}.slide-dot{position:relative;display:grid;width:22px;height:30px;place-items:center;padding:0;border:0;background:transparent}.slide-dot:before{width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.68);content:""}.slide-dot.is-active{width:30px}.slide-dot.is-active:before{width:24px;height:6px;border-radius:9px;background:#a7c3ec}.slide-number{justify-self:end;color:rgba(255,255,255,.72);font-size:11px;letter-spacing:.15em}.slide-number b{color:#fff;font-weight:600}
+    @media(max-width:1000px) and (min-width:701px){.hero{height:min(820px,calc(100vw * .91));min-height:690px}.hero-image,.hero-video{object-position:62% center}.site-header{top:18px;left:3%;right:3%;height:66px;padding-inline:18px;gap:16px}.desktop-nav{display:none}.menu-button{display:grid}.header-actions{margin-left:auto;gap:14px}.search{margin-left:auto}.hero-content{left:29px;width:min(470px,54vw);transform:translateY(-35%)}.hero-content h1{font-size:clamp(48px,6.8vw,66px)}.hero-content p{font-size:17px}.hero-bottom{right:22px;bottom:19px;left:22px}}
+    @media(max-width:700px){.announcement{height:34px;gap:11px;padding-inline:10px;font-size:10px}.hero{height:calc(100svh - 34px);min-height:730px;max-height:920px;border-radius:0 0 18px 18px;background:#f4f2ec}.hero-slide{display:block;background:linear-gradient(180deg,#d8d5cc 0%,#e7e4da 58%,#f4f2ec 78%,#f4f2ec 100%)}.hero-image,.hero-video{position:absolute;top:0;right:0;bottom:auto;left:0;width:100%;height:65%;aspect-ratio:auto;object-fit:cover;object-position:88% center;background:transparent;filter:none;-webkit-mask-image:linear-gradient(to bottom,#000 92%,transparent 100%);mask-image:linear-gradient(to bottom,#000 92%,transparent 100%)}.hero-slide:after{inset:0;background:linear-gradient(180deg,rgba(23,57,66,.22) 0%,rgba(23,57,66,.06) 14%,transparent 25%,transparent 57%,rgba(244,242,236,.42) 67%,rgba(244,242,236,.88) 77%,#f4f2ec 88%)}.site-header{top:15px;right:13px;left:13px;height:57px;padding-inline:12px;border-radius:12px}.logo,.logo img{width:88px}.logo img{height:39px}.desktop-nav,.search,.icon-action{display:none}.header-actions{margin-left:auto}.menu-button{display:grid;width:35px;height:35px}.hero-content{top:61%;right:22px;bottom:auto;left:22px;display:flex;flex-direction:column;align-items:flex-start;gap:10px;width:auto;max-width:350px;transform:none;color:#163e42}.eyebrow{margin:0;color:#597477;font-size:9px;letter-spacing:.14em}.hero-content h1{max-width:340px;margin:0;color:#163e42;font-size:clamp(40px,10.8vw,51px);line-height:1.01;letter-spacing:-.05em}.hero-content p{margin:0;color:#536a6c;font-size:14px}.play-button{min-height:42px;padding-inline:14px;border-color:#fff;background:rgba(255,255,255,.96);font-size:10px}.hero-bottom{right:17px;bottom:14px;left:17px;grid-template-columns:1fr auto 1fr;min-height:35px}.hero-caption{display:none}.slider-controls{grid-column:2;justify-self:center;gap:2px;padding:1px 7px;background:rgba(116,133,137,.68);border-color:rgba(255,255,255,.25)}.slide-dot{width:20px;height:29px}.slide-dot.is-active{width:26px}.slide-number{grid-column:3;grid-row:1;color:#52696b;font-size:9px}.slide-number b{color:#183d40}}
+    @media(max-width:360px){.hero-content{left:20px;right:20px;bottom:auto}.hero-content h1{font-size:38px}.eyebrow{font-size:8px}}
+    @media(prefers-reduced-motion:reduce){*,*::before{transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <div class="announcement"><span>Fresh air starts at home</span><a href="#shop">Explore atohome</a></div>
+  <main class="hero" aria-label="Featured carousel design preview">
+    <header class="site-header"><a class="logo" href="#" aria-label="atohome home"><img src="../../../assets/atohome-logo-light.svg" alt="atohome"></a><nav class="desktop-nav" aria-label="Main navigation"><a href="#air">Air Purifiers</a><a href="#pet">Pet Air</a><a href="#car">Car Air</a><a href="#hair">Hair Dryers</a><a href="#filters">Filters</a><a href="#explore">Explore⌄</a></nav><div class="header-actions"><button class="menu-button" type="button" aria-label="Open menu">☰</button><span>EN⌄</span><span class="search">⌕&nbsp; Search</span><button class="icon-action" type="button" aria-label="Account">♙</button><button class="icon-action" type="button" aria-label="Shopping bag">▢</button></div></header>
+    <section class="hero-slide" aria-label="Pet-friendly air purifier carousel slide">
+      <img class="hero-image" src="assets/pet-lifestyle-1672x941.webp" alt="A white air purifier in a bright living room with a dog and cat">
+      <video class="hero-video" playsinline muted preload="metadata" poster="assets/pet-lifestyle-1672x941.webp" hidden aria-label="Pet-friendly air purifier lifestyle video"><source src="file:///E:/ai-img/viedo/1641_raw.mp4" type="video/mp4"></video>
+      <div class="hero-content"><span class="eyebrow">DESIGNED FOR THE WHOLE HOME</span><h1>Cleaner air<br>for every friend</h1><p>Double sides &amp; double filter</p><button class="play-button" type="button" aria-label="Play lifestyle film"><span class="play-symbol" aria-hidden="true">▶</span><span class="play-label">SEE IT IN ACTION</span></button></div>
+    </section>
+    <div class="hero-bottom" aria-label="Carousel position, slide 1 of 4"><span class="hero-caption">Made for the moments at home.</span><div class="slider-controls" aria-hidden="true"><span class="slide-dot is-active"></span><span class="slide-dot"></span><span class="slide-dot"></span><span class="slide-dot"></span></div><span class="slide-number"><b>01</b> / 04</span></div>
+  </main>
+  <script>
+    const image = document.querySelector('.hero-image');
+    const video = document.querySelector('.hero-video');
+    const button = document.querySelector('.play-button');
+    const label = document.querySelector('.play-label');
+    const symbol = document.querySelector('.play-symbol');
+    function setPlaying(playing){
+      button.setAttribute('aria-label', playing ? 'Pause lifestyle film' : 'Play lifestyle film');
+      label.textContent = playing ? 'PAUSE LIFESTYLE FILM' : 'SEE IT IN ACTION';
+      symbol.textContent = playing ? 'Ⅱ' : '▶';
+    }
+    button.addEventListener('click', async () => {
+      if (!video.hidden && !video.paused) { video.pause(); return; }
+      image.hidden = true; video.hidden = false;
+      try { await video.play(); }
+      catch (error) { console.error('Lifestyle video playback failed:', error.name); image.hidden = false; video.hidden = true; setPlaying(false); }
+    });
+    video.addEventListener('play', () => setPlaying(true));
+    video.addEventListener('pause', () => setPlaying(false));
+    video.addEventListener('ended', () => { video.currentTime = 0; image.hidden = false; video.hidden = true; setPlaying(false); });
+  </script>
+</body>
+</html>

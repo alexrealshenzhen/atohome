@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "aegis.schema.v0",
+  "artifactKey": "client-acceptance-asset-register",
+  "type": "documentation-review",
+  "source": "docs/knowledge-base/client-acceptance-asset-register.md; docs/knowledge-base/README.md",
+  "summary": "新增详细客户验收资产清单，涵盖当前交付文件、功能、商品、素材、构建边界、排除项及签收模板。",
+  "verifier": "自定义只读核验：73 个行内素材引用均存在，Markdown 本地链接有效，文本无尾随空格且不含服务端点 ID 或本机源路径。"
+}

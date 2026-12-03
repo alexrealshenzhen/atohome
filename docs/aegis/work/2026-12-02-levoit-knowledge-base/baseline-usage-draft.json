@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "aegis.schema.v0",
+  "taskId": "2026-12-02-levoit-knowledge-base",
+  "requiredBaselineRefs": [
+    "README.md",
+    "site.config.js",
+    "locales/en.js",
+    "locales/es.js",
+    "scripts/build-site.cjs",
+    "admin/README.md",
+    "google-apps-script/README.md",
+    "docs/stories.md",
+    ".birdview/review.json"
+  ],
+  "deliveredContextRefs": [],
+  "acknowledgedBeforePlanRefs": [
+    "README.md",
+    "site.config.js",
+    "locales/en.js",
+    "locales/es.js",
+    "scripts/build-site.cjs",
+    "admin/README.md",
+    "google-apps-script/README.md",
+    "docs/stories.md",
+    ".birdview/review.json"
+  ],
+  "citedInPlanRefs": [
+    "README.md",
+    "site.config.js",
+    "locales/en.js",
+    "locales/es.js",
+    "scripts/build-site.cjs",
+    "admin/README.md",
+    "google-apps-script/README.md",
+    "docs/stories.md",
+    ".birdview/review.json"
+  ],
+  "missingRefs": [],
+  "decision": "continue"
+}
