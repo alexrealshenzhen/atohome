@@ -129,7 +129,7 @@ window.SITE_LOCALES = { en: {
         "actionAriaLabel5": "Show air purifier",
         "playVideoAction": "SEE IT IN ACTION",
         "playVideoAriaLabel": "Play lifestyle video",
-        "pauseVideoAction": "PAUSE LIFESTYLE FILM",
+        "pauseVideoAction": "PAUSE",
         "pauseVideoAriaLabel": "Pause lifestyle video",
         "videoPlaybackError": "The lifestyle video couldn't be played. Please try again."
       }

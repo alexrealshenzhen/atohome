@@ -31,7 +31,7 @@ test('the lifestyle slide keeps its video control while removing the bottom caro
   assert.match(html, /id="hero-video-status"/);
   assert.doesNotMatch(html, /slide-pause/);
   assert.match(read('locales/en.js'), /"playVideoAction":\s*"SEE IT IN ACTION"/);
-  assert.match(read('locales/en.js'), /"pauseVideoAction":\s*"PAUSE LIFESTYLE FILM"/);
+  assert.match(read('locales/en.js'), /"pauseVideoAction":\s*"PAUSE"/);
   assert.match(html, /data-goto="4"/);
   assert.match(read('styles.css'), /flex-direction:column/);
 });
