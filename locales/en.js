@@ -355,7 +355,7 @@ window.SITE_LOCALES = { en: {
         }
       ],
       "legal": {
-        "note": "© 2026 {brand}. Independent website recreation.",
+        "note": "Copyright © 2026 Atohome.",
         "label": "English"
       },
       "inquiry": {

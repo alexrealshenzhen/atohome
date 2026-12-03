@@ -355,7 +355,7 @@ window.SITE_LOCALES.es = {
         }
       ],
       "legal": {
-        "note": "© 2026 {brand}. Recreación independiente del sitio web.",
+        "note": "Copyright © 2026 Atohome.",
         "label": "Español"
       },
       "inquiry": {
