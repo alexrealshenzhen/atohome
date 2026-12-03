@@ -4,12 +4,16 @@
   const text = (key, values) => window.StoreI18n.format(window.StoreI18n.read(key), values);
   const slides = [...document.querySelectorAll('.hero-slide')];
   const dots = [...document.querySelectorAll('[data-goto]')];
-  const pauseButton = document.querySelector('#slide-pause');
   const heroVideo = document.querySelector('#hero-video');
   const heroImage = slides[0].querySelector('.hero-image');
+  const videoToggle = document.querySelector('#hero-video-toggle');
+  const videoLabel = videoToggle.querySelector('.hero-video-label');
+  const videoIcon = videoToggle.querySelector('.hero-video-icon');
+  const videoStatus = document.querySelector('#hero-video-status');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let currentSlide = 0;
   let userPaused = reducedMotion.matches;
+  let videoPlaybackError = false;
   let slideTimer;
   let preloadTimer;
 
@@ -65,10 +69,12 @@
     preloadTimer = setTimeout(() => loadSlideImage(currentSlide + 1), 6000);
   }
 
-  function updatePauseButton() {
-    pauseButton.setAttribute('aria-label', text(userPaused ? 'ui.slideshow.playLabel' : 'ui.slideshow.pauseLabel'));
-    pauseButton.setAttribute('aria-pressed', String(userPaused));
-    pauseButton.querySelector('span').textContent = text(userPaused ? 'ui.slideshow.playSymbol' : 'ui.slideshow.pauseSymbol');
+  function updateVideoButton(playing) {
+    const key = playing ? 'pauseVideo' : 'playVideo';
+    videoToggle.setAttribute('aria-label', text(`copy.hero.controls.${key}AriaLabel`));
+    videoLabel.textContent = text(`copy.hero.controls.${key}Action`);
+    videoIcon.textContent = playing ? 'Ⅱ' : '▶';
+    videoStatus.textContent = videoPlaybackError ? text('copy.hero.controls.videoPlaybackError') : '';
   }
 
   function resetHeroVideo() {
@@ -76,11 +82,15 @@
     heroVideo.currentTime = 0;
     heroVideo.hidden = true;
     heroImage.hidden = false;
+    videoPlaybackError = false;
+    updateVideoButton(false);
   }
 
   function restoreHeroImage(error) {
     heroVideo.hidden = true;
     heroImage.hidden = false;
+    videoPlaybackError = Boolean(error);
+    updateVideoButton(false);
     if (error) console.error('Lifestyle video playback failed:', error.name);
   }
 
@@ -100,16 +110,28 @@
       scheduleSlide();
     });
   });
-  pauseButton.addEventListener('click', () => {
-    userPaused = !userPaused;
-    updatePauseButton();
-    scheduleSlide();
+  videoToggle.addEventListener('click', async () => {
+    if (!heroVideo.paused) {
+      heroVideo.pause();
+      return;
+    }
+    heroImage.hidden = true;
+    heroVideo.hidden = false;
+    videoPlaybackError = false;
+    updateVideoButton(false);
+    try { await heroVideo.play(); }
+    catch (error) { restoreHeroImage(error); }
+  });
+  heroVideo.addEventListener('play', () => {
+    videoPlaybackError = false;
+    updateVideoButton(true);
   });
   heroVideo.addEventListener('playing', () => {if (currentSlide === 0) heroImage.hidden = true;});
-  heroVideo.addEventListener('error', () => restoreHeroImage());
+  heroVideo.addEventListener('pause', () => updateVideoButton(false));
+  heroVideo.addEventListener('ended', resetHeroVideo);
+  heroVideo.addEventListener('error', () => restoreHeroImage(heroVideo.error || new Error('Media error')));
   reducedMotion.addEventListener('change', event => {
     userPaused = event.matches;
-    updatePauseButton();
     if (event.matches) resetHeroVideo();
     else if (currentSlide === 0) startHeroVideo();
     scheduleSlide();
@@ -118,7 +140,7 @@
   document.querySelector('.hero').addEventListener('focusin', clearSlideTimers);
   document.querySelector('.hero').addEventListener('focusout', () => setTimeout(scheduleSlide, 0));
   new MutationObserver(scheduleSlide).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['open'] });
-  updatePauseButton();
+  updateVideoButton(!heroVideo.paused);
 
   let touchStartX = 0;
   let touchStartY = 0;
@@ -137,5 +159,5 @@
 
   showSlide(0);
   scheduleSlide();
-  window.addEventListener('site-language-change', () => {showSlide(currentSlide); updatePauseButton();});
+  window.addEventListener('site-language-change', () => {showSlide(currentSlide); updateVideoButton(!heroVideo.paused);});
 })();

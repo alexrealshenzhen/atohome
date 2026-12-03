@@ -7,7 +7,7 @@ const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('the new lifestyle slide leads the carousel with an accessible, control-free background video', () => {
+test('the lifestyle slide keeps its video control while removing the bottom carousel pause button', () => {
   const html = read('index.html');
   const images = [...html.matchAll(/<img\b[^>]*class="hero-image"[^>]*>/g)].map(match => match[0]);
   assert.equal(images.length, 5);
@@ -27,7 +27,11 @@ test('the new lifestyle slide leads the carousel with an accessible, control-fre
   assert.match(video, /\bloop=""/);
   assert.match(video, /\baria-hidden="true"/);
   assert.doesNotMatch(video, /(?:^|\s)controls(?:\s|=|>)/);
-  assert.doesNotMatch(html, /hero-video-toggle|hero-video-status/);
+  assert.match(html, /id="hero-video-toggle"/);
+  assert.match(html, /id="hero-video-status"/);
+  assert.doesNotMatch(html, /slide-pause/);
+  assert.match(read('locales/en.js'), /"playVideoAction":\s*"SEE IT IN ACTION"/);
+  assert.match(read('locales/en.js'), /"pauseVideoAction":\s*"PAUSE LIFESTYLE FILM"/);
   assert.match(html, /data-goto="4"/);
   assert.match(read('styles.css'), /flex-direction:column/);
 });
@@ -72,7 +76,11 @@ function runSlideshow(prefersReducedMotion = false) {
     return slide;
   });
   const dots = slides.map((_, index) => element('BUTTON', {goto: String(index)}));
-  const pauseButton = element('BUTTON');
+  const videoLabel = element('SPAN');
+  const videoIcon = element('SPAN');
+  const videoToggle = element('BUTTON');
+  videoToggle.querySelector = selector => selector === '.hero-video-label' ? videoLabel : selector === '.hero-video-icon' ? videoIcon : null;
+  const videoStatus = element('SPAN');
   const videoListeners = new Map();
   const heroVideo = {
     paused: true,
@@ -94,8 +102,9 @@ function runSlideshow(prefersReducedMotion = false) {
     querySelectorAll(selector) { return selector === '.hero-slide' ? slides : dots; },
     querySelector(selector) {
       if (selector === '.hero') return hero;
-      if (selector === '#slide-pause') return pauseButton;
       if (selector === '#hero-video') return heroVideo;
+      if (selector === '#hero-video-toggle') return videoToggle;
+      if (selector === '#hero-video-status') return videoStatus;
       if (selector === '#current-slide') return currentLabel;
       return null;
     },
@@ -119,7 +128,7 @@ function runSlideshow(prefersReducedMotion = false) {
     clearTimeout(id) {timeouts.delete(id);},
   });
   vm.runInContext(read('slideshow.js'), context);
-  return {slides, dots, currentLabel, intervals, timeouts, heroVideo};
+  return {slides, dots, currentLabel, intervals, timeouts, heroVideo, videoToggle, videoLabel, videoIcon};
 }
 
 test('initial loading, manual changes and the automatic preload request only needed hero images', () => {
@@ -163,13 +172,21 @@ test('initial loading, manual changes and the automatic preload request only nee
   assert.ok([...timeouts.values()].some(timer => timer.delay === 6000));
 });
 
-test('the first-slide video auto-plays without pausing the carousel and stops when leaving the slide', () => {
-  const {dots, intervals, heroVideo, slides} = runSlideshow();
+test('the first-slide video auto-plays, can be paused, and stops when leaving the slide', () => {
+  const {dots, intervals, heroVideo, videoToggle, videoIcon, slides} = runSlideshow();
 
   assert.equal(heroVideo.paused, false);
   assert.equal(heroVideo.hidden, false);
   assert.equal(slides[0].image.hidden, true);
   assert.equal(intervals.size, 1);
+  assert.equal(videoIcon.textContent, 'Ⅱ');
+
+  videoToggle.dispatch('click');
+  assert.equal(heroVideo.paused, true);
+  assert.equal(videoIcon.textContent, '▶');
+  videoToggle.dispatch('click');
+  assert.equal(heroVideo.paused, false);
+  assert.equal(videoIcon.textContent, 'Ⅱ');
 
   dots[1].dispatch('click');
   assert.equal(heroVideo.paused, true);

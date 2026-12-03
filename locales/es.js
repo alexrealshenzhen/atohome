@@ -126,7 +126,12 @@ window.SITE_LOCALES.es = {
         "actionAriaLabel2": "Mostrar packs de Navidad",
         "actionAriaLabel3": "Mostrar Black Friday",
         "actionAriaLabel4": "Mostrar colección para mascotas",
-        "actionAriaLabel5": "Mostrar purificador de aire"
+        "actionAriaLabel5": "Mostrar purificador de aire",
+        "playVideoAction": "VER EN ACCIÓN",
+        "playVideoAriaLabel": "Reproducir video de estilo de vida",
+        "pauseVideoAction": "PAUSAR VIDEO",
+        "pauseVideoAriaLabel": "Pausar video de estilo de vida",
+        "videoPlaybackError": "No se pudo reproducir el video. Inténtalo de nuevo."
       }
     },
     "introduction": {
