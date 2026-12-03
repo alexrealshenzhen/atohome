@@ -575,13 +575,17 @@ window.SITE_LOCALES.es = {
   "productText": {
     "jh02": {
       "name": "JH02 — Purificador de aire",
-      "badge": "100 m³/h CADR",
+      "badge": "120 m³/h CADR",
       "summary": "20–35 m² · Tres modos de flujo de aire",
-      "description": "Diseñado para cuidar el aire en habitaciones de 20–35 m², el JH02 combina un CADR de 100 m³/h con tres modos de flujo de aire y un temporizador flexible.",
+      "description": "Diseñado para cuidar el aire en habitaciones de 20–35 m², el JH02 combina un CADR de 120 m³/h con tres modos de flujo de aire y un temporizador flexible.",
       "specifications": [
         {
           "label": "CADR",
-          "value": "100 m³/h"
+          "value": "120 m³/h"
+        },
+        {
+          "label": "Caudal de aire",
+          "value": "200 m³/h"
         },
         {
           "label": "Superficie recomendada",
@@ -594,6 +598,10 @@ window.SITE_LOCALES.es = {
         {
           "label": "Potencia máxima",
           "value": "35 W"
+        },
+        {
+          "label": "Ruido máximo",
+          "value": "≤28–55 dB"
         },
         {
           "label": "Dimensiones del producto",
@@ -728,13 +736,17 @@ window.SITE_LOCALES.es = {
     },
     "jh08": {
       "name": "JH08 — Purificador de aire",
-      "badge": "160 m³/h CADR",
+      "badge": "280 m³/h CADR",
       "summary": "40–50 m² · Filtración HEPA H11",
-      "description": "El JH08 combina un CADR de 160 m³/h con filtración HEPA H11 de tres etapas para habitaciones de 40–50 m². El control de PM2.5 en tiempo real, la pantalla de temperatura y las tres velocidades facilitan el cuidado del aire.",
+      "description": "El JH08 combina un CADR de 280 m³/h con filtración HEPA H11 de tres etapas para habitaciones de 40–50 m². El control de PM2.5 en tiempo real, la pantalla de temperatura y las tres velocidades facilitan el cuidado del aire.",
       "specifications": [
         {
           "label": "CADR",
-          "value": "160 m³/h"
+          "value": "280 m³/h"
+        },
+        {
+          "label": "Caudal de aire",
+          "value": "200 m³/h"
         },
         {
           "label": "Superficie recomendada",

@@ -575,13 +575,17 @@ window.SITE_LOCALES = { en: {
   "productText": {
     "jh02": {
       "name": "JH02 Air Purifier",
-      "badge": "100 m³/h CADR",
+      "badge": "120 m³/h CADR",
       "summary": "20–35 m² · Three airflow modes",
-      "description": "Designed for everyday air care in 20–35 m² rooms, the JH02 combines a CADR of 100 m³/h with three selectable airflow modes and flexible timer settings.",
+      "description": "Designed for everyday air care in 20–35 m² rooms, the JH02 combines a CADR of 120 m³/h with three selectable airflow modes and flexible timer settings.",
       "specifications": [
         {
           "label": "CADR",
-          "value": "100 m³/h"
+          "value": "120 m³/h"
+        },
+        {
+          "label": "Air volume",
+          "value": "200 m³/h"
         },
         {
           "label": "Applicable area",
@@ -594,6 +598,10 @@ window.SITE_LOCALES = { en: {
         {
           "label": "Maximum power",
           "value": "35 W"
+        },
+        {
+          "label": "Maximum noise",
+          "value": "≤28–55 dB"
         },
         {
           "label": "Product dimensions",
@@ -728,13 +736,17 @@ window.SITE_LOCALES = { en: {
     },
     "jh08": {
       "name": "JH08 Air Purifier",
-      "badge": "160 m³/h CADR",
+      "badge": "280 m³/h CADR",
       "summary": "40–50 m² · H11 HEPA filtration",
-      "description": "The JH08 combines a CADR of 160 m³/h with three-stage H11 HEPA filtration for 40–50 m² rooms. Real-time PM2.5 monitoring, a temperature display and three fan speeds keep room air care easy to manage.",
+      "description": "The JH08 combines a CADR of 280 m³/h with three-stage H11 HEPA filtration for 40–50 m² rooms. Real-time PM2.5 monitoring, a temperature display and three fan speeds keep room air care easy to manage.",
       "specifications": [
         {
           "label": "CADR",
-          "value": "160 m³/h"
+          "value": "280 m³/h"
+        },
+        {
+          "label": "Air volume",
+          "value": "200 m³/h"
         },
         {
           "label": "Applicable area",
