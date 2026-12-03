@@ -4,7 +4,7 @@ window.SITE_LOCALES = { en: {
   "meta": {
     "language": "en",
     "title": "{brand} — A Little More Comfort, Every Day",
-    "description": "One of the original manufacturers in Shenzhen for Air purifiers,Filters & Hair Dryers. OEM & ODM available."
+    "description": "One of the original factory&manufacturers in Shenzhen China for Air purifiers,Filters & Hair Dryers. OEM & ODM available."
   },
   "format": {
     "locale": "en-US"

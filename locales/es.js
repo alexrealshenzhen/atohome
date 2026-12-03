@@ -4,7 +4,7 @@ window.SITE_LOCALES.es = {
   "meta": {
     "language": "es",
     "title": "{brand} — Un poco más de bienestar, cada día",
-    "description": "Uno de los fabricantes originales de Shenzhen de purificadores de aire, filtros y secadores de pelo. OEM y ODM disponibles."
+    "description": "Una de las fábricas y fabricantes originales de Shenzhen, China, de purificadores de aire, filtros y secadores de pelo. OEM y ODM disponibles."
   },
   "format": {
     "locale": "es-ES"
