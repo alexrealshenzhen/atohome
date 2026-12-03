@@ -19,12 +19,18 @@ test('homepage exposes five native FAQs with complete bilingual content and one 
   assert.equal((section.match(/<details open=""/g)||[]).length,1);
   assert.equal((section.match(/<summary>/g)||[]).length,5);
   assert.doesNotMatch(section,/<form\b|<h1\b|role="button"/);
+  assert.doesNotMatch(section,/partner-faq-answer-note|copy\.faq\.helpful|\.hint/);
   assert.match(section,/href="#inquiry-message"[^>]*data-inquiry-focus/);
   for(const language of ['en','es']){
     const faq=locales[language].copy.faq;
     assert.equal(faq.questions.length,5);
-    for(const question of faq.questions)for(const key of ['title','answer','hint'])assert.ok(question[key].trim());
-    for(let index=0;index<5;index++)for(const field of ['title','answer','hint'])assert.ok(section.includes('copy:copy.faq.questions.'+index+'.'+field));
+    assert.equal(faq.helpful,undefined);
+    for(const question of faq.questions){
+      assert.ok(question.title.trim());
+      assert.ok(question.answer.trim());
+      assert.equal(question.hint,undefined);
+    }
+    for(let index=0;index<5;index++)for(const field of ['title','answer'])assert.ok(section.includes('copy:copy.faq.questions.'+index+'.'+field));
     assert.equal(locales[language].technology,undefined);
   }
   assert.equal(config.technology,undefined);

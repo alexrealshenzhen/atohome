@@ -20,7 +20,7 @@
     heroCaption:'首页图片标题',heroAriaLabel:'无障碍描述',copy:'说明内容',supportAction:'客服联系按钮',
     fact1Value:'第一项数据',fact1Label:'第一项说明',fact2Value:'第二项数据',fact2Label:'第二项说明',fact3Value:'第三项数据',fact3Label:'第三项说明',
     photoHeading:'图片区标题',photoMeta:'图片区说明',videoHeading:'视频区标题',
-    sectionLabel:'区块标识',title1:'第一行标题',helpTitle:'咨询提示标题',helpDescription:'咨询提示内容',helpAction:'咨询入口文字',helpful:'提示标签',answer:'回答',hint:'建议提供的信息',listNote:'问题列表备注',
+    sectionLabel:'区块标识',title1:'第一行标题',helpTitle:'咨询提示标题',helpDescription:'咨询提示内容',helpAction:'咨询入口文字',answer:'回答',hint:'建议提供的信息',listNote:'问题列表备注',
     legal:'法律说明',contact:'联系方式',link2:'链接文字',link3:'第三链接',
   };
   const groupLabels = {

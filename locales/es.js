@@ -235,32 +235,26 @@ window.SITE_LOCALES.es = {
       "helpDescription": "Indícanos el modelo y qué te gustaría saber.",
       "helpAction": "Consulta a nuestro equipo",
       "footnote": "PREGUNTAS SOBRE PRODUCTOS. RESPUESTAS PRÁCTICAS.",
-      "helpful": "Información útil",
       "questions": [
         {
           "title": "¿Puedo solicitar una muestra primero?",
           "answer": "Elige el modelo de muestra que prefieras y contacta con nuestro especialista en ventas. Hay muestras gratuitas disponibles.",
-          "hint": "Nombre del modelo + país de entrega"
         },
         {
           "title": "¿Cuál es la cantidad mínima de pedido?",
           "answer": "La cantidad mínima de pedido suele oscilar entre 100 y 1.000 unidades. Las cajas de color personalizado requieren un mínimo de 500 o 1.000 unidades.",
-          "hint": "Modelo + cantidad + requisitos del proyecto"
         },
         {
           "title": "¿Qué puedo personalizar?",
           "answer": "Las opciones de personalización pueden incluir el color de la carcasa de plástico; el motor y el sistema de alimentación; UVC, N-ion y filtro HEPA; color personalizado y caja de embalaje amarilla; logotipo de marca personalizado; etiqueta de control de calidad; especificación; etiqueta; y manual de usuario.",
-          "hint": "Modelo elegido + requisitos de personalización"
         },
         {
           "title": "¿Qué certificaciones están disponibles?",
           "answer": "Entre las certificaciones e informes disponibles se incluyen ISO 9001, CE, GS, ETL, RoHS, PAH, SGS, CB, TISI, SIRIM, SNI y patente de diseño industrial (ID).",
-          "hint": "Modelo exacto + mercado de destino"
         },
         {
           "title": "¿Cómo encuentro el filtro de recambio adecuado?",
           "answer": "Producimos y tenemos en stock filtros de repuesto para modelos de casi todas las marcas. Indícanos la marca y el modelo a nuestro especialista en ventas; si es posible, envíale fotos y las dimensiones exactas.",
-          "hint": "Modelo del purificador + medidas o fotos del filtro"
         }
       ],
       "listNote": "Consulta las especificaciones de cada producto en su página de modelo."

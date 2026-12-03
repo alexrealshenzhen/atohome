@@ -235,32 +235,26 @@ window.SITE_LOCALES = { en: {
       "helpDescription": "Tell us your model and what you’d like to know.",
       "helpAction": "Ask our team",
       "footnote": "PRODUCT QUESTIONS. PRACTICAL ANSWERS.",
-      "helpful": "Helpful to share",
       "questions": [
         {
           "title": "Can I request a sample first?",
           "answer": "Choose your preferred sample model and contact our sales expert. Free samples are available.",
-          "hint": "Model name + delivery country"
         },
         {
           "title": "What is the minimum order quantity?",
           "answer": "MOQ generally ranges from 100 to 1,000 units. Custom color boxes require an MOQ of 500 or 1,000 pieces.",
-          "hint": "Model + quantity + project requirements"
         },
         {
           "title": "What can I customize?",
           "answer": "Customization options can include plastic housing color; motor and power system; UVC, N-ion, and HEPA filter; custom color and yellow packing box; custom brand logo; QC label; specification; label; and user manual.",
-          "hint": "Selected model + your customization brief"
         },
         {
           "title": "Which certifications are available?",
           "answer": "Available certifications and reports include ISO 9001, CE, GS, ETL, RoHS, PAH, SGS, CB, TISI, SIRIM, SNI, and ID patent.",
-          "hint": "Exact model + destination market"
         },
         {
           "title": "How do I find the right replacement filter?",
           "answer": "We produce and stock replacement filters for models from nearly all brands. Please provide the brand and model to our sales expert; photos and exact dimensions are helpful if available.",
-          "hint": "Purifier model + filter dimensions or photos"
         }
       ],
       "listNote": "For product specifications, see the individual model pages."
