@@ -25,6 +25,61 @@ function artwork(config, locales) {
   for (const language of ['en', 'es']) locales[language].productText['jh06-pro'].detailImageAlts = [language + ' product', language + ' comparison'];
 }
 
+function renderProduct(id, language = 'en', mutate) {
+  const window = {addEventListener() {}, scrollTo() {}, AtohomeImages: {attributes: () => ''}};
+  const context = vm.createContext({window, console, URL, URLSearchParams, location: {hash: '#product/' + id + '?from=air'}});
+  for (const file of ['site.config.js', 'locales/en.js', 'locales/es.js']) vm.runInContext(read(file), context);
+  window.SITE_CONFIG.defaultLanguage = language;
+  if (mutate) mutate(window.SITE_CONFIG, window.SITE_LOCALES);
+  vm.runInContext(read('i18n.js'), context);
+  const nodes = new Map();
+  context.document = {
+    body: {classList: {add() {}}},
+    addEventListener() {},
+    querySelectorAll: () => [],
+    querySelector(selector) {
+      if (!nodes.has(selector)) nodes.set(selector, {querySelector: () => null});
+      return nodes.get(selector);
+    },
+  };
+  const config = window.StoreI18n.configuration();
+  const escape = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[char]));
+  vm.runInContext(read('product-page.js'), context);
+  window.AtohomeProductPage.create({
+    state: {category: 'air', favorites: []},
+    products: () => config.products,
+    text: window.StoreI18n.read,
+    image: key => config.media[key],
+    icon: () => '',
+    closeMenus() {},
+    escape,
+  });
+  const html = nodes.get('#product-page').innerHTML;
+  const metrics = [...html.match(/<div class="pd-metrics">([\s\S]*?)<div class="pd-product-note">/)[1].matchAll(/<strong class="[^"]*">([^<]*)<\/strong><span>([^<]*)<\/span>/g)].map(([, value, label]) => ({label, value}));
+  return {html, metrics, metadata: nodes.get('meta[name="description"]').content, product: config.products.find(product => product.id === id), escape};
+}
+
+test('room purifiers show CADR, area and genuine net weight in both languages without changing full specifications', () => {
+  const weights = {'jh01':'1.8 kg', 'jh02':'2.78 kg', 'jh05':'3 kg', 'jh06':'4.5 kg', 'jh06-pro':'4.5 kg', 'jh08':'3.8 kg', 'jh12':'4.5 kg', 'jh16':'4.5 kg', 'jh18':'8.2 kg', 'h13-pet-air-purifier':'4.5 kg'};
+  for (const language of ['en', 'es']) {
+    for (const [id, weight] of Object.entries(weights)) {
+      const {metrics, html, product, metadata, escape} = renderProduct(id, language);
+      assert.deepEqual(metrics.map(row => row.label), ['CADR', language === 'es' ? 'Superficie recomendada' : 'Applicable area', language === 'es' ? 'Peso neto' : 'Net weight'], language + ': ' + id);
+      const expectedWeight = language === 'es' && ['jh18', 'h13-pet-air-purifier'].includes(id) ? weight.replace('.', ',') : weight;
+      assert.equal(metrics[2].value, expectedWeight, language + ': ' + id);
+      for (const row of product.specifications) assert.ok(html.includes(`<th scope="row">${escape(row.label)}</th><td>${escape(row.value)}</td>`));
+      assert.equal(metadata, product.description);
+      assert.doesNotMatch(html, /class="pd-type"|class="pd-summary"|pd-spec-aside/);
+    }
+  }
+});
+
+test('missing purifier net weight fails explicitly instead of substituting another metric', () => {
+  assert.throws(() => renderProduct('jh01', 'en', (config, locales) => {
+    for (const language of ['en', 'es']) locales[language].productText.jh01.specifications.pop();
+  }), /Missing overview specifications for product: jh01/);
+});
+
 test('existing products remain valid without invented detail art', () => {
   assert.doesNotThrow(() => validate());
 });

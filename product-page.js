@@ -36,11 +36,17 @@ window.AtohomeProductPage = {
     function metrics(product) {
       // Match against the English source indices so translated labels never change which facts are shown.
       const reference = window.SITE_LOCALES.en.productText[product.id].specifications;
-      let indices = reference.flatMap((row, index) => /CADR|Applicable area|Maximum noise|Noise level|Airflow|Power$|Net weight|Filter size|100S filter size|200S filter size/.test(row.label) ? [index] : []);
+      let indices = reference.some(row => row.label === 'Applicable area')
+        ? [/^CADR$/, /^Applicable area$/, /^Net(?: \/ gross)? weight$/].map(label => reference.findIndex(row => label.test(row.label)))
+        : reference.flatMap((row, index) => /CADR|Maximum noise|Noise level|Airflow|Power$|Net weight|Filter size|100S filter size|200S filter size/.test(row.label) ? [index] : []);
+      if (indices.includes(-1)) throw new Error('Missing overview specifications for product: ' + product.id);
       if (indices.length < 3) indices = reference.map((_, index) => index);
       return `<div class="pd-metrics">${indices.slice(0, 3).map(index => {
         const row = product.specifications[index];
-        return `<div><strong class="${row.value.length > 15 ? 'is-long' : ''}">${esc(row.value)}</strong><span>${esc(row.label)}</span></div>`;
+        const combinedWeight = reference[index].label === 'Net / gross weight';
+        const value = combinedWeight ? row.value.split('/')[0].trim() : row.value;
+        const label = combinedWeight ? copy('netWeight') : row.label;
+        return `<div><strong class="${value.length > 15 ? 'is-long' : ''}">${esc(value)}</strong><span>${esc(label)}</span></div>`;
       }).join('')}</div>`;
     }
 
@@ -63,7 +69,7 @@ window.AtohomeProductPage = {
 
     function specifications(product) {
       if (!product.specifications.length) return '';
-      return `<section class="pd-section pd-specs" id="product-specifications"><div class="pd-wrap pd-spec-layout"><div class="pd-spec-aside"><div><p class="pd-kicker">${esc(copy('specs'))}</p><h2>${esc(copy('specIntro'))}</h2></div><p>${esc(copy('specDescription'))}</p></div><table><caption class="sr-only">${esc(product.name)} — ${esc(copy('specs'))}</caption><tbody>${product.specifications.map(row => `<tr><th scope="row">${esc(row.label)}</th><td>${esc(row.value)}</td></tr>`).join('')}</tbody></table></div></section>`;
+      return `<section class="pd-section pd-specs" id="product-specifications" aria-labelledby="pd-specs-title"><div class="pd-wrap pd-spec-layout"><h2 class="pd-kicker" id="pd-specs-title">${esc(copy('specs'))}</h2><table><caption class="sr-only">${esc(product.name)} — ${esc(copy('specs'))}</caption><tbody>${product.specifications.map(row => `<tr><th scope="row">${esc(row.label)}</th><td>${esc(row.value)}</td></tr>`).join('')}</tbody></table></div></section>`;
     }
 
     function card(product) {
@@ -91,12 +97,11 @@ window.AtohomeProductPage = {
         return;
       }
       const name = model(product);
-      const type = name === product.name ? '' : product.name.slice(name.length).replace(/^[\s—–-]+/, '');
       const category = esc(store.text('categories.' + product.category));
       document.title = product.name + ' | ' + config().brand.name;
       document.querySelector('meta[name="description"]').content = product.description;
       root.innerHTML = `<div class="pd-wrap pd-breadcrumb"><nav aria-label="${esc(copy('breadcrumb'))}"><a href="#" data-pd-home>${esc(copy('home'))}</a><span>/</span><button data-pd-collection="${esc(product.category)}">${category}</button><span>/</span><span aria-current="page">${esc(name)}</span></nav><button class="pd-text-link pd-back" data-pd-back aria-label="${esc(copy('back'))}">${icon('back')}${esc(copy('back'))}</button></div>
-        <main id="product-main"><section class="pd-wrap pd-hero" id="product-overview"><div class="pd-stage"><span class="pd-stage-label">${esc(copy('image'))} / 01</span>${image(product, '(max-width: 600px) calc(100vw - 70px), 490px', 'fetchpriority="high"')}<div class="pd-stage-bottom"><span>${esc(name)} · ${esc(config().brand.name)}</span><button class="pd-zoom" data-pd-zoom aria-label="${esc(copy('enlarge'))}">${icon('zoom')}</button></div></div><div class="pd-hero-copy"><div class="pd-category">${category}</div><h1 tabindex="-1">${esc(name)}</h1>${type ? `<p class="pd-type">${esc(type)}</p>` : ''}<p class="pd-summary">${esc(product.description)}</p>${metrics(product)}<div class="pd-product-note">${icon('check')}<span>${esc(product.summary)}</span></div><div class="pd-actions"><button class="pd-button pd-primary" data-pd-quote>${esc(copy('quote'))}${icon('arrow')}</button>${product.specifications.length ? `<a href="#product-specifications" class="pd-button pd-secondary" data-pd-section="product-specifications">${esc(copy('specs'))}${icon('chevron')}</a>` : ''}${favorite(product, 'pd-favorite-detail')}</div><p class="pd-small-note">${esc(copy('priceNote'))}</p></div></section>${navigation(product)}${detailImages(product)}${specifications(product)}${related(product)}</main>
+        <main id="product-main"><section class="pd-wrap pd-hero" id="product-overview"><div class="pd-stage"><span class="pd-stage-label">${esc(copy('image'))} / 01</span>${image(product, '(max-width: 600px) calc(100vw - 70px), 490px', 'fetchpriority="high"')}<div class="pd-stage-bottom"><span>${esc(name)} · ${esc(config().brand.name)}</span><button class="pd-zoom" data-pd-zoom aria-label="${esc(copy('enlarge'))}">${icon('zoom')}</button></div></div><div class="pd-hero-copy"><div class="pd-category">${category}</div><h1 tabindex="-1">${esc(name)}</h1>${metrics(product)}<div class="pd-product-note">${icon('check')}<span>${esc(product.summary)}</span></div><div class="pd-actions"><button class="pd-button pd-primary" data-pd-quote>${esc(copy('quote'))}${icon('arrow')}</button>${product.specifications.length ? `<a href="#product-specifications" class="pd-button pd-secondary" data-pd-section="product-specifications">${esc(copy('specs'))}${icon('chevron')}</a>` : ''}${favorite(product, 'pd-favorite-detail')}</div><p class="pd-small-note">${esc(copy('priceNote'))}</p></div></section>${navigation(product)}${detailImages(product)}${specifications(product)}${related(product)}</main>
         <footer class="pd-footer"><div class="pd-wrap"><a href="#" data-pd-home aria-label="${esc(store.text('ui.shared.homeLabel'))}"><img src="${esc(store.image('atohomeLogoLight'))}" alt="" width="256" height="69"></a><p>© ${new Date().getFullYear()} ${esc(config().brand.name)}. ${esc(copy('detailNote'))}.</p><button class="pd-text-link" data-pd-collection="all">${esc(copy('products'))}${icon('arrow')}</button></div></footer>
         <div class="pd-mobile-cta"><div><strong>${esc(name)}</strong><span>${esc(copy('contactDetail'))}</span></div>${favorite(product, 'pd-favorite-mobile')}<button class="pd-button pd-primary" data-pd-quote>${esc(copy('quoteShort'))}${icon('arrow')}</button></div>`;
       document.querySelectorAll('.desktop-nav > [data-shop]').forEach(button => button.classList.toggle('pd-active', button.dataset.shop === product.category));
