@@ -81,9 +81,9 @@ window.SITE_LOCALES = { en: {
       "slides": [
         {
           "eyebrow": "DESIGNED FOR THE WHOLE HOME",
-          "title": "Cleaner air",
-          "title2": "for everywhere",
-          "description": "Double sides & double filter",
+          "title": "Clear air",
+          "title2": "everywhere",
+          "description": "Double sides & Double filter",
           "heroLifestyleImageAlt": "A white air purifier in a bright, pet-friendly living room"
         },
         {
