@@ -145,9 +145,6 @@ function build({outDir = path.join(root, '_site'), data = JSON.parse(fs.readFile
       if (!product) throw new Error('Unknown featured product: ' + id);
       return `<article class="product-card"><a class="product-image-button" href="${productView.href(language, id)}"><img src="${journal.escape(config.media[product.image])}" alt="" ${images.attributes(config.media[product.image], '(max-width: 700px) 45vw, 300px')} loading="lazy"></a><div class="product-card-copy"><a class="product-title" href="${productView.href(language, id)}">${journal.escape(product.name)}</a><p class="product-summary">${journal.escape(product.summary)}</p></div></article>`;
     }).join('')}</div>`);
-    // All products are discoverable without opening the JS catalogue dialog.
-    const catalogue = `<nav class="catalogue-links page-width" data-config-aria-label="copy.companyPages.products"><h2 data-config-text="copy.companyPages.products"></h2><ul>${products.map(product => `<li><a data-catalogue-product="${product.id}" href="${productView.href(language, product.id)}">${journal.escape(product.name)}</a></li>`).join('')}</ul></nav>`;
-    homepage = homepage.replace('</main>', catalogue + '</main>');
     homepage = search.metadata(localizedShell(absoluteAssets(homepage), language, config, locales), {language, pathname: home, title: locales[language].meta.title.replaceAll('{brand}', config.brand.name), description: locales[language].meta.description, image: config.media.heroLifestyle, config});
     writePage(home, homepage);
 

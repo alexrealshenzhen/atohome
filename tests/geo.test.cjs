@@ -26,8 +26,9 @@ test('both homepages contain readable translated body copy and crawlable links w
     assert.match(html, /data-copy="copy\.introduction\.title">[^<]+<\/span>/);
     assert.ok(html.includes('rel="canonical" href="https://atohome.cn/' + prefix + '"'));
     assert.equal((html.match(/<h1\b/g) || []).length, 1);
-    for (const product of config.products) {
-      assert.ok(html.includes(`href="/${prefix}products/${product.id}/"`));
+    assert.doesNotMatch(html, /catalogue-links|data-catalogue-product/);
+    for (const id of config.featuredProducts) {
+      assert.ok(html.includes(`href="/${prefix}products/${id}/"`));
     }
     for (const kind of ['about', 'contact']) assert.ok(html.includes(`href="/${prefix}${kind}/"`));
   }
