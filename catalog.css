@@ -1,0 +1,80 @@
+@font-face{font-family:Gilroy;src:url('/assets/gilroy-regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Gilroy;src:url('/assets/gilroy-semibold.woff2') format('woff2');font-weight:600;font-display:swap}
+.catalog-page{--ink:#121a25;--muted:#60728a;--teal:#064952;--line:#dae3ed;margin:0;background:#fff;color:var(--ink);font:16px/1.5 Gilroy,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+.catalog-page *,.inner-footer *{box-sizing:border-box}
+.catalog-page [hidden]{display:none!important}
+.catalog-page h1,.catalog-page h2,.catalog-page p{margin:0}
+.catalog-page a,.inner-footer a{color:inherit;text-decoration:none}
+.catalog-page button,.catalog-page input{font:inherit;color:inherit}
+.catalog-page img{display:block;max-width:100%}
+.catalog-page a:focus-visible,.catalog-page button:focus-visible,.catalog-page input:focus-visible,.inner-footer a:focus-visible{outline:2px solid #8aafff;outline-offset:4px}
+.catalog-page svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.inner-width{width:calc(100% - 96px);max-width:1344px;margin-inline:auto}
+.catalog-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.catalog-skip:focus{clip:auto;overflow:visible;width:auto;height:auto;top:8px;left:8px;z-index:100;background:#fff;padding:10px}
+.catalog-announcement{padding:9px 18px;background:var(--teal);color:#fff;text-align:center;font-size:12px}
+.catalog-header{display:flex;align-items:center;justify-content:space-between;min-height:86px;gap:24px}
+.catalog-header nav{display:flex;gap:32px;font-size:14px}
+.catalog-header a{padding-block:12px}
+.catalog-logo img{width:148px;height:auto}
+.catalog-language{font-size:13px;white-space:nowrap}
+.catalog-main{border-top:1px solid var(--line);padding-bottom:64px}
+.catalog-breadcrumb{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);padding-block:26px}
+.catalog-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;margin:16px 0 34px}
+.catalog-eyebrow{font-size:11px;letter-spacing:1.7px;color:var(--teal);font-weight:600}
+.catalog-heading h1{font-size:52px;font-weight:600;letter-spacing:-1.7px;line-height:1.12;margin-top:12px}
+.catalog-heading>div>p:last-child{margin-top:15px;color:var(--muted);max-width:610px}
+.catalog-heading-note{font-size:13px;color:var(--muted);text-align:right}
+.catalog-heading-note strong{display:block;font-size:15px;color:var(--teal)}
+.catalog-categories{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:23px;margin-bottom:26px}
+.catalog-categories a{display:flex;align-items:center;justify-content:space-between;gap:16px;border:1px solid var(--line);border-radius:99px;padding:10px 17px;font-size:13px;min-height:44px}
+.catalog-categories a span{font-size:11px;color:var(--muted)}
+.catalog-categories a[aria-current=page]{background:var(--teal);border-color:var(--teal);color:#fff}
+.catalog-categories a[aria-current=page] span{color:#d0e4e7}
+.catalog-categories a:hover:not([aria-current=page]){background:#eef4f8}
+.catalog-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;gap:20px;font-size:13px;color:var(--muted)}
+.catalog-search{border-bottom:1px solid #a8bbc7;min-height:44px;display:flex;align-items:center;width:252px}
+.catalog-search input{border:0;background:none;width:100%;min-width:0;padding:8px 0}
+.catalog-products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:25px 20px}
+.catalog-product{display:flex;flex-direction:column;min-width:0;border:1px solid #e4ecf2;border-radius:21px;overflow:hidden;transition:box-shadow .2s,transform .2s}
+.catalog-product:hover{box-shadow:0 9px 25px #143d4a12;transform:translateY(-2px)}
+.catalog-product-image{position:relative;aspect-ratio:1.22;background:linear-gradient(#c9def2,#f2f8fb);overflow:hidden}
+.catalog-product-image img{position:absolute;inset:24px;width:calc(100% - 48px);height:calc(100% - 48px);object-fit:contain;mix-blend-mode:multiply}
+.catalog-product-copy{padding:20px;display:flex;flex-direction:column;flex:1}
+.catalog-product h2{font-size:16px;font-weight:600;line-height:1.35;letter-spacing:-.15px}
+.catalog-product p{font-size:12px;line-height:1.6;color:var(--muted);margin-top:8px;min-height:39px}
+.catalog-detail{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:14px;border-top:1px solid #e5edf2;font-size:12px;color:var(--teal);gap:12px}
+.catalog-detail svg{width:16px;height:16px}
+.catalog-empty{padding:65px 20px;text-align:center;background:#eef4f8;border-radius:15px;color:var(--muted)}
+.inner-footer{background:#064952;color:#fff;font:400 12px/1.6 Gilroy,'Segoe UI',sans-serif}
+.inner-footer a:hover{text-decoration:underline;text-underline-offset:4px}
+.inner-footer-grid{display:grid;grid-template-columns:1fr 1.6fr 1fr;align-items:start;gap:56px;padding:36px 0 30px}
+.inner-footer-brand img{display:block;width:128px;height:auto}
+.inner-footer-products{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px}
+.inner-footer-products a{color:#c8dce0}
+.inner-footer-contact{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.inner-footer-email{font-size:14px;overflow-wrap:anywhere}
+.inner-footer-bottom{display:flex;justify-content:space-between;align-items:center;gap:24px;min-height:62px;border-top:1px solid #ffffff26;color:#c8dce0;font-size:11px}
+.inner-footer-bottom nav{display:flex;align-items:center;flex-wrap:wrap;gap:24px}
+.inner-footer-language{padding-left:24px;border-left:1px solid #ffffff40}
+.inner-footer-language a[aria-current=page]{color:#fff;font-weight:600}
+.catalog-error-page{min-height:100svh;display:flex;flex-direction:column}
+.catalog-error-page>.catalog-announcement,.catalog-error-page>.catalog-header,.catalog-error-page>.inner-footer{flex:none}
+.catalog-error{flex:1;display:flex;flex-direction:column;justify-content:center;padding:28px 0;border-top:1px solid var(--line)}
+.catalog-error-content{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.catalog-error-number{font-size:clamp(100px,16vh,190px);line-height:1;letter-spacing:-6px;color:#d4e4ed;font-weight:600}
+.catalog-error .catalog-eyebrow{margin-top:14px}
+.catalog-error h1{font-size:clamp(30px,3.3vw,48px);margin-top:12px;line-height:1.15;font-weight:600;letter-spacing:-1px}
+.catalog-error-description{font-size:15px;line-height:1.8;color:var(--muted);max-width:500px;margin-top:14px!important}
+.catalog-error-secondary{font-size:12px;color:var(--muted);margin-top:12px!important}
+.catalog-error-actions{display:flex;justify-content:center;gap:12px;margin-top:22px}
+.catalog-button{min-height:48px;padding:12px 23px;border:1px solid var(--line);border-radius:99px;display:inline-flex;align-items:center;justify-content:center;gap:12px;font-size:14px}
+.catalog-primary{background:var(--teal);border-color:var(--teal);color:#fff!important}
+.catalog-error-languages{font-size:12px;color:var(--muted);margin-top:18px;display:flex;gap:20px}
+.catalog-error-languages a,.catalog-error-help a{text-decoration:underline;text-underline-offset:4px}
+.catalog-error-help{display:flex;justify-content:center;align-items:center;gap:14px;font-size:12px;color:var(--muted);padding-top:18px;margin-top:24px;border-top:1px solid var(--line)}
+.catalog-policy{box-sizing:border-box;max-width:580px;width:calc(100% - 32px);padding:30px;border:1px solid #dae3ed;border-radius:16px;color:#183038;font:15px/1.8 Gilroy,'Segoe UI',sans-serif}
+.catalog-policy::backdrop{background:#102b3866}.catalog-policy h2{font-size:26px;margin:0 0 18px}.catalog-policy p{white-space:pre-line}.catalog-policy button{float:right;min-width:44px;min-height:44px;border:1px solid #dae3ed;border-radius:8px;background:#fff;cursor:pointer;font:inherit}
+@media(max-width:1050px){.inner-footer-grid{gap:28px;grid-template-columns:.9fr 1.2fr 1fr}.inner-footer-products{grid-template-columns:1fr;gap:8px}.catalog-products{grid-template-columns:repeat(3,minmax(0,1fr))}.catalog-header nav{gap:20px}}
+@media(max-width:600px){.inner-width{width:calc(100% - 36px)}.catalog-header{min-height:69px;gap:15px}.catalog-logo img{width:114px}.catalog-header nav{display:none}.catalog-announcement{font-size:10px}.catalog-heading h1{font-size:36px}.catalog-heading{margin:8px 0 26px}.catalog-heading>div>p:last-child{font-size:13px}.catalog-heading-note{display:none}.catalog-breadcrumb{padding-block:22px}.catalog-categories{gap:7px}.catalog-categories a{font-size:11px;padding:9px 12px;gap:12px}.catalog-products{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.catalog-product{border-radius:16px}.catalog-product-image img{inset:15px;width:calc(100% - 30px);height:calc(100% - 30px)}.catalog-product-copy{padding:13px}.catalog-product h2{font-size:13px}.catalog-product p{font-size:11px;margin-bottom:12px}.catalog-detail{font-size:11px}.catalog-search{width:170px}.catalog-toolbar{gap:12px;font-size:12px}.inner-footer-grid{grid-template-columns:1fr;gap:25px;padding:28px 0}.inner-footer-brand img{width:108px}.inner-footer-products{grid-template-columns:1fr 1fr;gap:12px 20px}.inner-footer-contact{gap:7px}.inner-footer-bottom{align-items:flex-start;flex-direction:column;padding:18px 0 24px;gap:12px;font-size:10px}.inner-footer-bottom nav{gap:12px 16px}.inner-footer-language{padding-left:12px}.is-product-page .inner-footer-bottom{padding-bottom:100px}.catalog-error{padding:30px 0 24px}.catalog-error-number{font-size:112px}.catalog-error-description{font-size:13px;max-width:330px}.catalog-error-actions{width:100%;gap:10px}.catalog-error-actions a{flex:1;min-width:0;font-size:12px;padding-inline:12px}.catalog-error-secondary,.catalog-error-languages,.catalog-error-help{font-size:11px}.catalog-error-help{flex-wrap:wrap;gap:5px 12px}}
+@media(prefers-reduced-motion:reduce){.catalog-product{transition:none}}

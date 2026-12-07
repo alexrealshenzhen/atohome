@@ -308,7 +308,10 @@ function openInfo(key) {
 document.addEventListener('click', event => {
   const button = event.target.closest('button, a');
   if (!button) return;
-  if (button.dataset.shop) return openShop(button.dataset.shop);
+  if (button.dataset.shop) {
+    if (button.tagName === 'A') return;
+    return openShop(button.dataset.shop);
+  }
   if (button.hasAttribute('data-search')) return openShop('all', true);
   if (button.hasAttribute('data-cart')) return openCart();
   if (button.dataset.product) {
@@ -318,7 +321,7 @@ document.addEventListener('click', event => {
   }
   if (button.dataset.add) return addToCart(button.dataset.add);
   if (button.dataset.favorite) return toggleFavorite(button.dataset.favorite);
-  if (button.dataset.info) return openInfo(button.dataset.info);
+  if (button.dataset.info) { event.preventDefault(); return openInfo(button.dataset.info); }
   if (button.hasAttribute('data-close')) return button.closest('dialog').close();
   if (button.dataset.filter) {
     state.category = button.dataset.filter;

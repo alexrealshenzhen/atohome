@@ -10,7 +10,7 @@ window.AtohomeProductPage = {
     const esc = store.escape;
     const copy = key => store.text('copy.productPage.' + key);
     const config = () => window.StoreI18n.configuration();
-    const view = window.AtohomeProductView.create({...store, config, language: () => window.StoreI18n.language, home: () => window.StoreI18n.language === 'es' ? '/es/' : '/', reference: window.SITE_LOCALES.en, images: window.AtohomeImages});
+    const view = window.AtohomeProductView.create({...store, config, locale: () => window.SITE_LOCALES[window.StoreI18n.language], language: () => window.StoreI18n.language, home: () => window.StoreI18n.language === 'es' ? '/es/' : '/', reference: window.SITE_LOCALES.en, images: window.AtohomeImages});
     const pageId = root.dataset?.productId || '';
     let currentId = '';
     let returnTo = null;
@@ -41,6 +41,7 @@ window.AtohomeProductPage = {
       document.querySelector('meta[name="description"]').content = product.description;
       document.querySelector('link[rel="canonical"]').href = 'https://atohome.cn' + window.AtohomeProductView.href(window.StoreI18n.language, product.id);
       root.innerHTML = view.render(product);
+      if (pageId && returnTo) root.querySelector('[data-pd-back]').href = window.AtohomeCatalogView.href(window.StoreI18n.language, returnTo.category);
       document.querySelectorAll('.desktop-nav > [data-shop]').forEach(button => button.classList.toggle('pd-active', button.dataset.shop === product.category));
       syncSections();
     }
@@ -86,10 +87,11 @@ window.AtohomeProductPage = {
         }
         return;
       }
-      const params = new URLSearchParams(match[2]);
+      const params = new URLSearchParams(pageId ? location.search : match[2]);
       if (!returnTo) {
         const category = params.get('from');
-        returnTo = {category: ['all', 'favorites', ...config().categoryIds].includes(category) ? category : 'all', query: params.get('q') || '', scroll: 0, focusId: match[1], hash: '#products'};
+        const defaultCategory = pageId ? store.products().find(product => product.id === pageId)?.category : 'all';
+        returnTo = {category: ['all', 'favorites', ...config().categoryIds].includes(category) ? category : defaultCategory, query: params.get('q') || '', scroll: 0, focusId: match[1], hash: '#products'};
       }
       document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
       store.closeMenus();
@@ -123,9 +125,12 @@ window.AtohomeProductPage = {
       location.hash = next;
     }
 
+    const viewHome = () => window.StoreI18n.language === 'es' ? '/es/' : '/';
+
     function quote() {
       const product = store.products().find(item => item.id === currentId);
       if (!product) return;
+      if (pageId) { location.assign(viewHome() + '?product=' + encodeURIComponent(product.id) + '#inquiry'); return; }
       const editor = document.querySelector('#inquiry-message');
       if (!editor.disabled && !editor.value.includes(product.name)) {
         const next = [product.name, editor.value].filter(Boolean).join('\n');
@@ -160,7 +165,8 @@ window.AtohomeProductPage = {
     document.addEventListener('click', event => {
       const target = event.target.closest('a,button');
       if (!target) return;
-      if (pageId && target.closest('.pd-card') && target.tagName === 'A') return;
+      if (target.tagName === 'A' && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return;
+      if (target.tagName === 'A' && (pageId && target.closest('.pd-card') || target.hasAttribute('data-pd-collection') || target.hasAttribute('data-pd-back'))) return;
       if (currentId && target.matches('.skip-link')) {
         event.preventDefault(); root.querySelector('h1')?.focus();
       } else if (target.hasAttribute('data-pd-home') || currentId && target.matches('#site-header .logo')) {

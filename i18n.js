@@ -113,6 +113,7 @@
       else element.setAttribute(name === 'image' ? 'src' : name === 'mailto' ? 'href' : name, name === 'mailto' ? `mailto:${value}` : value);
     }
     document.querySelectorAll('[data-language]').forEach(select => {select.value = language;});
+    document.querySelectorAll('a[data-shop]').forEach(link => {link.href = window.AtohomeCatalogView.href(language, link.dataset.shop);});
     const url = new URL(window.location.href);
     if (['/', '/es/'].includes(url.pathname) && !url.hash.startsWith('#product/')) {
       const canonical = document.querySelector('link[rel="canonical"]');
@@ -129,7 +130,7 @@
     if (requested !== null) return languages.includes(requested) ? requested : shared.defaultLanguage;
     const pathname = new URL(window.location.href).pathname;
     if (pathname.startsWith('/es/')) return 'es';
-    if (/^\/(?:stories|products|about|contact)\//.test(pathname)) return 'en';
+    if (/^\/(?:stories|products|collections|about|contact)\//.test(pathname)) return 'en';
     try {
       const saved = window.localStorage.getItem(preferenceKey);
       return languages.includes(saved) ? saved : shared.defaultLanguage;
@@ -146,7 +147,7 @@
     try { window.localStorage.setItem(preferenceKey, code); }
     catch (error) { saved = false; console.warn('Language preference could not be saved:', error.name); }
     const url = new URL(window.location.href);
-    if (/^\/(?:es\/)?(?:products|about|contact)\//.test(url.pathname)) {
+    if (/^\/(?:es\/)?(?:products|collections|about|contact)\//.test(url.pathname)) {
       url.pathname = (code === 'es' ? '/es' : '') + url.pathname.replace(/^\/es(?=\/)/, '');
       url.searchParams.delete('lang');
       window.location.assign(url.href);

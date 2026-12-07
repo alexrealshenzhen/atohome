@@ -52,6 +52,10 @@ GitHub Actions 仅运行测试和构建检查。发布结果以 Cloudflare 部�
 
 构建生成双语页面、canonical、hreflang、结构化数据和 sitemap。`_headers` 仅对 `pages.dev` 测试域名设置 `noindex`，正式域名保持可索引。
 
+商品入口使用独立分类页：`/products/` 展示全部商品，`/collections/{category}/` 展示指定类别，西语地址增加 `/es` 前缀。分类、商品详情与 404 使用同一精简页脚；首页保留原有完整页脚。分类内容由构建直接输出，关闭 JavaScript 仍可浏览商品。
+
+构建同时生成根级 `404.html` 与西语 `es/404.html`，使用绝对资源路径及 `noindex`，不加入 sitemap。Cloudflare Pages 发布后应检查未知地址是否真实返回 HTTP 404；本地 Python 静态服务器的默认错误页不等同于 Cloudflare 的自定义 404 行为。
+
 后台可独立部署至 Vercel，使用仓库根目录的 `vercel.json`，访问 `/admin/`。
 
 ## 使用说明

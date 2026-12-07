@@ -23,13 +23,18 @@ test('every static page versions its runtime scripts and styles using the emitte
   for (const filename of pages) {
     const html = fs.readFileSync(filename, 'utf8');
     const references = [...html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="([^"\s]+\.(?:js|css)(?:\?[^"\s]*)?)"/g)];
-    assert.ok(references.length > 10, filename);
+    assert.ok(references.length >= 2, filename);
     for (const [, reference] of references) {
       const url = new URL(reference, 'https://atohome.cn/');
       const content = fs.readFileSync(path.join(output, url.pathname));
       const expected = createHash('sha256').update(content).digest('hex').slice(0, 12);
       assert.equal(url.searchParams.get('v'), expected, `${filename}: ${reference}`);
     }
-    for (const code of ['en', 'es']) assert.match(html, new RegExp(`src="/locales/${code}\\.js\\?v=[a-f0-9]{12}"`));
+    if (/src="\/app\.js\?/.test(html)) {
+      for (const code of ['en', 'es']) assert.match(html, new RegExp(`src="/locales/${code}\\.js\\?v=[a-f0-9]{12}"`));
+    } else {
+      assert.match(html, /src="\/catalog-page\.js\?v=[a-f0-9]{12}"/);
+      assert.match(html, /href="\/catalog\.css\?v=[a-f0-9]{12}"/);
+    }
   }
 });

@@ -1,9 +1,9 @@
 'use strict';
 
 ((root, factory) => {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.AtohomeProductView = factory();
-})(typeof window === 'undefined' ? globalThis : window, () => {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./catalog-view.js'));
+  else root.AtohomeProductView = factory(root.AtohomeCatalogView);
+})(typeof window === 'undefined' ? globalThis : window, catalog => {
   function href(language, id) {
     return (language === 'es' ? '/es' : '') + '/products/' + encodeURIComponent(id) + '/';
   }
@@ -71,16 +71,16 @@
 
     function related(product) {
       const products = store.products().filter(item => item.category === product.category && item.id !== product.id).slice(0, 3);
-      return `<section class="pd-section" id="product-related"><div class="pd-wrap">${products.length ? `<div class="pd-heading"><div><p class="pd-kicker">${esc(copy('related'))}</p><h2>${esc(copy('relatedIntro'))}</h2></div><button class="pd-text-link" data-pd-collection="${esc(product.category)}">${esc(copy('collection'))}${icon('arrow')}</button></div><div class="pd-related-grid">${products.map(card).join('')}</div>` : ''}<div class="pd-inquiry-band"><div><h3>${esc(copy('ask'))}</h3><p>${esc(copy('askBody'))}</p></div><button class="pd-button pd-primary" data-pd-quote>${esc(copy('quote'))}${icon('arrow')}</button></div></div></section>`;
+      return `<section class="pd-section" id="product-related"><div class="pd-wrap">${products.length ? `<div class="pd-heading"><div><p class="pd-kicker">${esc(copy('related'))}</p><h2>${esc(copy('relatedIntro'))}</h2></div><a class="pd-text-link" href="${catalog.href(store.language(), product.category)}" data-pd-collection="${esc(product.category)}">${esc(copy('collection'))}${icon('arrow')}</a></div><div class="pd-related-grid">${products.map(card).join('')}</div>` : ''}<div class="pd-inquiry-band"><div><h3>${esc(copy('ask'))}</h3><p>${esc(copy('askBody'))}</p></div><button class="pd-button pd-primary" data-pd-quote>${esc(copy('quote'))}${icon('arrow')}</button></div></div></section>`;
     }
 
 
     function render(product) {
       const name = model(product);
       const category = esc(store.text('categories.' + product.category));
-      return `<div class="pd-wrap pd-breadcrumb"><nav aria-label="${esc(copy('breadcrumb'))}"><a href="${store.home()}" data-pd-home>${esc(copy('home'))}</a><span>/</span><button data-pd-collection="${esc(product.category)}">${category}</button><span>/</span><span aria-current="page">${esc(name)}</span></nav><button class="pd-text-link pd-back" data-pd-back aria-label="${esc(copy('back'))}">${icon('back')}${esc(copy('back'))}</button></div>
+      return `<div class="pd-wrap pd-breadcrumb"><nav aria-label="${esc(copy('breadcrumb'))}"><a href="${store.home()}" data-pd-home>${esc(copy('home'))}</a><span>/</span><a href="${catalog.href(store.language(), product.category)}" data-pd-collection="${esc(product.category)}">${category}</a><span>/</span><span aria-current="page">${esc(name)}</span></nav><a href="${catalog.href(store.language(), product.category)}" class="pd-text-link pd-back" data-pd-back aria-label="${esc(copy('back'))}">${icon('back')}${esc(copy('back'))}</a></div>
         <main id="product-main"><section class="pd-wrap pd-hero" id="product-overview"><div class="pd-stage"><span class="pd-stage-label">${esc(copy('image'))} / 01</span>${image(product, '(max-width: 600px) calc(100vw - 70px), 490px', 'fetchpriority="high"')}<div class="pd-stage-bottom"><span>${esc(name)} · ${esc(config().brand.name)}</span><button class="pd-zoom" data-pd-zoom aria-label="${esc(copy('enlarge'))}">${icon('zoom')}</button></div></div><div class="pd-hero-copy"><div class="pd-category">${category}</div><h1 tabindex="-1">${esc(name)}</h1>${metrics(product)}<div class="pd-product-note">${icon('check')}<span>${esc(product.summary)}</span></div><div class="pd-actions"><a href="${store.home()}?product=${esc(product.id)}#inquiry" class="pd-button pd-primary" data-pd-quote>${esc(copy('quote'))}${icon('arrow')}</a>${product.specifications.length ? `<a href="#product-specifications" class="pd-button pd-secondary" data-pd-section="product-specifications">${esc(copy('specs'))}${icon('chevron')}</a>` : ''}${favorite(product, 'pd-favorite-detail')}</div><p class="pd-small-note">${esc(copy('priceNote'))}</p></div></section>${navigation(product)}${detailImages(product)}${specifications(product)}${related(product)}</main>
-        <footer class="pd-footer"><div class="pd-wrap"><a href="${store.home()}" data-pd-home aria-label="${esc(store.text('ui.shared.homeLabel'))}"><img src="${esc(store.image('atohomeLogoLight'))}" alt="" width="256" height="69"></a><p>© ${new Date().getFullYear()} ${esc(config().brand.name)}. ${esc(copy('detailNote'))}.</p><button class="pd-text-link" data-pd-collection="all">${esc(copy('products'))}${icon('arrow')}</button></div></footer>
+        ${catalog.footer(config(), store.locale(), store.language(), route(product.id))}
         <div class="pd-mobile-cta"><div><strong>${esc(name)}</strong><span>${esc(copy('contactDetail'))}</span></div>${favorite(product, 'pd-favorite-mobile')}<button class="pd-button pd-primary" data-pd-quote>${esc(copy('quoteShort'))}${icon('arrow')}</button></div>`;
     }
     return {render, image};

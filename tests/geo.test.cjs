@@ -5,6 +5,7 @@ const path = require('node:path');
 const {build, loadConfiguration} = require('../scripts/build-site.cjs');
 const journal = require('../journal-core.js');
 const search = require('../scripts/search-metadata.cjs');
+const catalog = require('../catalog-view.js');
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'artifacts/geo-unit-build');
 const read = pathname => fs.readFileSync(path.join(output, pathname, 'index.html'), 'utf8');
@@ -13,6 +14,52 @@ const schemas = html => [...html.matchAll(/<script type="application\/ld\+json">
 const text = html => html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '').replace(/<[^>]*>/g, ' ');
 before(() => build({outDir: output}));
 after(() => fs.rmSync(output, {recursive: true, force: true}));
+
+test('static category paths lead from each homepage to every product without JavaScript', () => {
+  for (const language of ['en', 'es']) {
+    const prefix = language === 'es' ? 'es/' : '';
+    const homepage = read(prefix);
+    const reachable = new Set();
+    for (const category of ['all', ...config.categoryIds]) {
+      const pathname = catalog.href(language, category);
+      assert.ok(homepage.includes(`href="${pathname}"`), pathname);
+      const html = read(pathname);
+      assert.equal((html.match(/<h1\b/g) || []).length, 1);
+      assert.ok(html.includes(`rel="canonical" href="${search.origin + pathname}"`));
+      assert.ok(schemas(html).some(item => item['@type'] === 'CollectionPage'));
+      const ids = [...html.matchAll(/class="catalog-product"[^>]*href="[^"]*\/products\/([^/]+)\/(?:\?from=[^"\s]+)?"/g)].map(match => match[1]);
+      assert.deepEqual(ids.sort(), Array.from(config.products.filter(p => category === 'all' || p.category === category), p => p.id).sort());
+      ids.forEach(id => reachable.add(id));
+    }
+    assert.equal(reachable.size, config.products.length);
+  }
+});
+
+test('all catalog surfaces share the minimal footer, while home keeps its original footer', () => {
+  for (const language of ['en', 'es']) {
+    for (const pathname of [catalog.href(language), catalog.href(language, 'air'), (language === 'es' ? 'es/' : '') + 'products/jh06-pro/']) {
+      const html = read(pathname);
+      assert.equal((html.match(/<footer\b/g) || []).length, 1, pathname);
+      const footer = html.match(/<footer\b[\s\S]*?<\/footer>/)[0];
+      assert.match(footer, /class="inner-footer"/);
+      assert.doesNotMatch(footer, /About us|Our factories|Sobre nosotros|Nuestras fábricas|#manufacturing|#factory-gallery/);
+      assert.ok(footer.includes(journal.escape(locales[language].copy.footer.legal.note.replaceAll('{brand}', config.brand.name))));
+    }
+    assert.match(read(language === 'es' ? 'es/' : ''), /class="footer-main"/);
+  }
+});
+
+test('404 is a non-indexable standalone page with absolute assets and no homepage canonical', () => {
+  for (const filename of ['404.html', 'es/404.html']) {
+    const html = fs.readFileSync(path.join(output, filename), 'utf8');
+    assert.match(html, /name="robots" content="noindex"/);
+    assert.match(html, /catalog-error-page/);
+    assert.doesNotMatch(html, /rel="canonical"|src="(?!\/|https?:)|href="(?:\.\.\/|assets\/)|src="\/app\.js"/);
+    assert.equal((html.match(/<footer\b/g) || []).length, 1);
+    assert.match(html, /href="\/es\/"/);
+  }
+  assert.doesNotMatch(fs.readFileSync(path.join(output, 'sitemap.xml'), 'utf8'), /404/);
+});
 
 test('both homepages contain readable translated body copy and crawlable links without JavaScript', () => {
   for (const language of ['en', 'es']) {
