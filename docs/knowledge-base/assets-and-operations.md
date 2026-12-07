@@ -49,9 +49,9 @@
 
 ## 4. 部署与 SEO
 
-- GitHub Pages workflow 当前使用 Node.js 22，先运行 `node --test tests/*.test.cjs`，再执行 `node scripts/build-site.cjs`，发布 `_site/`。
+- GitHub Actions 的 verify workflow 使用 Node.js 22 执行测试和构建检查，不部署站点；Cloudflare Pages 关联 main 分支，执行 `node scripts/build-site.cjs` 并发布 `_site/`。
 - Vercel 配置设置干净 URL、无尾斜杠和 `/admin/` 不缓存策略；目标项目需以实际平台行为再次核验。
-- `CNAME`、`robots.txt` 和 `sitemap.xml` 都有正式域名相关配置。更换品牌域名需一起更新，并检查绝对 URL、canonical 和双语 alternate。
+- 正式域名由 Cloudflare Pages Custom domains 管理；站内正式 URL、robots 和生成的 sitemap 必须一致。GitHub Pages 专用 `CNAME` 和 `.nojekyll` 已移除。
 - 文章生成页面使用独立 canonical/URL；首页 hash 商品详情仍以首页 canonical 为准。
 - 发布白名单由 `scripts/build-site.cjs` 维护；新增公开资源时需要明确加入并检查输出，不能直接改成全仓复制。
 

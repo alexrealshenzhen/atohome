@@ -32,7 +32,7 @@ Atohome 是静态品牌展示与询盘站。页面可以演示目录、收藏和
 | 静态抓取与元数据 | `scripts/build-site.cjs`、`scripts/search-metadata.cjs` | 构建双语首页、商品、About/Contact 与文章 HTML；统一 canonical、hreflang、sitemap 和 JSON-LD。商品数据仍来自原配置，不另设目录源。 |
 | Google 表单接入 | `google-form.js`、`inquiry.js`、`google-apps-script/Code.gs` | 以前端隐藏表单和窗口消息应答跨域提交；服务端校验并处理订阅/询盘。 |
 | 静态编辑器 | `admin/` | 读取/编辑三份运行时配置，浏览器暂存草稿，字段校验、备份、导出及 GitHub API 发布。 |
-| 发布流水线 | `.github/workflows/pages.yml`、`vercel.json`、`scripts/build-site.cjs` | Pages 流程执行 Node 测试、生成 `_site` 并部署；Vercel 配置服务后台静态资源。 |
+| 发布流水线 | `.github/workflows/verify.yml`、`vercel.json`、`scripts/build-site.cjs` | GitHub Actions 仅测试和构建；Cloudflare Pages 关联仓库发布 `_site`；Vercel 配置服务后台静态资源。 |
 | 资产来源 | `assets/asset-sources.json`、`assets/` | 图片、视频、字体和来源注记；清单本身不构成授权证明。 |
 
 ## 3. 运行时数据流
@@ -63,7 +63,7 @@ locales/*.js ───┘                         │
        │    ├─ 将首页配置绑定静态化
        │    ├─ 生成英/西文章页、目录和 sitemap 条目
        │    └─ 写入 _site/
-       └─ GitHub Pages 发布 _site/
+       └─ Cloudflare Pages 发布 _site/
 
 admin 浏览器 ─ GitHub Data API ─ 单 commit（三个配置源）─ Pages workflow
 ```
@@ -102,7 +102,7 @@ admin 浏览器 ─ GitHub Data API ─ 单 commit（三个配置源）─ Pages
 ## 7. 当前证据和未知项
 
 - 源码/配置事实：当前 21 个商品、5 类、英语/西班牙语、9 张工厂照片、6 段视频、4 个主推商品、69 个媒体 key。
-- 项目 README 记录了 Node 原生测试和站点构建命令；GitHub Actions 当前定义为 Node 22、执行测试、再构建 `_site`。
+- 项目 README 记录了 Node 原生测试和站点构建命令；GitHub Actions 使用 Node 22 执行测试和构建检查，正式发布由 Cloudflare Pages 的 Git 集成负责。
 - `admin/README.md` 记录 token 只保存在浏览器 localStorage；这是浏览器本地存储边界，不代表可在共享设备上安全保存。
 - `google-apps-script/README.md` 区分本地模拟测试与真实 Google 授权/部署；当前材料没有真实账号下的完整生产验收证据。
 - 素材清单有些本机源路径和外部 URL；无法仅凭该清单确认每个素材都拥有商业授权。

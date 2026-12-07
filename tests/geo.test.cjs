@@ -91,6 +91,8 @@ test('every sitemap entry resolves to a static page and no language-query or has
 
 test('preview indexing rules ship without applying noindex to the production domain', () => {
   const headers = fs.readFileSync(path.join(output, '_headers'), 'utf8');
+  assert.equal(fs.existsSync(path.join(output, 'CNAME')), false);
+  assert.equal(fs.existsSync(path.join(output, '.nojekyll')), false);
   const rules = headers.split(/\r?\n/).filter(line => line && !line.startsWith('#') && !/^\s/.test(line));
   assert.deepEqual(rules, ['https://atohome.pages.dev/*', 'https://:deployment.atohome.pages.dev/*']);
   assert.equal((headers.match(/X-Robots-Tag: noindex/g) || []).length, 2);

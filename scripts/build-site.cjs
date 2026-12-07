@@ -9,7 +9,7 @@ const journal = require('../journal-core.js');
 const productView = require('../product-view.js');
 const search = require('./search-metadata.cjs');
 const root = path.resolve(__dirname, '..');
-const publicFiles = ['index.html', 'styles.css', 'product-page.css', 'product-page.js', 'product-view.js', 'image-data.js', 'image-assets.js', 'app.js', 'slideshow.js', 'i18n.js', 'google-form.js', 'inquiry.js', 'factory-gallery.js', 'site.config.js', 'journal-core.js', 'journal.js', 'journal.css', 'robots.txt', 'sitemap.xml', 'CNAME', '.nojekyll', '_headers'];
+const publicFiles = ['index.html', 'styles.css', 'product-page.css', 'product-page.js', 'product-view.js', 'image-data.js', 'image-assets.js', 'app.js', 'slideshow.js', 'i18n.js', 'google-form.js', 'inquiry.js', 'factory-gallery.js', 'site.config.js', 'journal-core.js', 'journal.js', 'journal.css', 'robots.txt', 'sitemap.xml', '_headers'];
 const {origin} = search;
 
 function imageFingerprint(source, content) {

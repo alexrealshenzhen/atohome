@@ -57,9 +57,9 @@ test('factory section replaces the promotional banner and every local anchor res
   }
 });
 
-test('Pages publishes the factory runtime and local media through the existing workflow', () => {
+test('CI verifies the Cloudflare build includes the factory runtime and local media', () => {
   const html = read('index.html');
-  const workflow = read('.github/workflows/pages.yml');
+  const workflow = read('.github/workflows/verify.yml');
   assert.match(html, /src="factory-gallery\.js"/);
   assert.match(workflow, /node scripts\/build-site\.cjs/);
   assert.match(read('scripts/build-site.cjs'), /'factory-gallery\.js'/);

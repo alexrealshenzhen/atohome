@@ -308,11 +308,14 @@ test('inquiry options agree with the mail allowlist and the main subscription re
   assert.ok(JSON.parse(read('google-apps-script/appsscript.json')).oauthScopes.includes('https://www.googleapis.com/auth/script.send_mail'));
 });
 
-test('Pages builds the complete site with journal assets and existing runtime resources', () => {
-  const workflow = read('.github/workflows/pages.yml');
+test('CI builds the complete Cloudflare site without GitHub Pages publishing', () => {
+  const workflow = read('.github/workflows/verify.yml');
   const builder = read('scripts/build-site.cjs');
   assert.ok(workflow.includes('node scripts/build-site.cjs'));
-  for (const file of ['index.html', 'styles.css', 'app.js', 'slideshow.js', 'i18n.js', 'google-form.js', 'inquiry.js', 'factory-gallery.js', 'site.config.js', 'journal.js', 'journal-core.js', 'journal.css', 'CNAME', '.nojekyll']) assert.ok(builder.includes("'" + file + "'"), file);
+  assert.ok(workflow.includes('node --test tests/*.test.cjs'));
+  assert.doesNotMatch(workflow, /pages: write|id-token: write|deploy-pages|configure-pages|upload-pages-artifact|github-pages/);
+  for (const file of ['index.html', 'styles.css', 'app.js', 'slideshow.js', 'i18n.js', 'google-form.js', 'inquiry.js', 'factory-gallery.js', 'site.config.js', 'journal.js', 'journal-core.js', 'journal.css', '_headers']) assert.ok(builder.includes("'" + file + "'"), file);
+  assert.doesNotMatch(builder, /'CNAME'|'\.nojekyll'/);
   for (const directory of ['assets', 'locales']) assert.ok(builder.includes("'" + directory + "'"));
 });
 

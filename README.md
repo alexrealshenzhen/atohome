@@ -53,25 +53,25 @@ python -m http.server 4173 --directory _site
 
 ## 部署
 
-推送至 `main` 后，由 GitHub Actions 自动部署到 GitHub Pages。工作流仅发布页面、配置、脚本、样式和素材，使用 GitHub 自动提供的令牌，无需额外部署密钥。
+推送至 `main` 后，由已关联仓库的 Cloudflare Pages 自动构建并部署正式站。构建命令为 `node scripts/build-site.cjs`，输出目录为 `_site`。GitHub Actions 的 `.github/workflows/verify.yml` 仅执行测试和构建检查，不部署站点；GitHub Pages 发布流程已移除。
 
 ### Vercel 内容后台
 
-后台位于 `admin/`，可直接在 Vercel 导入此仓库并使用根目录部署，访问 `/admin/`。它读取现有的 `site.config.js`、`locales/en.js` 和 `locales/es.js`，修改后可以导出配置文件，或在后台填写 GitHub owner、仓库、分支和 fine-grained token，通过 Git Data API 创建单个 commit。该 commit 会触发现有 `.github/workflows/pages.yml`，自动发布 GitHub Pages。Token 只保存在当前浏览器，不会写入仓库、配置文件或备份。
+后台位于 `admin/`，可直接在 Vercel 导入此仓库并使用根目录部署，访问 `/admin/`。它读取现有的 `site.config.js`、`locales/en.js` 和 `locales/es.js`，修改后可以导出配置文件，或在后台填写 GitHub owner、仓库、分支和 fine-grained token，通过 Git Data API 创建单个 commit。提交到生产分支后由 Cloudflare Pages 自动构建发布；提交成功不等于部署成功，生产结果应在 Cloudflare 控制台核对。Token 只保存在当前浏览器，不会写入仓库、配置文件或备份。
 
 日常配置使用分组表单，商品规格逐行编辑；完整 JSON 备份导入位于“导出与发布 → 专家工具”。字段校验失败会阻止保存弹窗、导出和提交，导入成功前会下载当前草稿备份。使用方式见 [后台说明](admin/README.md)。
 
-Vercel 使用仓库根目录的 `vercel.json`；后台是纯静态文件，不需要环境变量、数据库或构建命令。建议给 GitHub token 只授予目标仓库的 Contents Read and write 权限；若需要后台读取 Actions 运行状态，再增加 Actions Read-only。
+Vercel 使用仓库根目录的 `vercel.json`；后台是纯静态文件，不需要环境变量、数据库或构建命令。建议给 GitHub token 只授予目标仓库的 Contents Read and write 权限。GitHub Actions 结果仅代表检查状态，不能代表 Cloudflare 部署状态。
 
-仓库 Pages 来源使用 **GitHub Actions**；自定义域名为 `atohome.cn`，由仓库 Pages 设置及 `CNAME` 共同维护。更换域名时需同时更新域名解析。
+正式域名 `atohome.cn` 在 Cloudflare Pages 项目的 Custom domains 中维护。仓库不再使用 GitHub Pages 的 `CNAME` 文件；更换域名时需同步更新 Cloudflare 域名绑定、DNS 和站内绝对 URL。
 
 ### 搜索引擎抓取
 
-根目录的 `robots.txt` 与 `sitemap.xml` 随 GitHub Pages 一起发布，分别通过 `https://atohome.cn/robots.txt` 和 `https://atohome.cn/sitemap.xml` 访问。Vercel 根目录部署也可直接提供这两个静态文件。
+Cloudflare Pages 发布构建生成的 `_site/robots.txt` 与 `_site/sitemap.xml`，分别通过 `https://atohome.cn/robots.txt` 和 `https://atohome.cn/sitemap.xml` 访问。不要用源码根目录的 sitemap 替代构建产物。
 
 发布用站点地图由构建生成，收录英语首页 `/`、西语首页 `/es/`、双语商品页、About/Contact、文章目录与已发布文章；语言版本通过 `hreflang` 互相关联。`/?lang=en`、`/?lang=es` 和商品 hash 不重复收录；分类和工厂锚点不单独收录。未设置缺乏准确维护依据的 `lastmod`、`changefreq` 或 `priority`。
 
-`robots.txt` 允许抓取公开页面及其样式、脚本和素材，排除内容后台、Google 脚本源码、测试与开发产物目录。更换正式域名时同步修改 `CNAME`、`robots.txt` 的 Sitemap 地址及 `sitemap.xml` 中的绝对地址；新增独立公开页面或语言时同步更新站点地图。
+`robots.txt` 允许抓取公开页面及其样式、脚本和素材，排除内容后台、Google 脚本源码、测试与开发产物目录。更换正式域名时同步修改 `scripts/search-metadata.cjs` 的 origin、浏览器脚本中的正式 URL、`robots.txt` 的 Sitemap 地址及 `sitemap.xml` 中的绝对地址，并核对表单来源白名单；新增独立公开页面或语言时同步更新站点地图。
 
 ## 商品详情页
 
@@ -93,7 +93,7 @@ Vercel 使用仓库根目录的 `vercel.json`；后台是纯静态文件，不�
 
 修改后运行 `node --test tests/*.test.cjs` 和 `node scripts/build-site.cjs`。实际发布以部署记录和线上内容核对为准；发布不代表已经收录或被 AI 引用。
 
-Cloudflare Pages 也必须执行 `node scripts/build-site.cjs` 并发布 `_site`，不能直接发布源码根目录。构建会复制 `_headers`：仅 `atohome.pages.dev` 及其预览子域名返回 `X-Robots-Tag: noindex`，不影响正式域名。GitHub Pages 不处理 `_headers`；若测试域名使用独立上传部署，需要单独发布新构建并核对响应头。
+Cloudflare Pages 必须执行 `node scripts/build-site.cjs` 并发布 `_site`，不能直接发布源码根目录。构建会复制 `_headers`：仅 `atohome.pages.dev` 及其预览子域名返回 `X-Robots-Tag: noindex`，不影响正式域名。
 
 ## 使用边界
 
