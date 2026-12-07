@@ -14,9 +14,9 @@ python -m http.server 4173 --directory _site
 
 访问 `http://localhost:4173/`。英语目录为 `/stories/`，西班牙语目录为 `/es/stories/`。文章路径是对应目录下的 `<slug>/`，刷新、打开新标签页和分享链接均可使用。
 
-GitHub Pages 工作流会先跑测试，再生成 `_site/` 并发布。不需要手动提交 `_site/`。生成目录只包含明确列入清单的公开资源，不包含文章源文件、测试、设计稿、Google 脚本源码或后台。
+推送至 `main` 后，由 Cloudflare Pages 构建并发布 `_site/`；GitHub Actions 仅执行测试和构建检查。不需要手动提交 `_site/`，生成目录只包含明确列入清单的公开资源。
 
-当前正式文章源为空，因此首页和文章目录显示 Coming soon；设计稿和测试中的示例文章不会上线。
+只有通过校验且标记为已发布的文章会生成页面；没有已发布文章时显示 Coming soon。草稿和测试示例不会上线。
 
 ## 添加文章
 
