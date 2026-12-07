@@ -1,6 +1,7 @@
 @font-face{font-family:Gilroy;src:url('/assets/gilroy-regular.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:Gilroy;src:url('/assets/gilroy-semibold.woff2') format('woff2');font-weight:600;font-display:swap}
-.catalog-page{--ink:#121a25;--muted:#60728a;--teal:#064952;--line:#dae3ed;margin:0;background:#fff;color:var(--ink);font:16px/1.5 Gilroy,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+.catalog-page{--ink:#121a25;--muted:#60728a;--teal:#064952;--line:#dae3ed;margin:0;min-height:100svh;display:flex;flex-direction:column;background:#fff;color:var(--ink);font:16px/1.5 Gilroy,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+.catalog-page>.catalog-announcement,.catalog-page>.catalog-header,.catalog-page>.inner-footer{flex:none}
 .catalog-page *,.inner-footer *{box-sizing:border-box}
 .catalog-page [hidden]{display:none!important}
 .catalog-page h1,.catalog-page h2,.catalog-page p{margin:0}
@@ -18,7 +19,7 @@
 .catalog-header a{padding-block:12px}
 .catalog-logo img{width:148px;height:auto}
 .catalog-language{font-size:13px;white-space:nowrap}
-.catalog-main{border-top:1px solid var(--line);padding-bottom:64px}
+.catalog-main{flex:1;border-top:1px solid var(--line);padding-bottom:64px}
 .catalog-breadcrumb{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);padding-block:26px}
 .catalog-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;margin:16px 0 34px}
 .catalog-eyebrow{font-size:11px;letter-spacing:1.7px;color:var(--teal);font-weight:600}
@@ -58,8 +59,6 @@
 .inner-footer-bottom nav{display:flex;align-items:center;flex-wrap:wrap;gap:24px}
 .inner-footer-language{padding-left:24px;border-left:1px solid #ffffff40}
 .inner-footer-language a[aria-current=page]{color:#fff;font-weight:600}
-.catalog-error-page{min-height:100svh;display:flex;flex-direction:column}
-.catalog-error-page>.catalog-announcement,.catalog-error-page>.catalog-header,.catalog-error-page>.inner-footer{flex:none}
 .catalog-error{flex:1;display:flex;flex-direction:column;justify-content:center;padding:28px 0;border-top:1px solid var(--line)}
 .catalog-error-content{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
 .catalog-error-number{font-size:clamp(100px,16vh,190px);line-height:1;letter-spacing:-6px;color:#d4e4ed;font-weight:600}
