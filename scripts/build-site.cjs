@@ -187,6 +187,18 @@ function build({outDir = path.join(root, '_site'), data = JSON.parse(fs.readFile
     return `  <url><loc>${journal.escape(url)}</loc><xhtml:link rel="alternate" hreflang="en" href="${origin + english}" /><xhtml:link rel="alternate" hreflang="es" href="${origin + '/es' + english}" /></url>`;
   }).join('\n');
   fs.writeFileSync(path.join(target, 'sitemap.xml'), sitemap.replaceAll(origin + '/?lang=es', origin + '/es/').replace('</urlset>', entries + '\n</urlset>'));
+  // Returning visitors must not combine a new page with cached runtime files.
+  // Hash emitted bytes after configuration and journal data have been generated.
+  const versions = new Map();
+  for (const page of fs.readdirSync(target, {recursive: true}).filter(file => file.endsWith('.html'))) {
+    const filename = path.join(target, page);
+    const html = fs.readFileSync(filename, 'utf8').replace(/(<(?:script|link)\b[^>]*\b(?:src|href)=")([^"?#]+\.(?:js|css))(")/g, (tag, start, asset, end) => {
+      if (!asset.startsWith('/') || asset.startsWith('//')) return tag;
+      if (!versions.has(asset)) versions.set(asset, createHash('sha256').update(fs.readFileSync(path.join(target, asset))).digest('hex').slice(0, 12));
+      return `${start}${asset}?v=${versions.get(asset)}${end}`;
+    });
+    fs.writeFileSync(filename, html);
+  }
   return {outDir: target, publishedArticles: articles.length, articlePages: articles.length * 2, archivePages: 2, productPages: config.products.length * 2, companyPages: 4, homepages: 2};
 }
 

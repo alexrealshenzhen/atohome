@@ -86,8 +86,8 @@ test('built homepage and bilingual articles declare alt, real dimensions and res
   build({outDir: output, data});
   for (const file of ['index.html', 'stories/index.html', 'stories/story-1/index.html', 'es/stories/story-1/index.html']) {
     const html = fs.readFileSync(path.join(output, file), 'utf8');
-    assert.match(html, /src="\/?image-data\.js"/);
-    assert.match(html, /src="\/?image-assets\.js"/);
+    assert.match(html, /src="\/?image-data\.js\?v=[a-f0-9]{12}"/);
+    assert.match(html, /src="\/?image-assets\.js\?v=[a-f0-9]{12}"/);
     for (const tag of html.match(/<img\b[^>]*>/g) || []) {
       const attrs = attributes(tag);
       assert.ok(Object.hasOwn(attrs, 'alt'), file + ': ' + tag);
