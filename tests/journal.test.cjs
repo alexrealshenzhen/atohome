@@ -115,7 +115,7 @@ test('article generation preserves existing robots exclusions and homepage sitem
   build({outDir: output, data: source(1)});
   assert.equal(read('robots.txt'), fs.readFileSync(path.join(root, 'robots.txt'), 'utf8'));
   assert.match(read('robots.txt'), /Disallow: \/admin/);
-  assert.match(read('sitemap.xml'), /<loc>https:\/\/atohome.cn\/\?lang=es<\/loc>/);
+  assert.match(read('sitemap.xml'), /<loc>https:\/\/atohome.cn\/es\/<\/loc>/);
   assert.match(read('sitemap.xml'), /hreflang="x-default"/);
   assert.match(read('sitemap.xml'), /hreflang="es" href="https:\/\/atohome.cn\/es\/stories\/story-1\/"/);
 });

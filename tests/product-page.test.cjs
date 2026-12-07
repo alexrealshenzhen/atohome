@@ -44,6 +44,7 @@ function renderProduct(id, language = 'en', mutate) {
   };
   const config = window.StoreI18n.configuration();
   const escape = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[char]));
+  vm.runInContext(read('product-view.js'), context);
   vm.runInContext(read('product-page.js'), context);
   window.AtohomeProductPage.create({
     state: {category: 'air', favorites: []},

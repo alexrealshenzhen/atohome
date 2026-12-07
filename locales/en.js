@@ -19,6 +19,13 @@ window.SITE_LOCALES = { en: {
     "favorites": "Your Favorites"
   },
   "copy": {
+    "companyPages": {
+      "aboutHref": "/about/",
+      "contactHref": "/contact/",
+      "contactTitle": "Contact {brand}",
+      "inquiry": "Send a product enquiry",
+      "products": "Product catalogue"
+    },
     "productPage": {
       "home": "Home",
       "products": "Products",
@@ -540,11 +547,11 @@ window.SITE_LOCALES = { en: {
   "info": {
     "support": {
       "title": "{brand} Support",
-      "copy": "This storefront preview does not have a connected support service. Contact details can be added when the {brand} store launches."
+      "copy": "For product information and OEM or ODM enquiries, contact {brand} at {contactEmail} or use the enquiry form."
     },
     "about": {
       "title": "About {brand}",
-      "copy": "A little more comfort, every day. Explore the {brand} storefront preview to discover air care and home essentials.\n\nCompany: Shenzhen XTS Technology Co.,Ltd.\nAddress: 1-3/F, No.350 Jinlian Road, Tianxin Community, Pingshan Sub-district Office,Pingshan District, Shenzhen City, Guangdong Province, P.R.China\nMobile / WeChat / WhatsApp: 0086-13637463575\nEmail: info.xts.tech@gmail.com"
+      "copy": "{brand} presents air purifiers, replacement filters and hair dryers for OEM and ODM enquiries.\n\nCompany: Shenzhen XTS Technology Co.,Ltd.\nAddress: 1-3/F, No.350 Jinlian Road, Tianxin Community, Pingshan Sub-district Office,Pingshan District, Shenzhen City, Guangdong Province, P.R.China\nMobile / WeChat / WhatsApp: 0086-13637463575\nEmail: {contactEmail}"
     },
     "manuals": {
       "title": "{brand} User Manuals",

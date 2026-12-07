@@ -148,15 +148,21 @@ function productCard(product) {
   const rating = product.rating === null ? '' : `<p class="product-rating"><span class="sr-only">${escapeHtml(text('ui.product.ratingLabel', values))}</span><span aria-hidden="true">${escapeHtml(text('ui.product.stars'))}</span><span>${escapeHtml(text('ui.product.ratingSummary', values))}</span></p>`;
   const summary = product.summary ? `<p class="product-summary">${escapeHtml(product.summary)}</p>` : '';
   const action = isPurchasable(product) ? `data-add="${escapeHtml(product.id)}" aria-label="${escapeHtml(text('ui.product.addLabel', values))}"` : `data-product="${escapeHtml(product.id)}" aria-label="${escapeHtml(text('ui.product.view', values))}"`;
+  const href = escapeHtml(window.AtohomeProductView.href(window.StoreI18n.language, product.id));
   return `<article class="product-card">
     <span class="product-badge${product.specifications.length ? ' product-badge-specs' : ''}">${escapeHtml(product.badge)}</span>
     <button class="icon-button favorite-button" data-favorite="${escapeHtml(product.id)}" aria-label="${escapeHtml(text(favorite ? 'ui.product.favoriteRemove' : 'ui.product.favoriteAdd', values))}" aria-pressed="${favorite}">${icon('heart')}</button>
-    <button class="product-image-button" data-product="${escapeHtml(product.id)}" aria-label="${escapeHtml(text('ui.product.view', values))}"><img src="${escapeHtml(imageUrl(product.image))}" alt="" ${images.attributes(imageUrl(product.image), '(max-width: 700px) 45vw, (max-width: 1000px) 30vw, 300px')} loading="lazy"></button>
-    <div class="product-card-copy">${rating}<button class="product-title" data-product="${escapeHtml(product.id)}">${escapeHtml(product.name)}</button>${summary}${productPrices(product)}<button class="quick-add" ${action}>${escapeHtml(text(isPurchasable(product) ? 'ui.product.add' : 'ui.product.details'))} ${icon(isPurchasable(product) ? 'plus' : 'arrow')}</button></div>
+    <a class="product-image-button" href="${href}" data-product="${escapeHtml(product.id)}" aria-label="${escapeHtml(text('ui.product.view', values))}"><img src="${escapeHtml(imageUrl(product.image))}" alt="" ${images.attributes(imageUrl(product.image), '(max-width: 700px) 45vw, (max-width: 1000px) 30vw, 300px')} loading="lazy"></a>
+    <div class="product-card-copy">${rating}<a class="product-title" href="${href}" data-product="${escapeHtml(product.id)}">${escapeHtml(product.name)}</a>${summary}${productPrices(product)}<button class="quick-add" ${action}>${escapeHtml(text(isPurchasable(product) ? 'ui.product.add' : 'ui.product.details'))} ${icon(isPurchasable(product) ? 'plus' : 'arrow')}</button></div>
   </article>`;
 }
 
 function renderTrending() {
+  document.querySelectorAll('[data-catalogue-product]').forEach(link => {
+    const product = productById.get(link.dataset.catalogueProduct);
+    link.textContent = product.name;
+    link.href = window.AtohomeProductView.href(window.StoreI18n.language, product.id);
+  });
   const area = document.querySelector('#trending-products');
   if (!area) return;
   area.innerHTML = configured('featuredProducts').map(id => productById.get(id)).map(productCard).join('');
@@ -305,7 +311,11 @@ document.addEventListener('click', event => {
   if (button.dataset.shop) return openShop(button.dataset.shop);
   if (button.hasAttribute('data-search')) return openShop('all', true);
   if (button.hasAttribute('data-cart')) return openCart();
-  if (button.dataset.product) return openProduct(button.dataset.product);
+  if (button.dataset.product) {
+    if (button.tagName === 'A' && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return;
+    event.preventDefault();
+    return openProduct(button.dataset.product);
+  }
   if (button.dataset.add) return addToCart(button.dataset.add);
   if (button.dataset.favorite) return toggleFavorite(button.dataset.favorite);
   if (button.dataset.info) return openInfo(button.dataset.info);

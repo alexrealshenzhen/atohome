@@ -91,6 +91,7 @@
       comment.replaceWith(node);
     }
     for (const element of document.querySelectorAll('*')) {
+      if (element.hasAttribute('data-copy')) bindings.push({element, name: 'text', path: element.getAttribute('data-copy')});
       for (const attribute of [...element.attributes]) {
         if (attribute.name.startsWith('data-config-')) bindings.push({element, name: attribute.name.slice(12), path: attribute.value});
       }
@@ -112,14 +113,23 @@
       else element.setAttribute(name === 'image' ? 'src' : name === 'mailto' ? 'href' : name, name === 'mailto' ? `mailto:${value}` : value);
     }
     document.querySelectorAll('[data-language]').forEach(select => {select.value = language;});
+    const url = new URL(window.location.href);
+    if (['/', '/es/'].includes(url.pathname) && !url.hash.startsWith('#product/')) {
+      const canonical = document.querySelector('link[rel="canonical"]');
+      if (canonical) canonical.href = 'https://atohome.cn' + (language === 'es' ? '/es/' : '/');
+      for (const [key, value] of Object.entries({title: format(read('meta.title')), description: format(read('meta.description')), url: 'https://atohome.cn' + (language === 'es' ? '/es/' : '/')})) {
+        const element = document.querySelector(`meta[property="og:${key}"]`);
+        if (element) element.content = value;
+      }
+    }
   }
 
   function initialLanguage() {
     const requested = new URL(window.location.href).searchParams.get('lang');
     if (requested !== null) return languages.includes(requested) ? requested : shared.defaultLanguage;
     const pathname = new URL(window.location.href).pathname;
-    if (pathname.startsWith('/es/stories/')) return 'es';
-    if (pathname.startsWith('/stories/')) return 'en';
+    if (pathname.startsWith('/es/')) return 'es';
+    if (/^\/(?:stories|products|about|contact)\//.test(pathname)) return 'en';
     try {
       const saved = window.localStorage.getItem(preferenceKey);
       return languages.includes(saved) ? saved : shared.defaultLanguage;
@@ -136,6 +146,12 @@
     try { window.localStorage.setItem(preferenceKey, code); }
     catch (error) { saved = false; console.warn('Language preference could not be saved:', error.name); }
     const url = new URL(window.location.href);
+    if (/^\/(?:es\/)?(?:products|about|contact)\//.test(url.pathname)) {
+      url.pathname = (code === 'es' ? '/es' : '') + url.pathname.replace(/^\/es(?=\/)/, '');
+      url.searchParams.delete('lang');
+      window.location.assign(url.href);
+      return;
+    }
     url.searchParams.set('lang', code);
     window.history.replaceState(null, '', url);
     render();

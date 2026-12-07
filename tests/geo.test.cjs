@@ -1,0 +1,120 @@
+const {test, before, after} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const {build, loadConfiguration} = require('../scripts/build-site.cjs');
+const journal = require('../journal-core.js');
+const search = require('../scripts/search-metadata.cjs');
+const root = path.resolve(__dirname, '..');
+const output = path.join(root, 'artifacts/geo-unit-build');
+const read = pathname => fs.readFileSync(path.join(output, pathname, 'index.html'), 'utf8');
+const {config, locales} = loadConfiguration();
+const schemas = html => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(match => JSON.parse(match[1])['@graph']);
+const text = html => html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '').replace(/<[^>]*>/g, ' ');
+before(() => build({outDir: output}));
+after(() => fs.rmSync(output, {recursive: true, force: true}));
+
+test('both homepages contain readable translated body copy and crawlable links without JavaScript', () => {
+  for (const language of ['en', 'es']) {
+    const prefix = language === 'es' ? 'es/' : '';
+    const html = read(prefix);
+    const local = locales[language];
+    assert.doesNotMatch(html, /<!--copy:/);
+    for (const copy of [local.copy.hero.slides[0].title, local.copy.introduction.title, local.copy.faq.questions[0].answer]) {
+      assert.ok(text(html).includes(journal.escape(copy)), language + ': ' + copy);
+    }
+    assert.match(html, /data-copy="copy\.introduction\.title">[^<]+<\/span>/);
+    assert.ok(html.includes('rel="canonical" href="https://atohome.cn/' + prefix + '"'));
+    assert.equal((html.match(/<h1\b/g) || []).length, 1);
+    for (const product of config.products) {
+      assert.ok(html.includes(`href="/${prefix}products/${product.id}/"`));
+    }
+    for (const kind of ['about', 'contact']) assert.ok(html.includes(`href="/${prefix}${kind}/"`));
+  }
+});
+
+test('every product has consistent bilingual static content, metadata and truthful structured facts', () => {
+  for (const language of ['en', 'es']) {
+    const prefix = language === 'es' ? 'es/' : '';
+    for (const product of config.products) {
+      const pathname = prefix + 'products/' + product.id + '/';
+      const html = read(pathname);
+      const local = locales[language].productText[product.id];
+      assert.ok(html.includes('data-product-id="' + product.id + '"'));
+      assert.equal((html.match(/<h1\b/g) || []).length, 1);
+      assert.ok(text(html).includes(journal.escape(local.summary)));
+      for (const row of local.specifications) assert.ok(html.includes(`<th scope="row">${journal.escape(row.label)}</th><td>${journal.escape(row.value)}</td>`));
+      assert.ok(html.includes(`rel="canonical" href="https://atohome.cn/${pathname}"`));
+      assert.ok(html.includes(`hreflang="en" href="https://atohome.cn/products/${product.id}/"`));
+      assert.ok(html.includes(`hreflang="es" href="https://atohome.cn/es/products/${product.id}/"`));
+      assert.equal((html.match(/rel="canonical"/g) || []).length, 1);
+      const graph = schemas(html);
+      const schema = graph.find(item => item['@type'] === 'Product');
+      assert.equal(schema.name, local.name);
+      assert.equal(schema.description, local.summary);
+      assert.deepEqual(schema.additionalProperty.map(({name, value}) => ({label: name, value})), JSON.parse(JSON.stringify(local.specifications)));
+      for (const key of ['offers', 'aggregateRating', 'review', 'manufacturer']) assert.equal(schema[key], undefined);
+      assert.ok(graph.some(item => item['@type'] === 'BreadcrumbList'));
+      assert.doesNotMatch(html, /src="assets\//);
+    }
+  }
+});
+
+test('company pages use the shared contact and preserve existing company facts without demo copy', () => {
+  for (const language of ['en', 'es']) {
+    const prefix = language === 'es' ? 'es/' : '';
+    for (const kind of ['about', 'contact']) {
+      const html = read(prefix + kind + '/');
+      assert.ok(html.includes(`mailto:${config.newsletter.contactEmail}`));
+      assert.doesNotMatch(html, /info\.xts\.tech@gmail\.com/);
+      assert.doesNotMatch(html.match(/<main id="main">([\s\S]*?)<\/main>/)[1], /storefront preview|tienda de demostración/);
+      assert.ok(schemas(html).some(item => item['@type'] === 'Organization' && item.email === config.newsletter.contactEmail));
+    }
+    assert.ok(text(read(prefix + 'about/')).includes('Shenzhen XTS Technology Co.,Ltd.'));
+  }
+});
+
+test('every sitemap entry resolves to a static page and no language-query or hash products are indexed', () => {
+  const sitemap = fs.readFileSync(path.join(output, 'sitemap.xml'), 'utf8');
+  const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => new URL(match[1]));
+  assert.equal(urls.length, new Set(urls.map(url => url.href)).size);
+  for (const url of urls) {
+    assert.equal(url.search, '');
+    assert.equal(url.hash, '');
+    assert.ok(fs.existsSync(path.join(output, url.pathname, 'index.html')), url.href);
+  }
+  for (const product of config.products) {
+    assert.ok(urls.some(url => url.pathname === '/products/' + product.id + '/'));
+    assert.ok(urls.some(url => url.pathname === '/es/products/' + product.id + '/'));
+  }
+});
+
+test('preview indexing rules ship without applying noindex to the production domain', () => {
+  const headers = fs.readFileSync(path.join(output, '_headers'), 'utf8');
+  const rules = headers.split(/\r?\n/).filter(line => line && !line.startsWith('#') && !/^\s/.test(line));
+  assert.deepEqual(rules, ['https://atohome.pages.dev/*', 'https://:deployment.atohome.pages.dev/*']);
+  assert.equal((headers.match(/X-Robots-Tag: noindex/g) || []).length, 2);
+  for (const language of ['', 'es/']) {
+    assert.doesNotMatch(read(language), /<meta\b[^>]*name="robots"[^>]*content="[^"]*noindex/i);
+  }
+});
+
+test('articles carry real published author, dates and publisher without invented modification dates', () => {
+  const data = JSON.parse(fs.readFileSync(path.join(root, 'content/stories.json'), 'utf8'));
+  for (const item of journal.published(data)) for (const language of ['en', 'es']) {
+    const html = read((language === 'es' ? 'es/' : '') + 'stories/' + item.slug + '/');
+    const schema = schemas(html).find(node => node['@type'] === 'Article');
+    assert.equal(schema.headline, item.locales[language].title);
+    assert.equal(schema.author.name, item.locales[language].author);
+    assert.equal(schema.datePublished, item.date);
+    assert.equal(schema.dateModified, undefined);
+  }
+});
+
+test('structured metadata escapes script terminators and rendered titles', () => {
+  const title = '</script><script>alert("x")</script>';
+  const html = search.metadata('<html><head><title>old</title><meta name="description" content="old"></head></html>', {language: 'en', pathname: '/', title, description: title, graph: [{'@type': 'Product', name: title}], config});
+  assert.equal((html.match(/<script\b/g) || []).length, 1);
+  assert.equal(schemas(html).find(node => node['@type'] === 'Product').name, title);
+  assert.match(html, /&lt;script&gt;/);
+});

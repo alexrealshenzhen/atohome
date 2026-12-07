@@ -6,9 +6,11 @@ const vm = require('node:vm');
 const {createHash} = require('node:crypto');
 const images = require('../image-assets.js');
 const journal = require('../journal-core.js');
+const productView = require('../product-view.js');
+const search = require('./search-metadata.cjs');
 const root = path.resolve(__dirname, '..');
-const publicFiles = ['index.html', 'styles.css', 'product-page.css', 'product-page.js', 'image-data.js', 'image-assets.js', 'app.js', 'slideshow.js', 'i18n.js', 'google-form.js', 'inquiry.js', 'factory-gallery.js', 'site.config.js', 'journal-core.js', 'journal.js', 'journal.css', 'robots.txt', 'sitemap.xml', 'CNAME', '.nojekyll'];
-const origin = 'https://atohome.cn';
+const publicFiles = ['index.html', 'styles.css', 'product-page.css', 'product-page.js', 'product-view.js', 'image-data.js', 'image-assets.js', 'app.js', 'slideshow.js', 'i18n.js', 'google-form.js', 'inquiry.js', 'factory-gallery.js', 'site.config.js', 'journal-core.js', 'journal.js', 'journal.css', 'robots.txt', 'sitemap.xml', 'CNAME', '.nojekyll', '_headers'];
+const {origin} = search;
 
 function imageFingerprint(source, content) {
   // Git can change SVG line endings during checkout without changing the image.
@@ -22,16 +24,16 @@ function loadConfiguration() {
   return {config: context.window.SITE_CONFIG, locales: context.window.SITE_LOCALES};
 }
 
-function localizedShell(html, language, config, locales, localizeCopy = true) {
+function localizedShell(html, language, config, locales) {
   const local = locales[language];
   const values = {...config, ...local};
   function read(key) {
     const value = key.split('.').reduce((node, part) => node?.[part], values);
     if (typeof value !== 'string') throw new Error(`Missing build translation: ${language}.${key}`);
-    return journal.escape(value.replaceAll('{brand}', config.brand.name).replaceAll('{contactEmail}', config.newsletter.contactEmail).replaceAll('{slideCount}', '04'));
+    return journal.escape(value.replaceAll('{brand}', config.brand.name).replaceAll('{contactEmail}', config.newsletter.contactEmail).replaceAll('{slideCount}', String(local.copy.hero.slides.length).padStart(2, '0')));
   }
-  // Homepage comments remain the runtime bindings for in-place language switching.
-  let result = localizeCopy ? html.replace(/<!--copy:([^>]+)-->/g, (_, key) => read(key)) : html;
+  // The same readable nodes are rebound by i18n; no duplicate or JS-only body copy.
+  let result = html.replace(/<!--copy:([^>]+)-->/g, (_, key) => `<span data-copy="${key}">${read(key)}</span>`);
   result = result.replace(/<([a-z][\w-]*)(\s[^>]*?)?>/gi, tag => {
     for (const match of [...tag.matchAll(/data-config-([\w-]+)="([^"]+)"/g)]) {
       const [binding, name, key] = match;
@@ -62,19 +64,40 @@ function localizedShell(html, language, config, locales, localizeCopy = true) {
 
 function documentPage(template, main, language, metadata, config, locales) {
   let html = template.replace(/<main id="main">[\s\S]*?<\/main>/, `<main id="main">${main}</main>`);
-  html = html.replace('<body>', '<body class="journal-page">').replace('<html ', `<html lang="${language}" `);
-  html = html.replace(/<title[^>]*>[\s\S]*?<\/title>/, `<title>${journal.escape(metadata.title)}</title>`);
-  html = html.replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${journal.escape(metadata.description)}">`);
+  html = html.replace('<body>', `<body class="${metadata.bodyClass || 'journal-page'}">`);
   html = html.replace(/\s*<link rel="preload" as="image"[^>]*>/g, '');
   html = html.replace(/\s*<script src="(?:slideshow|factory-gallery)\.js"[^>]*><\/script>/g, '');
   html = html.replace(/href="#(solutions|partner-faq|factory-gallery|manufacturing)"/g, (_, id) => `href="/?lang=${language}#${id}"`);
   html = html.replace(/href="#"/g, `href="/?lang=${language}"`);
-  html = html.replace(/(src|href)="(?!\/|#|https?:|mailto:)([^"?]+\.(?:js|css|svg|png|webp|woff2))"/g, '$1="/$2"');
-  html = html.replace(/\s*<link rel="canonical"[^>]*>/g, '');
-  const canonical = origin + journal.href(language, metadata.slug);
-  const alternate = journal.languages.map(code => `<link rel="alternate" hreflang="${code}" href="${origin + journal.href(code, metadata.slug)}">`).join('\n  ');
-  html = html.replace('</head>', `  <link rel="canonical" href="${canonical}">\n  ${alternate}\n  <meta property="og:type" content="${metadata.slug ? 'article' : 'website'}">\n  <meta property="og:title" content="${journal.escape(metadata.title)}">\n  <meta property="og:description" content="${journal.escape(metadata.description)}">\n  <meta property="og:url" content="${canonical}">${metadata.image ? `\n  <meta property="og:image" content="${origin}/${journal.escape(metadata.image)}">` : ''}\n</head>`);
-  return localizedShell(html, language, config, locales);
+  html = absoluteAssets(html);
+  html = localizedShell(html, language, config, locales);
+  return search.metadata(html, {...metadata, language, pathname: metadata.pathname || journal.href(language, metadata.slug), type: metadata.slug ? 'article' : 'website', config});
+}
+
+function absoluteAssets(html) {
+  return html.replace(/(src|href|poster)="(?!\/|#|https?:|mailto:)([^"?]+\.(?:js|css|svg|png|webp|woff2|mp4))"/g, '$1="/$2"');
+}
+
+function localizedProducts(config, locales, language) {
+  return config.products.map(product => ({...product, ...locales[language].productText[product.id]}));
+}
+
+function productRenderer(config, locales, language) {
+  const products = localizedProducts(config, locales, language);
+  return productView.create({
+    config: () => config, language: () => language, home: () => search.home(language), reference: locales.en, images,
+    state: {favorites: []}, products: () => products, escape: journal.escape,
+    image: key => config.media[key], icon: name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`,
+    text: (key, variables = {}) => {
+      const value = key.split('.').reduce((node, part) => node?.[part], locales[language]);
+      if (typeof value !== 'string') throw new Error(`Missing product build translation: ${language}.${key}`);
+      const available = {brand: config.brand.name, contactEmail: config.newsletter.contactEmail, ...variables};
+      return value.replace(/\{(\w+)\}/g, (_, name) => {
+        if (!Object.hasOwn(available, name)) throw new Error('Unknown build placeholder: ' + name);
+        return available[name];
+      });
+    },
+  });
 }
 
 function build({outDir = path.join(root, '_site'), data = JSON.parse(fs.readFileSync(path.join(root, 'content/stories.json'), 'utf8'))} = {}) {
@@ -105,10 +128,49 @@ function build({outDir = path.join(root, '_site'), data = JSON.parse(fs.readFile
   config.media = Object.fromEntries(Object.entries(config.media).map(([key, value]) => [key, value.startsWith('assets/') ? '/' + value : value]));
   fs.writeFileSync(path.join(target, 'site.config.js'), `'use strict';\nwindow.SITE_CONFIG = ${JSON.stringify(config, null, 2)};\n`);
   fs.writeFileSync(path.join(target, 'journal-data.js'), `'use strict';\nwindow.JOURNAL_ARTICLES = ${JSON.stringify(articles).replace(/</g, '\\u003c')};\n`);
-  const homepage = template.replace(/(<section\b[^>]*id="brand-journal"[^>]*>)[\s\S]*?<\/section>/, (_, start) => `${start}${journal.home(articles, 'en', locales.en.copy.journal)}</section>`);
-  fs.writeFileSync(path.join(target, 'index.html'), localizedShell(homepage, 'en', config, locales, false));
   const urls = [];
+  function writePage(pathname, html) {
+    const directory = path.join(target, pathname);
+    fs.mkdirSync(directory, {recursive: true});
+    fs.writeFileSync(path.join(directory, 'index.html'), html);
+    urls.push(origin + pathname);
+  }
   for (const language of journal.languages) {
+    const products = localizedProducts(config, locales, language);
+    const renderer = productRenderer(config, locales, language);
+    const home = search.home(language);
+    let homepage = template.replace(/(<section\b[^>]*id="brand-journal"[^>]*>)[\s\S]*?<\/section>/, (_, start) => `${start}${journal.home(articles, language, locales[language].copy.journal)}</section>`);
+    homepage = homepage.replace('<div class="product-grid" id="trending-products"></div>', `<div class="product-grid" id="trending-products">${config.featuredProducts.map(id => {
+      const product = products.find(item => item.id === id);
+      if (!product) throw new Error('Unknown featured product: ' + id);
+      return `<article class="product-card"><a class="product-image-button" href="${productView.href(language, id)}"><img src="${journal.escape(config.media[product.image])}" alt="" ${images.attributes(config.media[product.image], '(max-width: 700px) 45vw, 300px')} loading="lazy"></a><div class="product-card-copy"><a class="product-title" href="${productView.href(language, id)}">${journal.escape(product.name)}</a><p class="product-summary">${journal.escape(product.summary)}</p></div></article>`;
+    }).join('')}</div>`);
+    // All products are discoverable without opening the JS catalogue dialog.
+    const catalogue = `<nav class="catalogue-links page-width" data-config-aria-label="copy.companyPages.products"><h2 data-config-text="copy.companyPages.products"></h2><ul>${products.map(product => `<li><a data-catalogue-product="${product.id}" href="${productView.href(language, product.id)}">${journal.escape(product.name)}</a></li>`).join('')}</ul></nav>`;
+    homepage = homepage.replace('</main>', catalogue + '</main>');
+    homepage = search.metadata(localizedShell(absoluteAssets(homepage), language, config, locales), {language, pathname: home, title: locales[language].meta.title.replaceAll('{brand}', config.brand.name), description: locales[language].meta.description, image: config.media.heroLifestyle, config});
+    writePage(home, homepage);
+
+    for (const product of products) {
+      const pathname = productView.href(language, product.id);
+      let html = documentPage(template, '', language, {bodyClass: 'is-product-page', pathname, title: product.name + ' | ' + config.brand.name, description: product.description, image: config.media[product.image], graph: search.productGraph(product, language, config, pathname)}, config, locales);
+      html = html.replace('<main id="main"></main>', '<main id="main" inert></main>')
+        .replace('<div id="product-page" class="pd-page" hidden></div>', `<div id="product-page" class="pd-page" data-product-id="${product.id}">${renderer.render(product)}</div>`)
+        .replace('class="skip-link" href="#main"', 'class="skip-link" href="#product-main"');
+      writePage(pathname, html);
+    }
+
+    for (const kind of ['about', 'contact']) {
+      const copy = locales[language].copy.companyPages;
+      const format = value => value.replaceAll('{brand}', config.brand.name).replaceAll('{contactEmail}', config.newsletter.contactEmail);
+      const pathname = (language === 'es' ? '/es' : '') + '/' + kind + '/';
+      const title = format(kind === 'about' ? locales[language].info.about.title : copy.contactTitle);
+      const description = format(kind === 'about' ? locales[language].info.about.copy.split('\n\n')[0] : locales[language].info.support.copy);
+      const paragraphs = format(locales[language].info[kind === 'about' ? 'about' : 'support'].copy).split('\n\n').map(value => `<p>${journal.escape(value).replaceAll('\n', '<br>')}</p>`).join('');
+      const content = `<article class="company-page page-width"><h1>${journal.escape(title)}</h1>${paragraphs}<p><a href="mailto:${journal.escape(config.newsletter.contactEmail)}">${journal.escape(config.newsletter.contactEmail)}</a></p><p><a href="#inquiry">${journal.escape(copy.inquiry)}</a></p></article>`;
+      writePage(pathname, documentPage(template, content, language, {bodyClass: 'company-document', pathname, title: title + ' | ' + config.brand.name, description, graph: [search.breadcrumbs(language, [{name: title, path: pathname}])]}, config, locales));
+    }
+
     const copy = locales[language].copy.journal;
     const directory = path.join(target, language === 'es' ? 'es/stories' : 'stories');
     fs.mkdirSync(directory, {recursive: true});
@@ -117,18 +179,18 @@ function build({outDir = path.join(root, '_site'), data = JSON.parse(fs.readFile
     for (const item of articles) {
       const local = item.locales[language];
       fs.mkdirSync(path.join(directory, item.slug), {recursive: true});
-      fs.writeFileSync(path.join(directory, item.slug, 'index.html'), documentPage(template, journal.article(item, articles, language, copy), language, {slug: item.slug, title: `${local.title} | ${config.brand.name}`, description: local.description, image: item.image}, config, locales));
+      fs.writeFileSync(path.join(directory, item.slug, 'index.html'), documentPage(template, journal.article(item, articles, language, copy), language, {slug: item.slug, title: `${local.title} | ${config.brand.name}`, description: local.description, image: item.image, graph: search.articleGraph(item, language, journal.href(language, item.slug))}, config, locales));
       urls.push(origin + journal.href(language, item.slug));
     }
   }
   const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
   if ((sitemap.match(/<\/urlset>/g) || []).length !== 1) throw new Error('Source sitemap requires one closing urlset tag');
-  const entries = urls.map(url => {
+  const entries = urls.filter(url => ![origin + '/', origin + '/es/'].includes(url)).map(url => {
     const english = new URL(url).pathname.replace(/^\/es/, '');
     return `  <url><loc>${journal.escape(url)}</loc><xhtml:link rel="alternate" hreflang="en" href="${origin + english}" /><xhtml:link rel="alternate" hreflang="es" href="${origin + '/es' + english}" /></url>`;
   }).join('\n');
-  fs.writeFileSync(path.join(target, 'sitemap.xml'), sitemap.replace('</urlset>', entries + '\n</urlset>'));
-  return {outDir: target, publishedArticles: articles.length, articlePages: articles.length * 2, archivePages: 2};
+  fs.writeFileSync(path.join(target, 'sitemap.xml'), sitemap.replaceAll(origin + '/?lang=es', origin + '/es/').replace('</urlset>', entries + '\n</urlset>'));
+  return {outDir: target, publishedArticles: articles.length, articlePages: articles.length * 2, archivePages: 2, productPages: config.products.length * 2, companyPages: 4, homepages: 2};
 }
 
 if (require.main === module) console.log(JSON.stringify(build(), null, 2));

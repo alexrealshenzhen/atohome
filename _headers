@@ -1,0 +1,7 @@
+# Cloudflare Pages: keep the preview host out of search results.
+# Host-qualified rules must never apply noindex to atohome.cn.
+https://atohome.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:deployment.atohome.pages.dev/*
+  X-Robots-Tag: noindex

@@ -25,10 +25,11 @@ Atohome 是静态品牌展示与询盘站。页面可以演示目录、收藏和
 | 语言包 | `locales/en.js`、`locales/es.js` | 页面文案、分类名、交互提示、无障碍文案、商品描述和规格。 |
 | 运行时语言绑定 | `i18n.js` | 校验语言契约、填充 HTML 文本/属性、解析语言偏好、切换语言并派发事件。 |
 | 首页交互与目录状态 | `app.js` | 目录过滤/搜索、商品卡、购物车、收藏、信息弹窗、表单传输、移动导航和 hash 状态。 |
-| 商品详情 | `product-page.js` | 将商品数据渲染为详情页；处理详情路由、返回来源、分区导航、长图、推荐和询盘跳转。 |
+| 商品详情 | `product-view.js`、`product-page.js` | 前者是构建与浏览器共用的纯展示函数；后者处理独立页/历史 hash、返回来源、分区导航、收藏和询盘跳转。 |
 | 首页媒体 | `slideshow.js`、`factory-gallery.js` | 轮播控制和工厂照片/视频浏览；切换时管理媒体播放、键盘和触摸输入。 |
 | 图片元数据 | `image-data.js`、`image-assets.js`、`scripts/prepare-images.py` | 图片尺寸、哈希与候选文件；运行时/构建时生成响应式图片属性。 |
 | 文章模型与页面 | `content/stories.json`、`journal-core.js`、`journal.js`、`scripts/build-site.cjs` | 校验结构化文章，生成静态双语目录和文章页；浏览器脚本增强目录筛选。 |
+| 静态抓取与元数据 | `scripts/build-site.cjs`、`scripts/search-metadata.cjs` | 构建双语首页、商品、About/Contact 与文章 HTML；统一 canonical、hreflang、sitemap 和 JSON-LD。商品数据仍来自原配置，不另设目录源。 |
 | Google 表单接入 | `google-form.js`、`inquiry.js`、`google-apps-script/Code.gs` | 以前端隐藏表单和窗口消息应答跨域提交；服务端校验并处理订阅/询盘。 |
 | 静态编辑器 | `admin/` | 读取/编辑三份运行时配置，浏览器暂存草稿，字段校验、备份、导出及 GitHub API 发布。 |
 | 发布流水线 | `.github/workflows/pages.yml`、`vercel.json`、`scripts/build-site.cjs` | Pages 流程执行 Node 测试、生成 `_site` 并部署；Vercel 配置服务后台静态资源。 |
@@ -47,7 +48,7 @@ locales/*.js ───┘                         │
 ```
 
 - `SITE_CONFIG.products` 放共享字段；运行时配置组合器再把同 ID 的 `productText` 合并到商品视图中。
-- 商品 hash 地址支持分享和刷新，但搜索引擎 canonical 仍指向首页；文章则由构建器生成独立 URL 和 canonical。
+- 本地 GEO 第一批实现生成 `/products/{id}/` 和 `/es/products/{id}/`；历史商品 hash 地址保留并指向独立页 canonical。首页正文通过可重绑定的 `data-copy` 节点静态输出，文章与公司页面也由同一构建器生成独立 URL。当前改动未发布。
 - 收藏/购物车保存在当前浏览器，不同步到其他设备，也不产生真实订单。
 - 图片设置 `width`、`height`、`srcset` 和 `sizes` 降低布局位移并按视口加载适当资源；本地图片的主源与响应式副本必须一致。
 

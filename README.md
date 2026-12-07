@@ -69,7 +69,7 @@ Vercel 使用仓库根目录的 `vercel.json`；后台是纯静态文件，不�
 
 根目录的 `robots.txt` 与 `sitemap.xml` 随 GitHub Pages 一起发布，分别通过 `https://atohome.cn/robots.txt` 和 `https://atohome.cn/sitemap.xml` 访问。Vercel 根目录部署也可直接提供这两个静态文件。
 
-站点地图收录默认英语首页 `/` 与西班牙语首页 `/?lang=es`，通过 `hreflang` 互相关联，`x-default` 指向默认首页。`/?lang=en` 与默认英语首页内容相同，不重复收录；商品、分类、工厂等内容目前为首页弹窗或锚点，不作为独立页面收录。未设置缺乏准确维护依据的 `lastmod`、`changefreq` 或 `priority`。
+发布用站点地图由构建生成，收录英语首页 `/`、西语首页 `/es/`、双语商品页、About/Contact、文章目录与已发布文章；语言版本通过 `hreflang` 互相关联。`/?lang=en`、`/?lang=es` 和商品 hash 不重复收录；分类和工厂锚点不单独收录。未设置缺乏准确维护依据的 `lastmod`、`changefreq` 或 `priority`。
 
 `robots.txt` 允许抓取公开页面及其样式、脚本和素材，排除内容后台、Google 脚本源码、测试与开发产物目录。更换正式域名时同步修改 `CNAME`、`robots.txt` 的 Sitemap 地址及 `sitemap.xml` 中的绝对地址；新增独立公开页面或语言时同步更新站点地图。
 
@@ -81,7 +81,19 @@ Vercel 使用仓库根目录的 `vercel.json`；后台是纯静态文件，不�
 
 详情长图可在 `site.config.js` 的商品项中添加 `detailImages: ["media键名", "另一个media键名"]`，按数组顺序显示；对应两份语言文件的该商品 `productText` 中都须配置等长的 `detailImageAlts`。图片占满内容区宽度、高度按原比例展开；未配置或空数组时隐藏整个长图区及其导航入口，不发布设计稿占位框。新图片仍通过 `media`、`prepare-images.py` 和既有构建流程管理。
 
-商品详情使用首页 hash 地址，可直接分享和刷新；搜索引擎抓取仍以首页 canonical 为准。
+商品详情生成英语 `/products/{id}/` 与西语 `/es/products/{id}/` 独立静态页，原首页 `/#product/...` 分享链接继续可用，并在浏览器中将 canonical 指向对应独立页。商品卡片提供普通链接以支持抓取和新标签打开；当前页点击仍保留原目录交互。构建与浏览器共用 `product-view.js`，规格和文案继续来自现有配置。
+
+## GEO 页面生成
+
+首页 `/` 与 `/es/` 构建时输出完整正文、推荐商品及全目录链接，不运行 JavaScript 也可读取；`data-copy` 保留现有语言切换绑定。`/?lang=es` 仍可用于历史入口，搜索索引以 `/es/` 为西语首页。独立页面的语言切换使用对应语言路径。
+
+`/about/`、`/contact/` 及 `/es/` 对应页展示现有品牌/公司介绍与联系入口；公开联系邮箱统一引用 `newsletter.contactEmail`。原有公司名称、地址及电话保留，未据此推断品牌法律归属。
+
+构建通过 `scripts/search-metadata.cjs` 统一生成 canonical、hreflang、Open Graph 与 JSON-LD：公开页面使用 Organization，商品页使用 Product 和 BreadcrumbList，文章页使用 Article 和 BreadcrumbList。商品结构化数据直接映射可见规格，不生成价格、评分、库存或未核实的制造商关系。构建生成的 sitemap 包含双语首页、全部商品、公司页面和已发布文章。
+
+修改后运行 `node --test tests/*.test.cjs` 和 `node scripts/build-site.cjs`。实际发布以部署记录和线上内容核对为准；发布不代表已经收录或被 AI 引用。
+
+Cloudflare Pages 也必须执行 `node scripts/build-site.cjs` 并发布 `_site`，不能直接发布源码根目录。构建会复制 `_headers`：仅 `atohome.pages.dev` 及其预览子域名返回 `X-Robots-Tag: noindex`，不影响正式域名。GitHub Pages 不处理 `_headers`；若测试域名使用独立上传部署，需要单独发布新构建并核对响应头。
 
 ## 使用边界
 

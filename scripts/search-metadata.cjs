@@ -1,0 +1,53 @@
+'use strict';
+
+const {escape} = require('../journal-core.js');
+const origin = 'https://atohome.cn';
+const home = language => language === 'es' ? '/es/' : '/';
+const absolute = value => new URL(value, origin + '/').href;
+const json = value => JSON.stringify(value).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+
+function organization(config) {
+  return {'@type': 'Organization', '@id': origin + '/#organization', name: config.brand.name, url: origin + '/', logo: absolute(config.media.atohomeLogo), email: config.newsletter.contactEmail};
+}
+
+function metadata(html, {language, pathname, title, description, image, type = 'website', graph = [], config}) {
+  const canonical = absolute(pathname);
+  const isHome = pathname === home(language);
+  const english = pathname.replace(/^\/es(?=\/)/, '');
+  const alternates = [['en', english], ['es', english === '/' ? '/es/' : '/es' + english], ['x-default', english]];
+  html = html.replace(/<html\b[^>]*>/, `<html lang="${language}" data-config-lang="meta.language">`)
+    .replace(/<title[^>]*>[\s\S]*?<\/title>/, `<title${isHome ? ' data-config-text="meta.title"' : ''}>${escape(title)}</title>`)
+    .replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${escape(description)}"${isHome ? ' data-config-content="meta.description"' : ''}>`)
+    .replace(/\s*<link\b[^>]*rel="(?:canonical|alternate)"[^>]*>/g, '')
+    .replace(/\s*<meta\b[^>]*property="og:[^"]*"[^>]*>/g, '');
+  const tags = [
+    `<link rel="canonical" href="${escape(canonical)}">`,
+    ...alternates.map(([code, href]) => `<link rel="alternate" hreflang="${code}" href="${escape(absolute(href))}">`),
+    ...Object.entries({type, title, description, url: canonical, ...(image ? {image: absolute(image)} : {})}).map(([key, value]) => `<meta property="og:${key}" content="${escape(value)}">`),
+    `<script type="application/ld+json">${json({'@context': 'https://schema.org', '@graph': [organization(config), ...graph]})}</script>`,
+  ];
+  return html.replace('</head>', '  ' + tags.join('\n  ') + '\n</head>');
+}
+
+function breadcrumbs(language, items) {
+  return {'@type': 'BreadcrumbList', itemListElement: [{name: language === 'es' ? 'Inicio' : 'Home', path: home(language)}, ...items].map((item, index) => ({'@type': 'ListItem', position: index + 1, name: item.name, item: absolute(item.path)}))};
+}
+
+function productGraph(product, language, config, pathname) {
+  const image = absolute(config.media[product.image]);
+  // Price, reviews, stock and legal manufacturer ownership are deliberately not inferred.
+  return [
+    {'@type': 'Product', '@id': absolute(pathname) + '#product', url: absolute(pathname), name: product.name, description: product.summary, image: [image], additionalProperty: product.specifications.map(row => ({'@type': 'PropertyValue', name: row.label, value: row.value}))},
+    breadcrumbs(language, [{name: product.name, path: pathname}]),
+  ];
+}
+
+function articleGraph(item, language, pathname) {
+  const local = item.locales[language];
+  return [
+    {'@type': 'Article', headline: local.title, description: local.description, image: absolute(item.image), datePublished: item.date, inLanguage: language, author: {'@type': 'Organization', name: local.author}, publisher: {'@id': origin + '/#organization'}, mainEntityOfPage: absolute(pathname)},
+    breadcrumbs(language, [{name: language === 'es' ? 'Artículos' : 'Stories', path: (language === 'es' ? '/es' : '') + '/stories/'}, {name: local.title, path: pathname}]),
+  ];
+}
+
+module.exports = {origin, home, absolute, metadata, breadcrumbs, productGraph, articleGraph};

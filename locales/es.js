@@ -19,6 +19,13 @@ window.SITE_LOCALES.es = {
     "favorites": "Tus favoritos"
   },
   "copy": {
+    "companyPages": {
+      "aboutHref": "/es/about/",
+      "contactHref": "/es/contact/",
+      "contactTitle": "Contacta con {brand}",
+      "inquiry": "Enviar una consulta de producto",
+      "products": "Catálogo de productos"
+    },
     "productPage": {
       "home": "Inicio",
       "products": "Productos",
@@ -540,11 +547,11 @@ window.SITE_LOCALES.es = {
   "info": {
     "support": {
       "title": "Ayuda de {brand}",
-      "copy": "Esta tienda de demostración no tiene un servicio de soporte conectado. Los datos de contacto se añadirán cuando se lance la tienda de {brand}."
+      "copy": "Para información de productos y consultas OEM u ODM, contacta con {brand} en {contactEmail} o utiliza el formulario de consulta."
     },
     "about": {
       "title": "Acerca de {brand}",
-      "copy": "Un poco más de bienestar, cada día. Descubre el cuidado del aire y los productos para el hogar en la tienda de demostración de {brand}.\n\nEmpresa: Shenzhen XTS Technology Co.,Ltd.\nDirección: 1-3/F, No.350 Jinlian Road, Tianxin Community, Pingshan Sub-district Office,Pingshan District, Shenzhen City, Guangdong Province, P.R.China\nMóvil / WeChat / WhatsApp: 0086-13637463575\nCorreo electrónico: info.xts.tech@gmail.com"
+      "copy": "{brand} presenta purificadores de aire, filtros de repuesto y secadores de pelo para consultas OEM y ODM.\n\nEmpresa: Shenzhen XTS Technology Co.,Ltd.\nDirección: 1-3/F, No.350 Jinlian Road, Tianxin Community, Pingshan Sub-district Office,Pingshan District, Shenzhen City, Guangdong Province, P.R.China\nMóvil / WeChat / WhatsApp: 0086-13637463575\nCorreo electrónico: {contactEmail}"
     },
     "manuals": {
       "title": "Manuales de usuario de {brand}",

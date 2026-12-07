@@ -41,7 +41,7 @@
 
   function render() {
     if (!isJournal) {
-      home.innerHTML = core.home(articles, i18n.language, i18n.read('copy.journal'));
+      if (home) home.innerHTML = core.home(articles, i18n.language, i18n.read('copy.journal'));
       return;
     }
     const expected = core.href(i18n.language, slug, state());

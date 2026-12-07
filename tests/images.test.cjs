@@ -104,7 +104,7 @@ test('built homepage and bilingual articles declare alt, real dimensions and res
     }
   }
   const home = fs.readFileSync(path.join(output, 'index.html'), 'utf8');
-  assert.match(home, /<!--copy:copy\.introduction\.title-->/, 'Homepage copy bindings must survive image preprocessing');
+  assert.match(home, /data-copy="copy\.introduction\.title">[^<]+<\/span>/, 'Homepage bindings must include readable text after image preprocessing');
   assert.match(home, /class="brand-logo"[^>]*alt=""/);
   assert.match(home, /alt="A blue armchair, wrapped gifts and a white air purifier/);
   const spanish = fs.readFileSync(path.join(output, 'es/stories/story-1/index.html'), 'utf8');
