@@ -164,7 +164,7 @@ function build({outDir = path.join(root, '_site'), data = JSON.parse(fs.readFile
       const title = format(kind === 'about' ? locales[language].info.about.title : copy.contactTitle);
       const description = format(kind === 'about' ? locales[language].info.about.copy.split('\n\n')[0] : locales[language].info.support.copy);
       const paragraphs = format(locales[language].info[kind === 'about' ? 'about' : 'support'].copy).split('\n\n').map(value => `<p>${journal.escape(value).replaceAll('\n', '<br>')}</p>`).join('');
-      const content = `<article class="company-page page-width"><h1>${journal.escape(title)}</h1>${paragraphs}<p><a href="mailto:${journal.escape(config.newsletter.contactEmail)}">${journal.escape(config.newsletter.contactEmail)}</a></p><p><a href="#inquiry">${journal.escape(copy.inquiry)}</a></p></article>`;
+      const content = `<article class="company-page page-width"><h1>${journal.escape(title)}</h1><div class="company-page-copy">${paragraphs}<p><a href="mailto:${journal.escape(config.newsletter.contactEmail)}">${journal.escape(config.newsletter.contactEmail)}</a></p><p><a href="#inquiry">${journal.escape(copy.inquiry)}</a></p></div></article>`;
       writePage(pathname, documentPage(template, content, language, {bodyClass: 'company-document', pathname, title: title + ' | ' + config.brand.name, description, graph: [search.breadcrumbs(language, [{name: title, path: pathname}])]}, config, locales));
     }
 
