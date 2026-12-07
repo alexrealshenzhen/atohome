@@ -263,8 +263,7 @@ window.SITE_LOCALES = { en: {
           "title": "How do I find the right replacement filter?",
           "answer": "We produce and stock replacement filters for models from nearly all brands. Please provide the brand and model to our sales expert; photos and exact dimensions are helpful if available.",
         }
-      ],
-      "listNote": "For product specifications, see the individual model pages."
+      ]
     },
     "ecosystem": {
       "title": "Two factories based in Shenzhen, China.",

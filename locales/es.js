@@ -263,8 +263,7 @@ window.SITE_LOCALES.es = {
           "title": "¿Cómo encuentro el filtro de recambio adecuado?",
           "answer": "Producimos y tenemos en stock filtros de repuesto para modelos de casi todas las marcas. Indícanos la marca y el modelo a nuestro especialista en ventas; si es posible, envíale fotos y las dimensiones exactas.",
         }
-      ],
-      "listNote": "Consulta las especificaciones de cada producto en su página de modelo."
+      ]
     },
     "ecosystem": {
       "title": "Dos fábricas ubicadas en Shenzhen, China.",
