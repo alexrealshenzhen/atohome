@@ -8,176 +8,106 @@
       "image": "assets/factory-02.webp",
       "locales": {
         "en": {
-          "title": "Meet atohome: Our Products, Our Factories, and How to Reach Us",
-          "description": "Explore atohome's air care and personal care products, take a closer look at our Shenzhen factories, and find out how to discuss your next OEM or ODM project.",
+          "title": "Air Purifier Factory & HEPA Filter Manufacturer",
+          "description": "From injection molding to air care: OEM & ODM manufacturing for global partners in Shenzhen, China.",
           "imageAlt": "Production equipment and a workstation inside an atohome factory",
           "author": "atohome",
           "blocks": [
             {
               "type": "paragraph",
-              "text": "A comfortable home is shaped by the things we use every day, from the air purifier in the living room to the hair dryer in our morning routine. At atohome, our work brings together air care, personal care and manufacturing. Here is a closer look at what we offer, the factories behind our products, and how to begin a conversation with our team."
+              "text": "Atohome is the brand of Shenzhen XTS Technology Co., Ltd., serving customers in China and overseas. Founded in 1999 with a focus on injection molding, XTS expanded into air purifiers, HEPA filters and hair dryers in 2013, building on its manufacturing experience."
             },
             {
               "type": "heading",
-              "text": "Our Business: Air Care and Everyday Essentials"
+              "text": "Markets We Serve"
             },
             {
               "type": "paragraph",
-              "text": "Our product range covers indoor spaces, homes with pets, vehicles and everyday personal care. The website brings these categories together so visitors can explore available models, review product details and identify a starting point for their requirements."
-            },
-            {
-              "type": "list",
-              "items": [
-                "Indoor air purifiers for different room settings and product requirements.",
-                "Pet air purifiers for households that share their space with animals.",
-                "Car air purifiers for in-vehicle air care.",
-                "Hair dryers for everyday styling and personal care.",
-                "Replacement filters and accessories, with compatibility specified for each product."
-              ]
-            },
-            {
-              "type": "paragraph",
-              "text": "We also welcome OEM and ODM enquiries from businesses exploring products for their own brands. A useful starting point is the product category, intended market and the features you would like to discuss. Model selection, configuration, branding and packaging requirements can then form part of the project conversation."
-            },
-            {
-              "type": "image",
-              "src": "assets/factory-01.webp",
-              "alt": "A factory display of air filters, components and air care products",
-              "caption": "Air care products, filters and components on display at our factory."
+              "text": "Our air purifiers reach customers across Europe, the Americas, the Middle East and Southeast Asia."
             },
             {
               "type": "heading",
-              "text": "Inside Our Shenzhen Factories"
+              "text": "Air Care for Different Needs"
             },
             {
               "type": "paragraph",
-              "text": "Our manufacturing operations are based at two factories in Shenzhen, China, specializing in indoor air purifiers, car air purifiers, filters and hair dryers. With a manufacturing heritage dating back to 1999, our facilities include 22 injection molding machines, 15 air purifier molds, 30 hair dryer molds and three production lines."
-            },
-            {
-              "type": "paragraph",
-              "text": "The factory photographs and videos on our website offer a practical look behind the products: production equipment, filter processing, component assembly, inspection workstations, packing and shipment preparation. They help prospective partners see the working environment and understand the stages they may want to discuss when planning a project."
-            },
-            {
-              "type": "paragraph",
-              "text": "Every enquiry begins with a specific set of needs. Sharing your intended application, preferred specifications and packaging requirements helps us focus the discussion on the products and manufacturing arrangements relevant to your business."
-            },
-            {
-              "type": "image",
-              "src": "assets/factory-06.webp",
-              "alt": "Cartons stacked on pallets in the factory packing area",
-              "caption": "Packed cartons stacked on pallets in the factory packing area."
+              "text": "Different markets call for different approaches to air care. Our range includes negative ion and UVC air purifiers, as well as models designed for homes with pets."
             },
             {
               "type": "heading",
-              "text": "Contact Us: Start with Your Requirements"
+              "text": "Manufacturing in Shenzhen"
             },
             {
               "type": "paragraph",
-              "text": "For product enquiries or an OEM or ODM discussion, email info.atohome@gmail.com or use the enquiry form at the bottom of this page. Select the product categories and configurations that interest you, leave your email address and add a short description of what you need. You can also provide your preferred messaging contact through the form."
+              "text": "Based in Shenzhen, our factory brings injection molding and assembly together, with 22 injection molding machines and three standard assembly lines."
+            },
+            {
+              "type": "heading",
+              "text": "OEM & ODM for Global Partners"
             },
             {
               "type": "paragraph",
-              "text": "To help us understand your project, include the following where available:"
+              "text": "Atohome offers OEM & ODM solutions across air purifiers, HEPA filters and hair dryers. Drawing on our experience in molding and assembly, we work with global partners to bring these products to their markets."
             },
             {
-              "type": "list",
-              "items": [
-                "The product category or model you are interested in, and where it will be used or sold.",
-                "Your preferred specifications or features, and any branding or packaging requirements.",
-                "Your estimated order quantity and target schedule.",
-                "Your company name and the best way to reach you."
-              ]
+              "type": "heading",
+              "text": "Our Clients Include"
             },
             {
               "type": "paragraph",
-              "text": "For replacement filters, please also share the air purifier model and any relevant size information so compatibility can be discussed. Whether you are exploring an existing product or considering a project for your own brand, we welcome the opportunity to learn about your requirements."
+              "text": "Konka ? Skyworth ? Gome ? Lenovo ? XPX ? Worldtech ? Gmax Sunhouse"
             }
           ]
         },
         "es": {
-          "title": "Conoce atohome: nuestros productos, nuestras fábricas y cómo contactarnos",
-          "description": "Descubre los productos de cuidado del aire y cuidado personal de atohome, conoce nuestras fábricas en Shenzhen y cuéntanos tu próximo proyecto OEM u ODM.",
+          "title": "F?brica de purificadores de aire y fabricante de filtros HEPA",
+          "description": "Del moldeo por inyecci?n al cuidado del aire: fabricaci?n OEM y ODM para socios internacionales en Shenzhen, China.",
           "imageAlt": "Equipos de producción y un puesto de trabajo en una fábrica de atohome",
           "author": "atohome",
           "blocks": [
             {
               "type": "paragraph",
-              "text": "Un hogar cómodo se construye con los objetos que usamos a diario, desde el purificador de aire del salón hasta el secador de nuestra rutina de la mañana. En atohome, nuestro trabajo reúne el cuidado del aire, el cuidado personal y la fabricación. Te invitamos a conocer nuestra oferta, las fábricas detrás de nuestros productos y cómo iniciar una conversación con nuestro equipo."
+              "text": "Atohome es la marca de Shenzhen XTS Technology Co., Ltd., que atiende a clientes en China y en el extranjero. Fundada en 1999 y dedicada inicialmente al moldeo por inyecci?n, XTS ampli? su actividad a los purificadores de aire, los filtros HEPA y los secadores de pelo en 2013, apoy?ndose en su experiencia en fabricaci?n."
             },
             {
               "type": "heading",
-              "text": "Nuestra actividad: cuidado del aire y productos para el día a día"
+              "text": "Mercados a los que llegamos"
             },
             {
               "type": "paragraph",
-              "text": "Nuestra gama abarca espacios interiores, hogares con mascotas, vehículos y cuidado personal cotidiano. El sitio web reúne estas categorías para que los visitantes puedan explorar los modelos disponibles, consultar sus detalles y encontrar un punto de partida para sus necesidades."
-            },
-            {
-              "type": "list",
-              "items": [
-                "Purificadores de aire para interiores, para distintos espacios y requisitos de producto.",
-                "Purificadores de aire para hogares que comparten su espacio con mascotas.",
-                "Purificadores de aire para el cuidado del aire dentro del vehículo.",
-                "Secadores de pelo para el peinado y el cuidado personal de cada día.",
-                "Filtros de repuesto y accesorios, con la compatibilidad indicada para cada producto."
-              ]
-            },
-            {
-              "type": "paragraph",
-              "text": "También recibimos consultas OEM y ODM de empresas que buscan productos para sus propias marcas. Un buen punto de partida es indicar la categoría de producto, el mercado previsto y las funciones que deseas comentar. La selección del modelo, la configuración, la marca y el embalaje pueden formar parte de la conversación sobre el proyecto."
-            },
-            {
-              "type": "image",
-              "src": "assets/factory-01.webp",
-              "alt": "Exposición de filtros de aire, componentes y productos de cuidado del aire en la fábrica",
-              "caption": "Productos de cuidado del aire, filtros y componentes expuestos en nuestra fábrica."
+              "text": "Nuestros purificadores de aire llegan a clientes de Europa, Am?rica, Oriente Medio y el Sudeste Asi?tico."
             },
             {
               "type": "heading",
-              "text": "Dentro de nuestras fábricas en Shenzhen"
+              "text": "Cuidado del aire para distintas necesidades"
             },
             {
               "type": "paragraph",
-              "text": "Nuestras operaciones de fabricación se desarrollan en dos fábricas en Shenzhen, China, especializadas en purificadores de aire para interiores y vehículos, filtros y secadores de pelo. Con una trayectoria de fabricación que se remonta a 1999, nuestras instalaciones cuentan con 22 máquinas de moldeo por inyección, 15 moldes para purificadores de aire, 30 moldes para secadores y tres líneas de producción."
-            },
-            {
-              "type": "paragraph",
-              "text": "Las fotografías y los vídeos de las fábricas que aparecen en nuestro sitio ofrecen una mirada práctica al trabajo detrás de los productos: equipos de producción, procesamiento de filtros, ensamblaje de componentes, puestos de inspección, embalaje y preparación de envíos. Ayudan a los posibles socios a conocer el entorno de trabajo y las etapas que quizá quieran comentar al planificar un proyecto."
-            },
-            {
-              "type": "paragraph",
-              "text": "Cada consulta parte de unas necesidades concretas. Compartir la aplicación prevista, las especificaciones preferidas y los requisitos de embalaje nos ayuda a centrar la conversación en los productos y las condiciones de fabricación relevantes para tu empresa."
-            },
-            {
-              "type": "image",
-              "src": "assets/factory-06.webp",
-              "alt": "Cajas apiladas sobre palés en la zona de embalaje de la fábrica",
-              "caption": "Cajas embaladas y apiladas sobre palés en la zona de embalaje de la fábrica."
+              "text": "Cada mercado requiere un enfoque distinto del cuidado del aire. Nuestra gama incluye purificadores de aire con iones negativos y UVC, as? como modelos dise?ados para hogares con mascotas."
             },
             {
               "type": "heading",
-              "text": "Contáctanos: empieza por tus necesidades"
+              "text": "Fabricaci?n en Shenzhen"
             },
             {
               "type": "paragraph",
-              "text": "Para consultas sobre productos o proyectos OEM u ODM, escribe a info.atohome@gmail.com o utiliza el formulario de consulta al final de esta página. Selecciona las categorías y configuraciones que te interesan, deja tu dirección de correo y añade una breve descripción de lo que necesitas. También puedes facilitar tu contacto de mensajería preferido a través del formulario."
+              "text": "Situada en Shenzhen, nuestra f?brica re?ne el moldeo por inyecci?n y el ensamblaje, con 22 m?quinas de moldeo por inyecci?n y tres l?neas de ensamblaje est?ndar."
+            },
+            {
+              "type": "heading",
+              "text": "OEM y ODM para socios internacionales"
             },
             {
               "type": "paragraph",
-              "text": "Para ayudarnos a entender tu proyecto, incluye la siguiente información cuando la tengas disponible:"
+              "text": "Atohome ofrece soluciones OEM y ODM para purificadores de aire, filtros HEPA y secadores de pelo. Con nuestra experiencia en moldeo y ensamblaje, colaboramos con socios internacionales para llevar estos productos a sus mercados."
             },
             {
-              "type": "list",
-              "items": [
-                "La categoría o el modelo que te interesa, y dónde se utilizará o venderá.",
-                "Las especificaciones o funciones preferidas y los requisitos de marca o embalaje.",
-                "La cantidad estimada del pedido y el calendario previsto.",
-                "El nombre de tu empresa y la mejor manera de contactarte."
-              ]
+              "type": "heading",
+              "text": "Entre nuestros clientes se encuentran"
             },
             {
               "type": "paragraph",
-              "text": "Para filtros de repuesto, indica también el modelo del purificador y las dimensiones relevantes para poder comentar la compatibilidad. Tanto si estás explorando un producto existente como si estás considerando un proyecto para tu propia marca, estaremos encantados de conocer tus necesidades."
+              "text": "Konka ? Skyworth ? Gome ? Lenovo ? XPX ? Worldtech ? Gmax Sunhouse"
             }
           ]
         }
