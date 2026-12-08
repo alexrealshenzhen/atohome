@@ -63,7 +63,7 @@ test('each language has static readable article content, canonical URLs and matc
     assert.doesNotMatch(html, /<!--copy:|<section class="hero"|slideshow\.js|factory-gallery\.js/);
     assert.match(html, /id="inquiry"/);
     assert.match(html, /id="shop-dialog"/);
-    assert.match(html, /src="\/assets\/atohome-logo-light.svg"/);
+    assert.match(html, /src="\/assets\/atohome-logo.svg"/);
     assert.ok(read('sitemap.xml').includes(core.href(language, 'story-1')));
   }
 });
