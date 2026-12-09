@@ -61,12 +61,17 @@
   function scheduleSlide() {
     clearSlideTimers();
     if (userPaused || document.hidden || document.querySelector('dialog[open]') || document.querySelector('.hero').contains(document.activeElement)) return;
+    // Preloading is independent of how long the current video takes to finish.
+    preloadTimer = setTimeout(() => loadSlideImage(currentSlide + 1), 6000);
+    if (currentSlide === 0 && !heroVideo.hidden) {
+      // Loading, buffering and a user pause must not consume an image timeout.
+      if (!heroVideo.ended) return;
+      showSlide(currentSlide + 1);
+    }
     slideTimer = setInterval(() => {
       showSlide(currentSlide + 1);
       scheduleSlide();
     }, 8000);
-    // Give the current slide time to paint, then warm the next transition.
-    preloadTimer = setTimeout(() => loadSlideImage(currentSlide + 1), 6000);
   }
 
   function updateVideoButton(playing) {
@@ -87,16 +92,20 @@
   }
 
   function restoreHeroImage(error) {
+    // A pending play() may reject after the user has already left the video.
+    if (currentSlide !== 0 || heroVideo.hidden) return;
     heroVideo.hidden = true;
     heroImage.hidden = false;
     videoPlaybackError = Boolean(error);
     updateVideoButton(false);
     if (error) console.error('Lifestyle video playback failed:', error.name);
+    scheduleSlide();
   }
 
   function startHeroVideo() {
-    if (reducedMotion.matches || !heroVideo.paused) return;
+    if (reducedMotion.matches || !heroVideo.paused || heroVideo.ended) return;
     heroVideo.hidden = false;
+    scheduleSlide();
     try { heroVideo.play()?.catch(restoreHeroImage); }
     catch (error) { restoreHeroImage(error); }
   }
@@ -119,6 +128,7 @@
     heroVideo.hidden = false;
     videoPlaybackError = false;
     updateVideoButton(false);
+    scheduleSlide();
     try { await heroVideo.play(); }
     catch (error) { restoreHeroImage(error); }
   });
@@ -128,7 +138,10 @@
   });
   heroVideo.addEventListener('playing', () => {if (currentSlide === 0) heroImage.hidden = true;});
   heroVideo.addEventListener('pause', () => updateVideoButton(false));
-  heroVideo.addEventListener('ended', resetHeroVideo);
+  heroVideo.addEventListener('ended', () => {
+    updateVideoButton(false);
+    scheduleSlide();
+  });
   heroVideo.addEventListener('error', () => restoreHeroImage(heroVideo.error || new Error('Media error')));
   reducedMotion.addEventListener('change', event => {
     userPaused = event.matches;
