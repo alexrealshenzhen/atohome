@@ -32,6 +32,9 @@ test('every static page versions its runtime scripts and styles using the emitte
     }
     if (/src="\/app\.js\?/.test(html)) {
       for (const code of ['en', 'es']) assert.match(html, new RegExp(`src="/locales/${code}\\.js\\?v=[a-f0-9]{12}"`));
+    } else if (filename === path.join(output, 'admin', 'index.html')) {
+      assert.match(html, /src="\/admin\/admin\.js\?v=[a-f0-9]{12}"/);
+      assert.match(html, /href="\/admin\/admin\.css\?v=[a-f0-9]{12}"/);
     } else {
       assert.match(html, /src="\/catalog-page\.js\?v=[a-f0-9]{12}"/);
       assert.match(html, /href="\/catalog\.css\?v=[a-f0-9]{12}"/);

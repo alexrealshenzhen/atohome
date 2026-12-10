@@ -1,0 +1,75 @@
+const API = 'https://api.cloudflare.com/client/v4';
+
+function reply(status, body, cacheControl = 'private, no-store', headers = {}) {
+  return Response.json(body, {status, headers: {'Cache-Control': cacheControl, ...headers}});
+}
+
+function deploymentStatus(deployment) {
+  const status = String(deployment.latest_stage?.status || '').toLowerCase();
+  if (status === 'success') return deployment.latest_stage.name === 'deploy' ? 'success' : 'building';
+  return {failure: 'failed', active: 'building', idle: 'waiting', canceled: 'canceled', skipped: 'skipped'}[status] || null;
+}
+
+function deploymentUrl(value) {
+  try {
+    const url = new URL(value);
+    if (url.protocol === 'https:' && (url.hostname === 'pages.dev' || url.hostname.endsWith('.pages.dev'))) return url.href;
+  } catch {}
+  return null;
+}
+
+export function createHandler({fetchImpl = globalThis.fetch} = {}) {
+  return async function deploymentStatusHandler({request, env, params}) {
+    if (request.method !== 'GET') {
+      return reply(405, {status: 'unavailable', message: '只支持 GET 请求。'}, 'private, no-store', {Allow: 'GET'});
+    }
+
+    const sha = params.sha;
+    if (typeof sha !== 'string' || !/^[a-f\d]{40}$/i.test(sha)) {
+      return reply(400, {status: 'unavailable', message: '提交 SHA 格式无效。'});
+    }
+
+    const token = env.CLOUDFLARE_API_TOKEN;
+    const accountId = env.CLOUDFLARE_ACCOUNT_ID;
+    const project = env.CLOUDFLARE_PAGES_PROJECT;
+    if (!token || !accountId || !project || typeof fetchImpl !== 'function') {
+      return reply(503, {status: 'unavailable', message: '部署状态服务尚未配置。'});
+    }
+
+    const endpoint = `${API}/accounts/${encodeURIComponent(accountId)}/pages/projects/${encodeURIComponent(project)}/deployments?env=production&per_page=100`;
+    try {
+      const response = await fetchImpl(endpoint, {
+        headers: {Authorization: `Bearer ${token}`, Accept: 'application/json'},
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!response.ok) return reply(503, {status: 'unavailable', message: '暂时无法读取 Cloudflare 部署状态。'});
+
+      const payload = await response.json();
+      if (payload.success !== true || !Array.isArray(payload.result)) {
+        return reply(503, {status: 'unavailable', message: 'Cloudflare 返回了无法识别的部署状态。'});
+      }
+
+      const matching = payload.result
+        .filter(item => item.environment === 'production' && item.deployment_trigger?.metadata?.commit_hash?.toLowerCase() === sha.toLowerCase())
+        .sort((left, right) => Date.parse(right.created_on || '') - Date.parse(left.created_on || ''));
+      const deployment = matching[0];
+      if (!deployment) return reply(200, {status: 'waiting', sha: sha.toLowerCase()});
+
+      const status = deploymentStatus(deployment);
+      if (!status) return reply(503, {status: 'unavailable', message: 'Cloudflare 返回了无法识别的部署阶段。'});
+      const createdAt = typeof deployment.created_on === 'string' ? deployment.created_on : null;
+      const stage = typeof deployment.latest_stage?.name === 'string' ? deployment.latest_stage.name.slice(0, 100) : null;
+      return reply(200, {
+        status,
+        sha: sha.toLowerCase(),
+        stage,
+        url: deploymentUrl(deployment.url),
+        createdAt,
+      });
+    } catch {
+      return reply(503, {status: 'unavailable', message: 'Cloudflare 部署状态查询失败，请稍后重试。'});
+    }
+  };
+}
+
+export const onRequest = createHandler();

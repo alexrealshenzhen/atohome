@@ -43,14 +43,14 @@
 
 ### GitHub 内容后台
 
-后台是静态网页，配置草稿和 GitHub token 保存在当前浏览器 localStorage；没有服务端账号、权限隔离或云端草稿。GitHub token 有权代表编辑者写目标仓库，应使用最小仓库范围和最小权限，不在共享设备留存，不导入备份或配置文件。发布前确认目标 owner/repo、分支和工作流，线上 Actions 查询权限可选。
+后台页面由 GitHub OAuth 和 Pages Functions 中间件保护；Functions 管理固定数字账号 ID 白名单、OAuth state/PKCE 和签名会话，GitHub 发布 token 仍是独立用途，不自建账号库。配置草稿和 GitHub token 保存在当前浏览器 localStorage，没有云端草稿。GitHub token 有权代表编辑者写目标仓库，应使用最小仓库范围和最小权限，不在共享设备留存，不导入备份或配置文件。退出删除本机 GitHub 连接，保留草稿。真实 GitHub 登录、撤权和边缘缓存仍待线上验收。
 
 本地 API mock 可以验证请求顺序和错误传播，但不验证真实 token scope、分支保护、Actions 权限、并发覆盖或 Pages 部署结果。审查快照指出 `admin.js` 仍耦合页面状态、草稿、序列化和 GitHub 传输；如目标后台继续增大，应先抽出独立发布传输边界并单独测试。
 
 ## 4. 部署与 SEO
 
-- GitHub Actions 的 verify workflow 使用 Node.js 22 执行测试和构建检查，不部署站点；Cloudflare Pages 关联 main 分支，执行 `node scripts/build-site.cjs` 并发布 `_site/`。
-- Vercel 配置设置干净 URL、无尾斜杠和 `/admin/` 不缓存策略；目标项目需以实际平台行为再次核验。
+- GitHub Actions 的 verify workflow 使用 Node.js 22 执行测试和构建检查，不部署站点；Cloudflare Pages 关联 main 分支，执行 `node scripts/build-site.cjs` 并发布 `_site/`，同一项目托管官网与 `/admin/`。后台通过 Pages Functions 使用服务端只读凭证查询与 commit SHA 匹配的生产部署状态。
+- `_headers` 对后台设置不缓存和 noindex；中间件统一设置 private/no-store 与 noindex。为防编码路径绕过，`_routes.json` 将所有请求交给 Functions，公开官网不要求登录，但同样消耗函数额度。锁定依赖安装、GitHub OAuth 环境变量、缓存核查及本机验证见 `admin/README.md`。
 - 正式域名由 Cloudflare Pages Custom domains 管理；站内正式 URL、robots 和生成的 sitemap 必须一致。GitHub Pages 专用 `CNAME` 和 `.nojekyll` 已移除。
 - 文章生成页面使用独立 canonical/URL；首页 hash 商品详情仍以首页 canonical 为准。
 - 发布白名单由 `scripts/build-site.cjs` 维护；新增公开资源时需要明确加入并检查输出，不能直接改成全仓复制。

@@ -10,7 +10,8 @@ const productView = require('../product-view.js');
 const catalog = require('../catalog-view.js');
 const search = require('./search-metadata.cjs');
 const root = path.resolve(__dirname, '..');
-const publicFiles = ['catalog-view.js', 'catalog-page.js', 'catalog.css', 'glass.css', 'index.html', 'styles.css', 'product-page.css', 'product-page.js', 'product-view.js', 'image-data.js', 'image-assets.js', 'app.js', 'slideshow.js', 'i18n.js', 'google-form.js', 'inquiry.js', 'factory-gallery.js', 'site.config.js', 'journal-core.js', 'journal.js', 'journal.css', 'robots.txt', 'sitemap.xml', '_headers'];
+const publicFiles = ['catalog-view.js', 'catalog-page.js', 'catalog.css', 'glass.css', 'index.html', 'styles.css', 'product-page.css', 'product-page.js', 'product-view.js', 'image-data.js', 'image-assets.js', 'app.js', 'slideshow.js', 'i18n.js', 'google-form.js', 'inquiry.js', 'factory-gallery.js', 'site.config.js', 'journal-core.js', 'journal.js', 'journal.css', 'robots.txt', 'sitemap.xml', '_headers', '_routes.json'];
+const adminFiles = ['index.html', 'admin.css', 'config-model.js', 'github-publisher.js', 'media-uploads.js', 'media-editor.js', 'download-archive.js', 'access-session.js', 'deployment-status.js', 'admin.js'];
 const {origin} = search;
 
 function imageFingerprint(source, content) {
@@ -127,6 +128,14 @@ function build({outDir = path.join(root, '_site'), data = JSON.parse(fs.readFile
   fs.mkdirSync(target, {recursive: true});
   for (const file of publicFiles) fs.copyFileSync(path.join(root, file), path.join(target, file));
   for (const directory of ['assets', 'locales']) fs.cpSync(path.join(root, directory), path.join(target, directory), {recursive: true});
+  fs.mkdirSync(path.join(target, 'admin'));
+  for (const file of adminFiles) fs.copyFileSync(path.join(root, 'admin', file), path.join(target, 'admin', file));
+  // The editor must publish repository-relative paths, not storefront URL rewrites.
+  fs.copyFileSync(path.join(root, 'site.config.js'), path.join(target, 'admin', 'site.config.js'));
+  const adminHtml = fs.readFileSync(path.join(root, 'admin', 'index.html'), 'utf8')
+    .replace('src="../site.config.js"', 'src="/admin/site.config.js"')
+    .replace(/(src|href)="([^"?#]+\.(?:js|css))"/g, (_, attribute, asset) => `${attribute}="${path.posix.resolve('/admin/', asset)}"`);
+  fs.writeFileSync(path.join(target, 'admin', 'index.html'), adminHtml);
   config.media = Object.fromEntries(Object.entries(config.media).map(([key, value]) => [key, value.startsWith('assets/') ? '/' + value : value]));
   fs.writeFileSync(path.join(target, 'site.config.js'), `'use strict';\nwindow.SITE_CONFIG = ${JSON.stringify(config, null, 2)};\n`);
   fs.writeFileSync(path.join(target, 'journal-data.js'), `'use strict';\nwindow.JOURNAL_ARTICLES = ${JSON.stringify(articles).replace(/</g, '\\u003c')};\n`);

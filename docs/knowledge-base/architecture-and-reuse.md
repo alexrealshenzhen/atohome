@@ -12,7 +12,7 @@ Atohome 是静态品牌展示与询盘站。页面可以演示目录、收藏和
 - 共享商品/媒体配置由 `site.config.js` 维护；双语文字由 `locales/en.js` 和 `locales/es.js` 维护。不要另建一份并行目录数据。
 - 两种语言要有相同结构、商品 ID、数组形状和占位符；配置后台也会检查这些契约。
 - 页面只展示有来源支持的价格、评分和规格；当前未提供价格和评分的商品使用 `null`，无真实购买能力。
-- 可发布文件必须来自显式构建清单；内容源、测试、后台、Apps Script 源码和草稿不应因复制目录而意外公开。
+- 可发布文件必须来自显式构建清单；后台运行资源在 `/admin/` 明确发布，内容源、测试、后台说明、Functions/Apps Script 源码和草稿不应因复制目录而意外公开。
 - 询盘和订阅是不同业务动作。当前前端复用一个 Apps Script 地址，但服务端分别校验并处理，询盘不会自动加入订阅名单。
 
 ## 2. 模块地图
@@ -31,8 +31,10 @@ Atohome 是静态品牌展示与询盘站。页面可以演示目录、收藏和
 | 文章模型与页面 | `content/stories.json`、`journal-core.js`、`journal.js`、`scripts/build-site.cjs` | 校验结构化文章，生成静态双语目录和文章页；浏览器脚本增强目录筛选。 |
 | 静态抓取与元数据 | `scripts/build-site.cjs`、`scripts/search-metadata.cjs` | 构建双语首页、商品、About/Contact 与文章 HTML；统一 canonical、hreflang、sitemap 和 JSON-LD。商品数据仍来自原配置，不另设目录源。 |
 | Google 表单接入 | `google-form.js`、`inquiry.js`、`google-apps-script/Code.gs` | 以前端隐藏表单和窗口消息应答跨域提交；服务端校验并处理订阅/询盘。 |
-| 静态编辑器 | `admin/` | 读取/编辑三份运行时配置，浏览器暂存草稿，字段校验、备份、导出及 GitHub API 发布。 |
-| 发布流水线 | `.github/workflows/verify.yml`、`vercel.json`、`scripts/build-site.cjs` | GitHub Actions 仅测试和构建；Cloudflare Pages 关联仓库发布 `_site`；Vercel 配置服务后台静态资源。 |
+| 静态编辑器 | `admin/`、`admin/deployment-status.js` | 读取/编辑三份运行时配置，浏览器暂存草稿，字段校验、备份、导出、GitHub API 发布及按 commit SHA 查询 Cloudflare 生产部署状态。 |
+| 后台授权 | GitHub OAuth、`functions/_middleware.js`、`admin/access-session.js` | Functions 是 GitHub 数字账号 ID 白名单、一次性 OAuth state/PKCE 与签名会话的唯一 owner；中间件限定正式域名、统一拒绝与私有缓存。退出移除本机 GitHub 凭证，保留草稿。 |
+| 发布状态代理 | `functions/api/deployments/[sha].js` | Pages Functions 同源只读 API 从 `context.env` 读取 Cloudflare 凭证，按 commit SHA 返回生产部署规范化状态。 |
+| 发布流水线 | `.github/workflows/verify.yml`、`_routes.json`、`_headers`、`scripts/build-site.cjs` | GitHub Actions 安装锁定依赖后测试与构建；Cloudflare Pages 关联仓库发布 `_site`。所有路径先经中间件规范化，官网公开、后台需授权。 |
 | 资产来源 | `assets/asset-sources.json`、`assets/` | 图片、视频、字体和来源注记；清单本身不构成授权证明。 |
 
 ## 3. 运行时数据流
@@ -65,12 +67,19 @@ locales/*.js ───┘                         │
        │    └─ 写入 _site/
        └─ Cloudflare Pages 发布 _site/
 
-admin 浏览器 ─ GitHub Data API ─ 单 commit（三个配置源）─ Pages workflow
+GitHub OAuth ─ Functions state/PKCE 与签名会话 ─ admin 浏览器
+                                       │
+admin 浏览器 ─ GitHub Data API ─ 单 commit（配置与素材）─ Cloudflare Pages 发布
+      │                                                ▲
+      └─ Pages Functions /api/deployments/{sha} ─ Pages API ┘
+          （服务端只读凭证）
 ```
 
-构建脚本明确选择公开文件，而非复制整个仓库。这是重要的隔离边界：增加新页面资源时要更新清单和回归检查，确认后台、测试、原始内容和 Apps Script 不会被带进发布目录。
+构建脚本明确选择官网和后台公开文件，而非复制整个仓库。后台使用单独的静态资源白名单，README、测试、原始内容和 Functions/Apps Script 源码不进入发布目录。后台配置副本从原 `site.config.js` 生成，保留仓库相对路径；官网配置继续执行既有 URL 改写，两者共用一个内容源。
 
-配置后台目前读取并编辑三份文件：`site.config.js`、`locales/en.js`、`locales/es.js`。README 描述它把三份更新组成一次 Git Data API commit；`.birdview/review.json` 的现有架构审查同时指出，后台页面控制器仍承载草稿、序列化、GitHub Data API 和 Actions 查询职责，发布传输独立测试边界不足。复刻时不要把“可发布”理解为已经具备通用后台架构。
+配置后台目前读取并编辑三份内容文件：`site.config.js`、`locales/en.js`、`locales/es.js`。上传素材会与配置一同写入一次 Git Data API commit。浏览器只保留最近提交 SHA；Pages Functions 持有 Cloudflare 只读环境变量并按 SHA 返回生产部署状态。Cloudflare Pages 是官网与后台的唯一托管平台；状态 API 的缺失或失败不会改变 GitHub 提交结果。
+
+后台入口和状态 API 共用根级中间件：GitHub OAuth 回调只接受服务端交换的身份，并以固定数字账号 ID 白名单签发签名会话；每次请求校验 issuer、audience、expiry、subject、purpose 与当前白名单，未配置时拒绝访问。只允许 `ADMIN_ORIGIN` 提供后台，别名与预览域名被拒绝。受保护响应一律 private/no-store。为覆盖编码路径与 Pages 静态解析差异，`_routes.json` 使用 `/*`，全部请求消耗 Functions 额度；公开路径不要求登录。Python 静态服务不运行鉴权；Wrangler 可验证默认拒绝边界，真实 GitHub 登录、撤权及边缘缓存仍需线上验收。
 
 ## 5. 页面与内容能力
 

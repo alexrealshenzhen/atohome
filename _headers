@@ -5,3 +5,11 @@ https://atohome.pages.dev/*
 
 https://:deployment.atohome.pages.dev/*
   X-Robots-Tag: noindex
+
+/admin
+  Cache-Control: no-store
+  X-Robots-Tag: noindex
+
+/admin/*
+  Cache-Control: no-store
+  X-Robots-Tag: noindex

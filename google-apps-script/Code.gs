@@ -3,7 +3,7 @@
 const NEWSLETTER = Object.freeze({
   owner: 'info.atohome@gmail.com',
   label: 'atohome Subscribers',
-  origins: ['https://atohome.cn', 'https://www.atohome.cn'],
+  origins: ['https://atohome.cn', 'https://www.atohome.cn', 'https://atohome.pages.dev'],
   dailyLimit: 250,
   retryAfter: 60,
 });

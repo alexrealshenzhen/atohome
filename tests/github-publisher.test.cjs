@@ -85,29 +85,3 @@ test('repository connection returns only the fields needed by the settings view'
   assert.equal(call.url, 'https://api.github.com/repos/atohome/storefront');
   assert.equal(call.options.headers.Authorization, 'Bearer test-token');
 });
-
-test('Actions query represents no run, running and completed states for the published commit', async () => {
-  const results = [
-    {workflow_runs: []},
-    {workflow_runs: [{status: 'in_progress', conclusion: null, html_url: 'https://github.com/atohome/storefront/actions/runs/1'}]},
-    {workflow_runs: [{status: 'completed', conclusion: 'success', html_url: 'https://github.com/atohome/storefront/actions/runs/2'}]},
-  ];
-  const calls = [];
-  const publisher = create({fetchImpl: async (url, options) => {
-    calls.push({url, options});
-    return jsonResponse(results[calls.length - 1]);
-  }});
-
-  assert.equal(await publisher.latestAction(settings, 'commit-sha'), null);
-  assert.deepEqual(await publisher.latestAction(settings, 'commit-sha'), {status: 'in_progress', conclusion: null, url: 'https://github.com/atohome/storefront/actions/runs/1'});
-  assert.deepEqual(await publisher.latestAction(settings, 'commit-sha'), {status: 'completed', conclusion: 'success', url: 'https://github.com/atohome/storefront/actions/runs/2'});
-  assert.equal(new URL(calls[0].url).searchParams.get('branch'), 'main');
-  assert.equal(new URL(calls[0].url).searchParams.get('head_sha'), 'commit-sha');
-  assert.equal(new URL(calls[0].url).searchParams.get('per_page'), '1');
-  assert.equal(calls[0].options.headers.Authorization, 'Bearer test-token');
-});
-
-test('Actions query failures remain visible to the page controller', async () => {
-  const publisher = create({fetchImpl: async () => errorResponse('Actions access denied')});
-  await assert.rejects(publisher.latestAction(settings, 'commit-sha'), /Actions access denied/);
-});

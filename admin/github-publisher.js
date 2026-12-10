@@ -31,9 +31,11 @@
       return (await request(settings, endpoint, options)).json();
     }
 
-    function utf8Base64(value) {
+    function contentBase64(value) {
+      const bytes = typeof value === 'string' ? new TextEncoder().encode(value) : value;
+      if (!(bytes instanceof Uint8Array)) throw new TypeError('File content must be text or Uint8Array.');
       let binary = '';
-      new TextEncoder().encode(value).forEach(byte => binary += String.fromCharCode(byte));
+      for (let offset = 0; offset < bytes.length; offset += 32768) binary += String.fromCharCode(...bytes.subarray(offset, offset + 32768));
       return btoa(binary);
     }
 
@@ -53,7 +55,7 @@
       for (const [path, content] of entries) {
         const blob = await json(settings, base + '/git/blobs', {
           method: 'POST',
-          body: JSON.stringify({content: utf8Base64(content), encoding: 'base64'}),
+          body: JSON.stringify({content: contentBase64(content), encoding: 'base64'}),
         });
         tree.push({path, mode: '100644', type: 'blob', sha: blob.sha});
       }
@@ -73,15 +75,7 @@
       return {sha: nextCommit.sha};
     }
 
-    async function latestAction(settings, headSha) {
-      const query = '?branch=' + encodeURIComponent(settings.branch) + '&head_sha=' + encodeURIComponent(headSha) + '&per_page=1';
-      const result = await json(settings, repository(settings) + '/actions/runs' + query);
-      const run = result.workflow_runs?.[0];
-      if (!run) return null;
-      return {status: run.status, conclusion: run.conclusion, url: run.html_url};
-    }
-
-    return {getRepository, commit, latestAction};
+    return {getRepository, commit};
   }
 
   return {create};

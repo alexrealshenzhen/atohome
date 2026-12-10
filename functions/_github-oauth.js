@@ -1,0 +1,104 @@
+import {base64url} from 'jose';
+import {AuthenticationError, cookie, OAUTH_COOKIE, OAUTH_SECONDS, privateResponse, readCookie, reject, SESSION_COOKIE, SESSION_SECONDS, signOAuth, signSession, verifyOAuth} from './_auth-session.js';
+
+function redirect(location) {
+  return privateResponse(new Response(null, {status: 302, headers: {Location: location}}));
+}
+
+function consume(response) {
+  response.headers.append('Set-Cookie', cookie(OAUTH_COOKIE, '', 0));
+  return response;
+}
+
+async function login(config) {
+  const state = base64url.encode(crypto.getRandomValues(new Uint8Array(32)));
+  const verifier = base64url.encode(crypto.getRandomValues(new Uint8Array(32)));
+  const challenge = base64url.encode(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
+  const url = new URL('https://github.com/login/oauth/authorize');
+  url.search = new URLSearchParams({client_id: config.clientId, redirect_uri: config.origin + '/admin/auth/callback',
+    state, code_challenge: challenge, code_challenge_method: 'S256'}).toString();
+  const response = redirect(url.href);
+  response.headers.append('Set-Cookie', cookie(OAUTH_COOKIE, await signOAuth(config, state, verifier), OAUTH_SECONDS));
+  return response;
+}
+
+function callbackParameters(url) {
+  const params = url.searchParams;
+  for (const key of params.keys()) if (!['state', 'code', 'error', 'error_description', 'error_uri'].includes(key) || params.getAll(key).length !== 1) throw new AuthenticationError('Invalid callback');
+  const state = params.get('state');
+  const code = params.get('code');
+  if (!/^[A-Za-z\d_-]{43}$/.test(state || '') || params.has('error') ||
+      !code || code.length > 1024 || !/^[A-Za-z\d._-]+$/.test(code)) throw new AuthenticationError('Invalid callback');
+  return {state, code};
+}
+
+class ProviderUnavailable extends Error {}
+
+async function githubIdentity(config, code, verifier, fetchImpl) {
+  let payload, response;
+  try {
+    response = await fetchImpl('https://github.com/login/oauth/access_token', {
+      method: 'POST', redirect: 'error', headers: {Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded'},
+      body: new URLSearchParams({client_id: config.clientId, client_secret: config.clientSecret, code,
+        redirect_uri: config.origin + '/admin/auth/callback', code_verifier: verifier}), signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) throw new ProviderUnavailable();
+    payload = await response.json();
+  } catch {throw new ProviderUnavailable();}
+  if (payload?.error) {
+    if (payload.error === 'bad_verification_code') throw new AuthenticationError('Code denied');
+    throw new ProviderUnavailable();
+  }
+  // GitHub may inherit earlier grants. Only optional identity read scopes are harmless here.
+  const scopes = typeof payload?.scope === 'string' ? payload.scope.split(/[ ,]+/).filter(Boolean) : null;
+  if (!scopes || typeof payload.token_type !== 'string' || payload.token_type.toLowerCase() !== 'bearer' ||
+      typeof payload.access_token !== 'string' || !/^[A-Za-z\d_-]{1,512}$/.test(payload.access_token)) throw new ProviderUnavailable();
+  if (scopes.some(scope => !['read:user', 'user:email'].includes(scope))) throw new AuthenticationError('Unexpected OAuth grant');
+  try {
+    response = await fetchImpl('https://api.github.com/user', {
+      redirect: 'error', headers: {Authorization: `Bearer ${payload.access_token}`, Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'Atohome-Admin-Login'}, signal: AbortSignal.timeout(8000),
+    });
+    if (response.status === 401) throw new AuthenticationError('Identity denied');
+    if (!response.ok) throw new ProviderUnavailable();
+    const scopes = (response.headers.get('X-OAuth-Scopes') || '').split(/[ ,]+/).filter(Boolean);
+    if (scopes.some(scope => !['read:user', 'user:email'].includes(scope))) throw new AuthenticationError('Unexpected OAuth grant');
+    const user = await response.json();
+    if (!Number.isSafeInteger(user?.id) || user.id <= 0) throw new ProviderUnavailable();
+    return String(user.id);
+  } catch (error) {
+    if (error instanceof AuthenticationError) throw error;
+    throw new ProviderUnavailable();
+  }
+}
+
+export function createOAuthHandler({fetchImpl = globalThis.fetch} = {}) {
+  return async (request, config) => {
+    const url = new URL(request.url);
+    const isCallback = url.pathname === '/admin/auth/callback';
+    const finish = response => isCallback ? consume(response) : response;
+    if (request.method !== 'GET') return finish(reject(405, 'method_not_allowed', '登录仅支持 GET 请求。', {Allow: 'GET'}));
+    if (!isCallback) {
+      if (url.search) return reject(400, 'invalid_login', '登录请求无效。');
+      try {return await login(config);}
+      catch {return reject(503, 'auth_unavailable', '后台登录暂时不可用，请稍后重试。');}
+    }
+    try {
+      const {state, code} = callbackParameters(url);
+      const token = readCookie(request, OAUTH_COOKIE);
+      if (!token) throw new AuthenticationError('Missing OAuth state');
+      let transient;
+      try {transient = await verifyOAuth(token, config);}
+      catch {throw new AuthenticationError('Invalid OAuth state');}
+      if (state !== transient.state) throw new AuthenticationError('State mismatch');
+      const id = await githubIdentity(config, code, transient.verifier, fetchImpl);
+      const response = redirect('/admin/');
+      response.headers.append('Set-Cookie', cookie(SESSION_COOKIE, await signSession(config, id), SESSION_SECONDS));
+      return finish(response);
+    } catch (error) {
+      return finish(error instanceof AuthenticationError
+        ? reject(403, 'access_denied', 'GitHub 登录无效或账号未获授权，请重新登录。')
+        : reject(503, 'auth_unavailable', 'GitHub 登录服务暂时不可用，请稍后重试。'));
+    }
+  };
+}

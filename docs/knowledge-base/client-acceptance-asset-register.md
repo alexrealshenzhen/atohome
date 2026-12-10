@@ -70,7 +70,7 @@
 | `scripts/build-site.cjs` | 构建首页与双语文章静态页，生成发布目录 `_site/` | 构建成功；输出包含约定公开文件；文章 URL 和 SEO 元信息正确 |
 | `scripts/prepare-images.py` | 为新增/替换图片生成尺寸数据及响应式 WebP | 图片变体存在；原图比例、宽高元数据一致 |
 | `.github/workflows/verify.yml` | GitHub 自动测试和构建检查 | 正式发布由 Cloudflare Pages 负责，需核对生产部署与正式域名 |
-| `vercel.json` | Vercel URL 和后台缓存相关配置 | 仅适用于确认采用 Vercel 的部署方式；部署结果需线上核验 |
+| `_routes.json` / `functions/api/deployments/[sha].js` | Cloudflare 后台部署状态路由与只读接口（2026-12-09 迁移更新） | 仅状态 API 调用函数；Cloudflare 凭证存于服务端，实际部署另行验收 |
 | `admin/` | 纯静态配置后台及 GitHub 发布模块 | 能读取、编辑、校验、导出配置；真实仓库发布权限另行验收 |
 | `google-apps-script/` | 表单服务端脚本、清单及部署说明 | Google 账号、脚本版本、授权、配额和真实表单由客户验收 |
 

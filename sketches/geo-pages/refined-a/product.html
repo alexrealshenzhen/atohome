@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>atohome · Product flow preview</title></head><body><p style="padding:40px;font-family:sans-serif">Loading product preview…</p><script>
+(async()=>{
+ const q=new URLSearchParams(location.search),id=q.get('id')||'jh06-pro',lang=q.get('lang')==='es'?'es':'en';
+ if(!/^[a-z0-9-]+$/.test(id))throw Error('Invalid product');
+ const response=await fetch('/_site/'+(lang==='es'?'es/':'')+'products/'+id+'/');
+ if(!response.ok)throw Error('Product preview is unavailable');
+ let html=await response.text();
+ html=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
+ const doc=new DOMParser().parseFromString(html,'text/html');
+ const footerSlot=doc.createElement('div');footerSlot.id='flow-footer';
+ doc.querySelector('footer.footer').replaceWith(footerSlot);
+ doc.querySelectorAll('.pd-footer').forEach(footer=>footer.remove());
+ html='<!doctype html>'+doc.documentElement.outerHTML;
+ html=html.replace('</head>','<base href="/sketches/geo-pages/refined-a/"><meta name="robots" content="noindex"><link rel="stylesheet" href="flow.css"></head>');
+ html=html.replace('</body>','<script src="data.js"><'+'/script><script src="flow.js"><'+'/script></body>');
+ document.open();document.write(html);document.close();
+})().catch(error=>document.body.textContent=error.message);
+</script></body></html>

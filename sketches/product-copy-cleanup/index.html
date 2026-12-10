@@ -25,7 +25,7 @@
 </head>
 <body>
   <header class="review-bar">
-    <div><strong>产品详情页 · 文案精简</strong><p>移除副标题与长描述，首屏噪音参数改为净重 Net weight。</p></div>
+    <div><strong>产品详情页 · 文案精简</strong><p>移除副标题、长描述与规格区介绍，首屏噪音参数改为 Net weight。</p></div>
     <div class="controls">
       <label>预览产品 <select id="model"><option value="jh01">JH01</option><option value="jh06-pro">JH06 Pro</option></select></label>
       <div class="states" role="group" aria-label="对比修改前后">
@@ -87,7 +87,14 @@
         return;
       }
       const style = doc.createElement('style');
-      style.textContent = 'html[data-copy-preview="after"] .pd-hero-copy :is(.pd-type,.pd-summary){display:none!important}';
+      style.textContent = `
+        html[data-copy-preview="after"] .pd-hero-copy :is(.pd-type,.pd-summary),
+        html[data-copy-preview="after"] .pd-spec-aside h2,
+        html[data-copy-preview="after"] .pd-spec-aside > p{display:none!important}
+        html[data-copy-preview="after"] .pd-spec-layout{grid-template-columns:minmax(0,1fr);gap:18px}
+        html[data-copy-preview="after"] .pd-spec-aside{display:block}
+        html[data-copy-preview="after"] .pd-spec-aside .pd-kicker{margin:0}
+      `;
       doc.head.append(style);
       doc.addEventListener('submit', event => event.preventDefault(), true);
       frame.contentWindow.addEventListener('site-language-change', apply);

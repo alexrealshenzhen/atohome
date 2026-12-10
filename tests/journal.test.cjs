@@ -19,7 +19,8 @@ test('only validated published content is emitted; no prototype text or drafts s
   assert.doesNotMatch(manifest, /private-draft|UNPUBLISHED SECRET/);
   assert.ok(!fs.existsSync(path.join(output, 'stories/private-draft')));
   assert.ok(!fs.existsSync(path.join(output, 'content')));
-  assert.ok(!fs.existsSync(path.join(output, 'admin')));
+  assert.ok(fs.existsSync(path.join(output, 'admin/index.html')));
+  assert.ok(!fs.existsSync(path.join(output, 'admin/README.md')));
   assert.ok(!fs.existsSync(path.join(output, 'tests')));
   assert.equal(core.published(data).length, 2);
   assert.doesNotMatch(fs.readFileSync(path.join(root, 'content/stories.json'), 'utf8'), /This test text|UNPUBLISHED SECRET/, 'Test content must not enter the authored source');

@@ -142,8 +142,8 @@ test('preview indexing rules ship without applying noindex to the production dom
   assert.equal(fs.existsSync(path.join(output, 'CNAME')), false);
   assert.equal(fs.existsSync(path.join(output, '.nojekyll')), false);
   const rules = headers.split(/\r?\n/).filter(line => line && !line.startsWith('#') && !/^\s/.test(line));
-  assert.deepEqual(rules, ['https://atohome.pages.dev/*', 'https://:deployment.atohome.pages.dev/*']);
-  assert.equal((headers.match(/X-Robots-Tag: noindex/g) || []).length, 2);
+  assert.deepEqual(rules, ['https://atohome.pages.dev/*', 'https://:deployment.atohome.pages.dev/*', '/admin', '/admin/*']);
+  assert.equal((headers.match(/X-Robots-Tag: noindex/g) || []).length, 4);
   for (const language of ['', 'es/']) {
     assert.doesNotMatch(read(language), /<meta\b[^>]*name="robots"[^>]*content="[^"]*noindex/i);
   }
