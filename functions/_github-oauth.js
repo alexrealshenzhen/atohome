@@ -31,12 +31,18 @@ async function login(config) {
 
 function callbackParameters(url) {
   const params = url.searchParams;
-  for (const key of params.keys()) if (!['state', 'code', 'error', 'error_description', 'error_uri'].includes(key) || params.getAll(key).length !== 1) throw new OAuthDenied('oauth_callback_invalid');
+  const allowed = new Set(['state', 'code', 'error', 'error_description', 'error_uri']);
+  for (const key of params.keys()) {
+    if (params.getAll(key).length !== 1) throw new OAuthDenied('oauth_callback_duplicate_parameter');
+    if (!allowed.has(key)) throw new OAuthDenied('oauth_callback_unexpected_parameter');
+  }
   if (params.has('error')) throw new OAuthDenied('oauth_authorization_denied');
+  if (!params.has('state')) throw new OAuthDenied('oauth_callback_state_missing');
   const state = params.get('state');
+  if (!/^[A-Za-z\d_-]{43}$/.test(state || '')) throw new OAuthDenied('oauth_callback_state_invalid');
+  if (!params.has('code')) throw new OAuthDenied('oauth_callback_code_missing');
   const code = params.get('code');
-  if (!/^[A-Za-z\d_-]{43}$/.test(state || '') ||
-      !code || code.length > 1024 || !/^[A-Za-z\d._-]+$/.test(code)) throw new OAuthDenied('oauth_callback_invalid');
+  if (!code || code.length > 1024 || !/^[A-Za-z\d._-]+$/.test(code)) throw new OAuthDenied('oauth_callback_code_invalid');
   return {state, code};
 }
 
