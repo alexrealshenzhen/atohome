@@ -5,6 +5,13 @@ function redirect(location) {
   return privateResponse(new Response(null, {status: 302, headers: {Location: location}}));
 }
 
+class OAuthDenied extends AuthenticationError {
+  constructor(code) {
+    super('OAuth denied');
+    this.code = code;
+  }
+}
+
 function consume(response) {
   response.headers.append('Set-Cookie', cookie(OAUTH_COOKIE, '', 0));
   return response;
@@ -24,11 +31,12 @@ async function login(config) {
 
 function callbackParameters(url) {
   const params = url.searchParams;
-  for (const key of params.keys()) if (!['state', 'code', 'error', 'error_description', 'error_uri'].includes(key) || params.getAll(key).length !== 1) throw new AuthenticationError('Invalid callback');
+  for (const key of params.keys()) if (!['state', 'code', 'error', 'error_description', 'error_uri'].includes(key) || params.getAll(key).length !== 1) throw new OAuthDenied('oauth_callback_invalid');
+  if (params.has('error')) throw new OAuthDenied('oauth_authorization_denied');
   const state = params.get('state');
   const code = params.get('code');
-  if (!/^[A-Za-z\d_-]{43}$/.test(state || '') || params.has('error') ||
-      !code || code.length > 1024 || !/^[A-Za-z\d._-]+$/.test(code)) throw new AuthenticationError('Invalid callback');
+  if (!/^[A-Za-z\d_-]{43}$/.test(state || '') ||
+      !code || code.length > 1024 || !/^[A-Za-z\d._-]+$/.test(code)) throw new OAuthDenied('oauth_callback_invalid');
   return {state, code};
 }
 
@@ -46,23 +54,23 @@ async function githubIdentity(config, code, verifier, fetchImpl) {
     payload = await response.json();
   } catch {throw new ProviderUnavailable();}
   if (payload?.error) {
-    if (payload.error === 'bad_verification_code') throw new AuthenticationError('Code denied');
+    if (payload.error === 'bad_verification_code') throw new OAuthDenied('github_code_rejected');
     throw new ProviderUnavailable();
   }
   // GitHub may inherit earlier grants. Only optional identity read scopes are harmless here.
   const scopes = typeof payload?.scope === 'string' ? payload.scope.split(/[ ,]+/).filter(Boolean) : null;
   if (!scopes || typeof payload.token_type !== 'string' || payload.token_type.toLowerCase() !== 'bearer' ||
       typeof payload.access_token !== 'string' || !/^[A-Za-z\d_-]{1,512}$/.test(payload.access_token)) throw new ProviderUnavailable();
-  if (scopes.some(scope => !['read:user', 'user:email'].includes(scope))) throw new AuthenticationError('Unexpected OAuth grant');
+  if (scopes.some(scope => !['read:user', 'user:email'].includes(scope))) throw new OAuthDenied('github_scope_rejected');
   try {
     response = await fetchImpl('https://api.github.com/user', {
       redirect: 'error', headers: {Authorization: `Bearer ${payload.access_token}`, Accept: 'application/vnd.github+json',
         'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'Atohome-Admin-Login'}, signal: AbortSignal.timeout(8000),
     });
-    if (response.status === 401) throw new AuthenticationError('Identity denied');
+    if (response.status === 401) throw new OAuthDenied('github_token_rejected');
     if (!response.ok) throw new ProviderUnavailable();
     const scopes = (response.headers.get('X-OAuth-Scopes') || '').split(/[ ,]+/).filter(Boolean);
-    if (scopes.some(scope => !['read:user', 'user:email'].includes(scope))) throw new AuthenticationError('Unexpected OAuth grant');
+    if (scopes.some(scope => !['read:user', 'user:email'].includes(scope))) throw new OAuthDenied('github_scope_rejected');
     const user = await response.json();
     if (!Number.isSafeInteger(user?.id) || user.id <= 0) throw new ProviderUnavailable();
     return String(user.id);
@@ -86,19 +94,27 @@ export function createOAuthHandler({fetchImpl = globalThis.fetch} = {}) {
     try {
       const {state, code} = callbackParameters(url);
       const token = readCookie(request, OAUTH_COOKIE);
-      if (!token) throw new AuthenticationError('Missing OAuth state');
+      if (!token) throw new OAuthDenied('oauth_state_cookie_missing');
       let transient;
       try {transient = await verifyOAuth(token, config);}
-      catch {throw new AuthenticationError('Invalid OAuth state');}
-      if (state !== transient.state) throw new AuthenticationError('State mismatch');
+      catch {throw new OAuthDenied('oauth_state_invalid');}
+      if (state !== transient.state) throw new OAuthDenied('oauth_state_mismatch');
       const id = await githubIdentity(config, code, transient.verifier, fetchImpl);
       const response = redirect('/admin/');
-      response.headers.append('Set-Cookie', cookie(SESSION_COOKIE, await signSession(config, id), SESSION_SECONDS));
+      let session;
+      try {session = await signSession(config, id);}
+      catch (error) {
+        if (error instanceof AuthenticationError) throw new OAuthDenied('github_account_not_allowed');
+        throw error;
+      }
+      response.headers.append('Set-Cookie', cookie(SESSION_COOKIE, session, SESSION_SECONDS));
       return finish(response);
     } catch (error) {
-      return finish(error instanceof AuthenticationError
-        ? reject(403, 'access_denied', 'GitHub 登录无效或账号未获授权，请重新登录。')
-        : reject(503, 'auth_unavailable', 'GitHub 登录服务暂时不可用，请稍后重试。'));
+      return finish(error instanceof OAuthDenied
+        ? reject(403, error.code, 'GitHub 登录未通过，请检查登录诊断码后重试。')
+        : error instanceof AuthenticationError
+          ? reject(403, 'access_denied', 'GitHub 登录无效或账号未获授权，请重新登录。')
+          : reject(503, 'auth_unavailable', 'GitHub 登录服务暂时不可用，请稍后重试。'));
     }
   };
 }

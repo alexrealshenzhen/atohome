@@ -45,11 +45,12 @@ function assertConsumed(response) {
   assert.equal(response.headers.get('X-Robots-Tag'), 'noindex, nofollow');
 }
 
-async function assertFailure(response, status = 403) {
+async function assertFailure(response, status = 403, code) {
   assert.equal(response.status, status);
   assertConsumed(response);
   assert.equal(cookieValue(response, sessions.SESSION_COOKIE), undefined);
   const text = await response.text();
+  if (code) assert.equal(JSON.parse(text).code, code);
   for (const sensitive of ['one-use-code', 'github-private-token', env.GITHUB_OAUTH_CLIENT_SECRET, 'private-provider-message']) assert.ok(!text.includes(sensitive), sensitive);
 }
 
@@ -112,16 +113,22 @@ test('successful callback exchanges code only server-side, checks GitHub identit
   await assert.rejects(sessions.verifySession(transient, sessions.configuration(env)));
 });
 
-test('state mismatches, absent cookies and malformed/denied callbacks never contact GitHub', async () => {
+test('callback failures report safe diagnostic codes without contacting GitHub', async () => {
   const {state, transient} = await initiated();
-  for (const options of [{state: 'x'.repeat(43)}, {cookie: ''}, {cookie: sessions.OAUTH_COOKIE + '=forged'},
-    {path: '/admin/auth/callback?state=' + state}, {path: '/admin/auth/callback?state=' + state + '&code=one-use-code&state=' + state},
-    {path: '/admin/auth/callback?state=' + state + '&error=access_denied&error_description=private-provider-message'},
-    {path: '/admin/auth/callback?state=' + state + '&code=one-use-code&return=https://attacker.example'},
-    {path: '/admin/auth/callback?state=' + state + '&code=%3Cscript%3E'}, {path: '/admin/auth/callback'}]) {
+  for (const {code, ...options} of [
+    {state: 'x'.repeat(43), code: 'oauth_state_mismatch'},
+    {cookie: '', code: 'oauth_state_cookie_missing'},
+    {cookie: sessions.OAUTH_COOKIE + '=forged', code: 'oauth_state_invalid'},
+    {path: '/admin/auth/callback?state=' + state, code: 'oauth_callback_invalid'},
+    {path: '/admin/auth/callback?state=' + state + '&code=one-use-code&state=' + state, code: 'oauth_callback_invalid'},
+    {path: '/admin/auth/callback?state=' + state + '&error=access_denied&error_description=private-provider-message', code: 'oauth_authorization_denied'},
+    {path: '/admin/auth/callback?state=' + state + '&code=one-use-code&return=https://attacker.example', code: 'oauth_callback_invalid'},
+    {path: '/admin/auth/callback?state=' + state + '&code=%3Cscript%3E', code: 'oauth_callback_invalid'},
+    {path: '/admin/auth/callback', code: 'oauth_callback_invalid'},
+  ]) {
     const {handler, calls} = provider();
     const {result} = await callback({state, transient, handler, ...options});
-    await assertFailure(result);
+    await assertFailure(result, 403, code);
     assert.equal(calls.length, 0);
   }
 });
@@ -139,7 +146,7 @@ test('expired, forged and wrong-purpose transient tokens are rejected before exc
   for (const token of invalid) {
     const {handler, calls} = provider();
     const {result} = await callback({state, transient: token, handler});
-    await assertFailure(result);
+    await assertFailure(result, 403, 'oauth_state_invalid');
     assert.equal(calls.length, 0);
   }
 });
@@ -149,12 +156,13 @@ test('callback allows only current numeric GitHub IDs and ignores login names an
     const {state, transient} = await initiated();
     const {handler} = provider({user});
     const {result} = await callback({state, transient, handler});
-    await assertFailure(result, user?.id === 789 ? 403 : 503);
+    await assertFailure(result, user?.id === 789 ? 403 : 503,
+      user?.id === 789 ? 'github_account_not_allowed' : 'auth_unavailable');
   }
   const {state, transient} = await initiated();
   const {handler} = provider({user: {id: 123, login: 'anything'}});
   const {result} = await callback({state, transient, handler, bindings: {...env, ADMIN_GITHUB_IDS: '456'}});
-  await assertFailure(result);
+  await assertFailure(result, 403, 'github_account_not_allowed');
 });
 
 test('inherited repository, write and administrative scopes are rejected before requesting identity', async () => {
@@ -162,12 +170,12 @@ test('inherited repository, write and administrative scopes are rejected before 
     const {state, transient} = await initiated();
     const {handler, calls} = provider({token: {access_token: 'github-private-token', token_type: 'bearer', scope}});
     const {result} = await callback({state, transient, handler});
-    await assertFailure(result);
+    await assertFailure(result, 403, 'github_scope_rejected');
     assert.equal(calls.length, 1);
   }
   const {state, transient} = await initiated();
   const {handler} = provider({userHeaders: {'X-OAuth-Scopes': 'repo'}});
-  await assertFailure((await callback({state, transient, handler})).result);
+  await assertFailure((await callback({state, transient, handler})).result, 403, 'github_scope_rejected');
 });
 
 test('existing read-only identity scopes are accepted without requesting them', async () => {
@@ -185,7 +193,9 @@ test('upstream rejection, malformed payloads, network errors and rate limits fai
     const {state, transient} = await initiated();
     const {handler} = provider(options);
     const {result} = await callback({state, transient, handler});
-    await assertFailure(result, options.expected || 503);
+    const code = options.token?.error === 'bad_verification_code' ? 'github_code_rejected'
+      : options.userStatus === 401 ? 'github_token_rejected' : 'auth_unavailable';
+    await assertFailure(result, options.expected || 503, code);
   }
 });
 
