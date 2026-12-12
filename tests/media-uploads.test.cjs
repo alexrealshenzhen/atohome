@@ -4,7 +4,7 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const {createHash} = require('node:crypto');
-const {validateFile, publication} = require('../admin/media-uploads.js');
+const {validateFile, referencedRecords, publication} = require('../admin/media-uploads.js');
 const {zip} = require('../admin/download-archive.js');
 const {create} = require('../admin/github-publisher.js');
 
@@ -14,6 +14,15 @@ test('upload limits reject empty, oversized, unsupported and wrong-kind files be
   assert.throws(()=>validateFile({type:'image/webp',size:12},'video'));
   assert.equal(validateFile({type:'image/png',size:100}),'image');
   assert.equal(validateFile({type:'video/mp4',size:40*1024*1024}),'video');
+});
+
+test('referenced upload records include active media and posters but omit unused drafts', () => {
+  const records=[
+    {path:'assets/uploads/photo.webp'},
+    {path:'assets/uploads/movie.mp4',poster:'assets/uploads/poster.webp'},
+    {path:'assets/uploads/unused.webp'},
+  ];
+  assert.deepEqual(referencedRecords({hero:'assets/uploads/photo.webp',poster:'assets/uploads/poster.webp'},records),records.slice(0,2));
 });
 
 test('publication preserves binary bytes and merges generated image metadata without uploading unused drafts', async () => {

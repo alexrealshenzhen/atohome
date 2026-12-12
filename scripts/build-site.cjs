@@ -11,7 +11,7 @@ const catalog = require('../catalog-view.js');
 const search = require('./search-metadata.cjs');
 const root = path.resolve(__dirname, '..');
 const publicFiles = ['catalog-view.js', 'catalog-page.js', 'catalog.css', 'glass.css', 'index.html', 'styles.css', 'product-page.css', 'product-page.js', 'product-view.js', 'image-data.js', 'image-assets.js', 'app.js', 'slideshow.js', 'i18n.js', 'google-form.js', 'inquiry.js', 'factory-gallery.js', 'site.config.js', 'journal-core.js', 'journal.js', 'journal.css', 'robots.txt', 'sitemap.xml', '_headers', '_routes.json'];
-const adminFiles = ['index.html', 'admin.css', 'config-model.js', 'github-publisher.js', 'media-uploads.js', 'media-editor.js', 'download-archive.js', 'access-session.js', 'deployment-status.js', 'admin.js'];
+const adminFiles = ['index.html', 'admin.css', 'config-model.js', 'github-publisher.js', 'media-uploads.js', 'publish-preview.js', 'media-editor.js', 'download-archive.js', 'access-session.js', 'deployment-status.js', 'admin.js'];
 const {origin} = search;
 
 function imageFingerprint(source, content) {

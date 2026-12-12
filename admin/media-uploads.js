@@ -136,6 +136,11 @@
     return {init, upload, record, preview, backup, restore, records: () => records};
   }
 
+  function referencedRecords(media, records) {
+    const paths = new Set(Object.values(media));
+    return records.filter(record => paths.has(record.path) || paths.has(record.poster));
+  }
+
   async function publication(media, records, originalMetadata, knownPaths = []) {
     const paths = new Set(Object.values(media)), known = new Set(knownPaths);
     for (const path of paths) {
@@ -143,7 +148,7 @@
         throw new Error('有上传素材在此浏览器中缺失，请重新选择文件后再发布。');
       }
     }
-    const active = records.filter(record => paths.has(record.path) || paths.has(record.poster));
+    const active = referencedRecords(media, records);
     const entries = new Map(), metadata = {...originalMetadata};
     for (const record of active) {
       Object.assign(metadata, record.metadata);
@@ -153,5 +158,5 @@
     return [...entries];
   }
 
-  return {create, validateFile, publication};
+  return {create, validateFile, referencedRecords, publication};
 });
