@@ -35,6 +35,28 @@ GitHub token 只存在当前浏览器的 localStorage，不会进入配置文件
 
 登录入口 `/admin/auth/login` 生成随机 state 与 PKCE，回调服务端交换授权码并查询 GitHub 当前账号。登录不请求仓库 scope；GitHub OAuth Token 不返回浏览器、不保存到 localStorage。中间件用 `jose` 验证最多 8 小时的 HS256 会话，要求正确用途、签发方、接收方、账号 ID 和有效期；cookie 使用 `__Host-` 前缀、Secure、HttpOnly、SameSite=Lax 与 Path=/。
 
+### GitHub 登录诊断
+
+登录失败时只根据响应中的 `code` 和可选的数字 `upstream_status` 排查；不要分享完整回调 URL、授权码、Cookie、token、Secret 或带凭据的截图。各 code 仅说明失败边界，不会放宽授权或账号白名单：
+
+| 诊断码 | 下一步 |
+| --- | --- |
+| `github_redirect_uri_mismatch` | 确认 GitHub OAuth App 的回调 URL 与登录请求中的正式地址完全一致：`https://atohome.cn/admin/auth/callback`；检查应用是否为本次部署使用的同一个 Client ID。 |
+| `github_client_credentials_invalid` | 在同一个 OAuth App 核对 Pages Production 的 Client ID 和最新 Client Secret；如已重新生成 Secret，更新 Secret 后重新部署。不在聊天或日志中粘贴凭据。 |
+| `github_app_suspended` | 检查 OAuth App 在 GitHub 中的状态。 |
+| `github_email_unverified` | 先在 GitHub 验证账号的主邮箱，再重新从本站开始登录。 |
+| `github_authorization_rejected`、`oauth_authorization_denied` | 在 GitHub 中重新授权；若重试后仍然发生，提供诊断码，不要分享授权回调参数。 |
+| `github_token_request_failed`、`github_identity_request_failed` | 检查 Pages Functions 到 GitHub 的请求是否超时或失败；稍后重试。 |
+| `github_token_http_error`、`github_identity_http_error` | 查看安全显示的 `upstream_status`。`429` 表示上游限流；`403` 也可能与 GitHub 拒绝该次 API 请求有关。核实 GitHub 状态与请求额度后再重试。 |
+| `github_token_exchange_rejected`、`github_token_response_invalid`、`github_identity_response_invalid` | GitHub 响应未通过预期校验；核实 OAuth App 配置与服务端部署版本，不要把上游正文或 token 加入日志。 |
+| `github_code_rejected`、`github_token_rejected` | 授权码只能使用一次；重新从正式域名开始完整登录，不要重复打开旧回调页。 |
+| `github_scope_rejected` | 检查 OAuth App 当前授权是否包含超出身份读取所需的权限；不要给后台登录添加仓库写入权限。 |
+| `github_account_not_allowed` | 确认当前 GitHub 账号的固定数字 ID 已列入 `ADMIN_GITHUB_IDS`，而不是填写用户名或姓名；更改后重新部署。 |
+| `oauth_state_cookie_missing`、`oauth_state_invalid`、`oauth_state_mismatch` | 确认浏览器允许 `atohome.cn` 的安全 Cookie，并从本站 `/admin/` 重新发起登录；不要复用旧回调链接。 |
+| `oauth_session_signing_failed`、`oauth_callback_internal_error`、`oauth_login_initialization_failed` | 在 Cloudflare Pages 核实最新部署状态与配置是否已生效；勿将 Secret 内容发到工单或聊天。 |
+
+如果新版本仍返回旧的 `auth_unavailable`，先在 Cloudflare 确认最新 commit 的 Production 部署已成功；该旧码无法确定失败发生在哪个 OAuth 阶段。之后只提供诊断 `code`、可选的数字状态，以及登录是否已完成 GitHub 授权这类现象；不要提供授权码、完整回调地址、Cookie、token 或 Secret。
+
 `_routes.json` 包含 `/*`：全部路径先经过同一处规范化，避免编码或斜杠差异绕过保护；公开路径继续处理但仍消耗 Functions 请求额度。`pages.dev`、分支预览和其他别名上的后台拒绝访问。不要改回只匹配 `/admin/*` 的路由。
 
 点击“退出后台”会停止轮询、尝试清除本机 GitHub 发布连接，再向 `/admin/auth/logout` 发送同源 POST，服务端清理会话 cookie 后回到官网。草稿和 IndexedDB 素材保留。若本机删除失败会明确告知；服务端退出失败则提示重试，不显示假成功。登录失效时自动轮询停止，重新登录不自动重试发布。

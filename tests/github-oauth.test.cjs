@@ -26,18 +26,19 @@ function callback({state, transient, handler, iss = 'https://github.com/login/oa
 }
 
 function provider({token = {access_token: 'github-private-token', token_type: 'bearer', scope: ''}, user = {id: 123},
-  tokenStatus = 200, userStatus = 200, userHeaders = {}, tokenError, userError} = {}) {
+  tokenStatus = 200, userStatus = 200, userHeaders = {}, tokenError, userError, tokenResponse, userResponse} = {}) {
   const calls = [];
-  return {calls, handler: createMiddleware({fetchImpl: async (url, options) => {
+  const fetchImpl = async (url, options) => {
     calls.push({url, options});
     if (url === 'https://github.com/login/oauth/access_token') {
       if (tokenError) throw tokenError;
-      return Response.json(token, {status: tokenStatus});
+      return tokenResponse || Response.json(token, {status: tokenStatus});
     }
     assert.equal(url, 'https://api.github.com/user');
     if (userError) throw userError;
-    return Response.json(user, {status: userStatus, headers: userHeaders});
-  }})};
+    return userResponse || Response.json(user, {status: userStatus, headers: userHeaders});
+  };
+  return {calls, fetchImpl, handler: createMiddleware({fetchImpl})};
 }
 
 function assertConsumed(response) {
@@ -128,6 +129,10 @@ test('callback failures report safe diagnostic codes without contacting GitHub',
     {path: '/admin/auth/callback?iss=https%3A%2F%2Fgithub.com%2Flogin%2Foauth&state=' + state, code: 'oauth_callback_code_missing'},
     {path: '/admin/auth/callback?iss=https%3A%2F%2Fgithub.com%2Flogin%2Foauth&state=' + state + '&code=one-use-code&state=' + state, code: 'oauth_callback_duplicate_parameter'},
     {path: '/admin/auth/callback?iss=https%3A%2F%2Fgithub.com%2Flogin%2Foauth&state=' + state + '&error=access_denied&error_description=private-provider-message', code: 'oauth_authorization_denied'},
+    {path: '/admin/auth/callback?iss=https%3A%2F%2Fgithub.com%2Flogin%2Foauth&state=' + state + '&error=redirect_uri_mismatch&error_description=' + encodeURIComponent(env.GITHUB_OAUTH_CLIENT_SECRET), code: 'github_redirect_uri_mismatch'},
+    {path: '/admin/auth/callback?iss=https%3A%2F%2Fgithub.com%2Flogin%2Foauth&state=' + state + '&error=application_suspended&error_description=private-provider-message', code: 'github_app_suspended'},
+    {path: '/admin/auth/callback?iss=https%3A%2F%2Fgithub.com%2Flogin%2Foauth&state=' + state + '&error=private-provider-message&error_description=private-provider-message', code: 'github_authorization_rejected'},
+    {path: '/admin/auth/callback?iss=https%3A%2F%2Fgithub.com%2Flogin%2Foauth&state=' + state + '&error=constructor', code: 'github_authorization_rejected'},
     {iss: null, code: 'oauth_callback_issuer_missing'},
     {iss: 'https://attacker.example', code: 'oauth_callback_issuer_invalid'},
     {path: '/admin/auth/callback?state=' + state + '&code=one-use-code&iss=https%3A%2F%2Fgithub.com%2Flogin%2Foauth&iss=https%3A%2F%2Fgithub.com%2Flogin%2Foauth', code: 'oauth_callback_duplicate_parameter'},
@@ -172,7 +177,7 @@ test('callback allows only current numeric GitHub IDs and ignores login names an
     const {handler} = provider({user});
     const {result} = await callback({state, transient, handler});
     await assertFailure(result, user?.id === 789 ? 403 : 503,
-      user?.id === 789 ? 'github_account_not_allowed' : 'auth_unavailable');
+      user?.id === 789 ? 'github_account_not_allowed' : 'github_identity_response_invalid');
   }
   const {state, transient} = await initiated();
   const {handler} = provider({user: {id: 123, login: 'anything'}});
@@ -199,19 +204,55 @@ test('existing read-only identity scopes are accepted without requesting them', 
   assert.equal((await callback({state, transient, handler})).result.status, 302);
 });
 
-test('upstream rejection, malformed payloads, network errors and rate limits fail explicitly without leaking secrets', async () => {
-  for (const options of [{tokenError: new Error('private-provider-message')}, {userError: new Error('private-provider-message')},
-    {tokenStatus: 500}, {userStatus: 500}, {userStatus: 403}, {token: null}, {token: {}},
-    {token: {access_token: 'github-private-token', token_type: 4, scope: ''}},
-    {token: {access_token: 'github-private-token', token_type: 'bearer'}}, {token: {error: 'incorrect_client_credentials'}},
-    {token: {error: 'bad_verification_code'}, expected: 403}, {userStatus: 401, expected: 403}]) {
-    const {state, transient} = await initiated();
-    const {handler} = provider(options);
-    const {result} = await callback({state, transient, handler});
-    const code = options.token?.error === 'bad_verification_code' ? 'github_code_rejected'
-      : options.userStatus === 401 ? 'github_token_rejected' : 'auth_unavailable';
-    await assertFailure(result, options.expected || 503, code);
+test('provider failures identify the boundary without returning upstream text or credentials', async t => {
+  const cases = [
+    {name: 'token network error', tokenError: new Error('private-provider-message'), code: 'github_token_request_failed'},
+    {name: 'token timeout', tokenError: new DOMException('private-provider-message', 'TimeoutError'), code: 'github_token_request_failed'},
+    {name: 'identity network error', userError: new Error('private-provider-message'), code: 'github_identity_request_failed'},
+    {name: 'identity timeout', userError: new DOMException('private-provider-message', 'TimeoutError'), code: 'github_identity_request_failed'},
+    {name: 'token HTTP error', tokenStatus: 500, code: 'github_token_http_error', upstream: 500},
+    {name: 'token non-JSON HTTP error', tokenResponse: new Response('private-provider-message', {status: 502}), code: 'github_token_http_error', upstream: 502},
+    {name: 'identity HTTP error', userStatus: 500, code: 'github_identity_http_error', upstream: 500},
+    {name: 'identity forbidden', userStatus: 403, code: 'github_identity_http_error', upstream: 403},
+    {name: 'identity rate limit', userStatus: 429, code: 'github_identity_http_error', upstream: 429},
+    {name: 'null token', token: null, code: 'github_token_response_invalid', upstream: 200},
+    {name: 'empty token', token: {}, code: 'github_token_response_invalid', upstream: 200},
+    {name: 'invalid token type', token: {access_token: 'github-private-token', token_type: 4, scope: ''}, code: 'github_token_response_invalid', upstream: 200},
+    {name: 'missing scope', token: {access_token: 'github-private-token', token_type: 'bearer'}, code: 'github_token_response_invalid', upstream: 200},
+    {name: 'token JSON error', tokenResponse: new Response('private-provider-message'), code: 'github_token_response_invalid', upstream: 200},
+    {name: 'identity JSON error', userResponse: new Response('private-provider-message'), code: 'github_identity_response_invalid', upstream: 200},
+    {name: 'client credentials rejected', token: {error: 'incorrect_client_credentials'}, code: 'github_client_credentials_invalid'},
+    {name: 'client credentials HTTP rejection', tokenStatus: 401, token: {error: 'incorrect_client_credentials'}, code: 'github_client_credentials_invalid', upstream: 401},
+    {name: 'redirect mismatch', token: {error: 'redirect_uri_mismatch'}, code: 'github_redirect_uri_mismatch'},
+    {name: 'unknown provider error', token: {error: 'private-provider-message', error_description: env.GITHUB_OAUTH_CLIENT_SECRET}, code: 'github_token_exchange_rejected'},
+    {name: 'unverified primary email', token: {error: 'unverified_user_email', error_description: 'private-provider-message'}, code: 'github_email_unverified', expected: 403},
+    {name: 'authorization code rejected', token: {error: 'bad_verification_code'}, code: 'github_code_rejected', expected: 403},
+    {name: 'identity token rejected', userStatus: 401, code: 'github_token_rejected', expected: 403},
+    {name: 'non-JSON identity token rejection', userResponse: new Response('private-provider-message', {status: 401}), code: 'github_token_rejected', expected: 403},
+  ];
+  for (const {name, code, upstream, expected = 503, ...options} of cases) {
+    await t.test(name, async () => {
+      const {state, transient} = await initiated();
+      const {handler, calls} = provider(options);
+      const {result} = await callback({state, transient, handler});
+      const body = await assertFailure(result, expected, code);
+      assert.equal(body.upstream_status, upstream);
+      assert.deepEqual(Object.keys(body).sort(), ['code', 'message', 'status', ...(upstream ? ['upstream_status'] : [])].sort());
+      assert.equal(calls.length, code.startsWith('github_identity_') || code === 'github_token_rejected' ? 2 : 1);
+      assert.ok(!JSON.stringify(body).includes(state));
+      assert.ok(!JSON.stringify(body).includes(transient));
+    });
   }
+});
+
+test('session signing failures are distinct from GitHub provider failures', async () => {
+  const {state, transient} = await initiated();
+  const {fetchImpl, calls} = provider();
+  const {createOAuthHandler} = await import('../functions/_github-oauth.js');
+  const sessionHandler = async context => createOAuthHandler({fetchImpl,
+    signSessionImpl: async () => {throw new Error('private-provider-message');}})(context.request, sessions.configuration(context.env));
+  await assertFailure((await callback({state, transient, handler: sessionHandler})).result, 503, 'oauth_session_signing_failed');
+  assert.equal(calls.length, 2);
 });
 
 test('callback consumes transient cookie even with invalid configuration, aliases and wrong methods', async () => {
