@@ -6,15 +6,26 @@ function redirect(location) {
 }
 
 class OAuthDenied extends AuthenticationError {
-  constructor(code) {
+  constructor(code, parameterNames) {
     super('OAuth denied');
     this.code = code;
+    this.parameterNames = parameterNames;
   }
 }
 
 function consume(response) {
   response.headers.append('Set-Cookie', cookie(OAUTH_COOKIE, '', 0));
   return response;
+}
+
+function unexpectedParameterNames(params, allowed) {
+  const names = new Set();
+  for (const key of params.keys()) {
+    if (allowed.has(key)) continue;
+    names.add(/^[A-Za-z][A-Za-z\d_-]{0,31}$/.test(key) ? key : 'other');
+    if (names.size === 5) break;
+  }
+  return [...names];
 }
 
 async function login(config) {
@@ -34,7 +45,7 @@ function callbackParameters(url) {
   const allowed = new Set(['state', 'code', 'error', 'error_description', 'error_uri']);
   for (const key of params.keys()) {
     if (params.getAll(key).length !== 1) throw new OAuthDenied('oauth_callback_duplicate_parameter');
-    if (!allowed.has(key)) throw new OAuthDenied('oauth_callback_unexpected_parameter');
+    if (!allowed.has(key)) throw new OAuthDenied('oauth_callback_unexpected_parameter', unexpectedParameterNames(params, allowed));
   }
   if (params.has('error')) throw new OAuthDenied('oauth_authorization_denied');
   if (!params.has('state')) throw new OAuthDenied('oauth_callback_state_missing');
@@ -116,11 +127,14 @@ export function createOAuthHandler({fetchImpl = globalThis.fetch} = {}) {
       response.headers.append('Set-Cookie', cookie(SESSION_COOKIE, session, SESSION_SECONDS));
       return finish(response);
     } catch (error) {
-      return finish(error instanceof OAuthDenied
-        ? reject(403, error.code, 'GitHub 登录未通过，请检查登录诊断码后重试。')
-        : error instanceof AuthenticationError
-          ? reject(403, 'access_denied', 'GitHub 登录无效或账号未获授权，请重新登录。')
-          : reject(503, 'auth_unavailable', 'GitHub 登录服务暂时不可用，请稍后重试。'));
+      if (error instanceof OAuthDenied) {
+        const body = {status: 'unavailable', code: error.code, message: 'GitHub 登录未通过，请检查登录诊断码后重试。'};
+        if (error.parameterNames) body.parameter_names = error.parameterNames;
+        return finish(privateResponse(Response.json(body, {status: 403})));
+      }
+      return finish(error instanceof AuthenticationError
+        ? reject(403, 'access_denied', 'GitHub 登录无效或账号未获授权，请重新登录。')
+        : reject(503, 'auth_unavailable', 'GitHub 登录服务暂时不可用，请稍后重试。'));
     }
   };
 }

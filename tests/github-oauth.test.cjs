@@ -50,8 +50,10 @@ async function assertFailure(response, status = 403, code) {
   assertConsumed(response);
   assert.equal(cookieValue(response, sessions.SESSION_COOKIE), undefined);
   const text = await response.text();
-  if (code) assert.equal(JSON.parse(text).code, code);
+  const body = JSON.parse(text);
+  if (code) assert.equal(body.code, code);
   for (const sensitive of ['one-use-code', 'github-private-token', env.GITHUB_OAUTH_CLIENT_SECRET, 'private-provider-message']) assert.ok(!text.includes(sensitive), sensitive);
+  return body;
 }
 
 test('login uses fresh signed transient cookies, S256 PKCE and no OAuth scopes', async () => {
@@ -115,7 +117,7 @@ test('successful callback exchanges code only server-side, checks GitHub identit
 
 test('callback failures report safe diagnostic codes without contacting GitHub', async () => {
   const {state, transient} = await initiated();
-  for (const {code, ...options} of [
+  for (const {code, parameterNames, ...options} of [
     {state: 'x'.repeat(43), code: 'oauth_state_mismatch'},
     {cookie: '', code: 'oauth_state_cookie_missing'},
     {cookie: sessions.OAUTH_COOKIE + '=forged', code: 'oauth_state_invalid'},
@@ -124,13 +126,19 @@ test('callback failures report safe diagnostic codes without contacting GitHub',
     {path: '/admin/auth/callback?state=' + state, code: 'oauth_callback_code_missing'},
     {path: '/admin/auth/callback?state=' + state + '&code=one-use-code&state=' + state, code: 'oauth_callback_duplicate_parameter'},
     {path: '/admin/auth/callback?state=' + state + '&error=access_denied&error_description=private-provider-message', code: 'oauth_authorization_denied'},
-    {path: '/admin/auth/callback?state=' + state + '&code=one-use-code&return=https://attacker.example', code: 'oauth_callback_unexpected_parameter'},
+    {path: '/admin/auth/callback?state=' + state + '&code=one-use-code&return=private-param-value', code: 'oauth_callback_unexpected_parameter', parameterNames: ['return']},
+    {path: '/admin/auth/callback?state=' + state + '&code=one-use-code&x%0Asecret=private-param-value', code: 'oauth_callback_unexpected_parameter', parameterNames: ['other']},
+    {path: '/admin/auth/callback?state=' + state + '&code=one-use-code&a=1&b=2&c=3&d=4&e=5&f=6', code: 'oauth_callback_unexpected_parameter', parameterNames: ['a', 'b', 'c', 'd', 'e']},
     {path: '/admin/auth/callback?state=' + state + '&code=%3Cscript%3E', code: 'oauth_callback_code_invalid'},
     {path: '/admin/auth/callback', code: 'oauth_callback_state_missing'},
   ]) {
     const {handler, calls} = provider();
     const {result} = await callback({state, transient, handler, ...options});
-    await assertFailure(result, 403, code);
+    const body = await assertFailure(result, 403, code);
+    if (parameterNames) {
+      assert.deepEqual(body.parameter_names, parameterNames);
+      assert.ok(!JSON.stringify(body).includes('private-param-value'));
+    }
     assert.equal(calls.length, 0);
   }
 });
