@@ -19,5 +19,6 @@
 - 已完成：增加授权阶段的有限诊断码、脱敏数字上游状态和登录排查表；旧回调通用兜底改为可区分的初始化 / 内部错误；保留所有拒绝、白名单和 scope 校验。上游错误描述、响应正文、token、授权码和 secret 均不进入响应。
 - TDD 证据：定向测试首次复现旧实现仍将已知网络、HTTP、响应格式和凭据错误合并为 `auth_unavailable`；实施后定向 OAuth + 后台鉴权测试 47/47，全套 `npm.cmd test` 196/196，`npm.cmd run build` 成功。最终 `git diff --check` 与实际 diff 复核待推送前执行。
 - 局限：模拟测试没有真实 OAuth 凭据或 Cloudflare 生产运行证据，不能确定当前线上请求具体失败点；此补丁只会在部署后使下一次失败可定位。
-- 部署 / 退休：暂未部署；旧通用 OAuth 诊断分支已替换。通用的 API 会话验证 `auth_unavailable` 仍服务不同失败边界，因此保留，不涉及本次 OAuth 回调。
-- 当前状态：本地代码和验证完成；生产真实登录验收待部署后进行，当前结论置信度 B（代码诊断路径），生产根因仍是 C。
+- 部署 / 退休：诊断切片已随提交 `788ab0e` 推送；旧通用 OAuth 诊断分支已替换。通用的 API 会话验证 `auth_unavailable` 仍服务不同失败边界，因此保留，不涉及本次 OAuth 回调。
+- 2026-12-12 追加：提交 `3e76aec` 将 `TimeoutError` 安全分类为 `github_token_request_timeout` / `github_identity_request_timeout`，其他请求异常仍返回原失败码；未回显异常正文、授权码、token 或配置值。定向失败矩阵、全套 `npm.cmd test`（196/196）、`npm.cmd run build` 和 `git diff --check` 均通过。GitHub Actions 对 `3e76aec` 成功；正式登录入口 HTTP 验证返回 302 和 `private, no-store`。
+- 当前状态：代码已推送并触发生产发布；真实 GitHub 回调验收待用户从正式域名重新发起登录。若仍为 `github_token_request_failed`，下一步只查 Cloudflare Functions 日志中的异常类型；若为 `github_token_request_timeout`，按出站连通性方向处理。当前代码诊断置信度 B，生产根因仍是 C。
