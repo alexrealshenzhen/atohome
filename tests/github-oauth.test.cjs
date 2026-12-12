@@ -207,9 +207,9 @@ test('existing read-only identity scopes are accepted without requesting them', 
 test('provider failures identify the boundary without returning upstream text or credentials', async t => {
   const cases = [
     {name: 'token network error', tokenError: new Error('private-provider-message'), code: 'github_token_request_failed'},
-    {name: 'token timeout', tokenError: new DOMException('private-provider-message', 'TimeoutError'), code: 'github_token_request_failed'},
+    {name: 'token timeout', tokenError: new DOMException('private-provider-message', 'TimeoutError'), code: 'github_token_request_timeout'},
     {name: 'identity network error', userError: new Error('private-provider-message'), code: 'github_identity_request_failed'},
-    {name: 'identity timeout', userError: new DOMException('private-provider-message', 'TimeoutError'), code: 'github_identity_request_failed'},
+    {name: 'identity timeout', userError: new DOMException('private-provider-message', 'TimeoutError'), code: 'github_identity_request_timeout'},
     {name: 'token HTTP error', tokenStatus: 500, code: 'github_token_http_error', upstream: 500},
     {name: 'token non-JSON HTTP error', tokenResponse: new Response('private-provider-message', {status: 502}), code: 'github_token_http_error', upstream: 502},
     {name: 'identity HTTP error', userStatus: 500, code: 'github_identity_http_error', upstream: 500},

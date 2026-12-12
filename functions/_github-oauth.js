@@ -81,6 +81,10 @@ function tokenExchangeError(error, responseStatus) {
   if (error) throw new ProviderUnavailable('github_token_exchange_rejected', status);
 }
 
+function requestFailureCode(prefix, error) {
+  return error?.name === 'TimeoutError' ? `${prefix}_timeout` : `${prefix}_failed`;
+}
+
 async function githubIdentity(config, code, verifier, fetchImpl) {
   let payload, response;
   try {
@@ -89,7 +93,7 @@ async function githubIdentity(config, code, verifier, fetchImpl) {
       body: new URLSearchParams({client_id: config.clientId, client_secret: config.clientSecret, code,
         redirect_uri: config.origin + '/admin/auth/callback', code_verifier: verifier}), signal: AbortSignal.timeout(8000),
     });
-  } catch {throw new ProviderUnavailable('github_token_request_failed');}
+  } catch (error) {throw new ProviderUnavailable(requestFailureCode('github_token_request', error));}
   try {payload = await response.json();}
   catch {throw new ProviderUnavailable(response.ok ? 'github_token_response_invalid' : 'github_token_http_error', response.status);}
   tokenExchangeError(payload?.error, response.status);
@@ -109,7 +113,7 @@ async function githubIdentity(config, code, verifier, fetchImpl) {
       redirect: 'error', headers: {Authorization: `Bearer ${payload.access_token}`, Accept: 'application/vnd.github+json',
         'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'Atohome-Admin-Login'}, signal: AbortSignal.timeout(8000),
     });
-  } catch {throw new ProviderUnavailable('github_identity_request_failed');}
+  } catch (error) {throw new ProviderUnavailable(requestFailureCode('github_identity_request', error));}
   if (response.status === 401) throw new OAuthDenied('github_token_rejected');
   if (!response.ok) throw new ProviderUnavailable('github_identity_http_error', response.status);
   const identityScopes = (response.headers.get('X-OAuth-Scopes') || '').split(/[ ,]+/).filter(Boolean);

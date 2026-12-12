@@ -46,7 +46,8 @@ GitHub token 只存在当前浏览器的 localStorage，不会进入配置文件
 | `github_app_suspended` | 检查 OAuth App 在 GitHub 中的状态。 |
 | `github_email_unverified` | 先在 GitHub 验证账号的主邮箱，再重新从本站开始登录。 |
 | `github_authorization_rejected`、`oauth_authorization_denied` | 在 GitHub 中重新授权；若重试后仍然发生，提供诊断码，不要分享授权回调参数。 |
-| `github_token_request_failed`、`github_identity_request_failed` | 检查 Pages Functions 到 GitHub 的请求是否超时或失败；稍后重试。 |
+| `github_token_request_timeout`、`github_identity_request_timeout` | Pages Functions 到 GitHub 的请求在 8 秒内未完成；检查 Cloudflare 到 GitHub 的出站连通性，稍后重试。 |
+| `github_token_request_failed`、`github_identity_request_failed` | Pages Functions 到 GitHub 的请求未建立成功；检查 Cloudflare Functions 运行日志中的异常类型，不要回传异常正文。 |
 | `github_token_http_error`、`github_identity_http_error` | 查看安全显示的 `upstream_status`。`429` 表示上游限流；`403` 也可能与 GitHub 拒绝该次 API 请求有关。核实 GitHub 状态与请求额度后再重试。 |
 | `github_token_exchange_rejected`、`github_token_response_invalid`、`github_identity_response_invalid` | GitHub 响应未通过预期校验；核实 OAuth App 配置与服务端部署版本，不要把上游正文或 token 加入日志。 |
 | `github_code_rejected`、`github_token_rejected` | 授权码只能使用一次；重新从正式域名开始完整登录，不要重复打开旧回调页。 |
