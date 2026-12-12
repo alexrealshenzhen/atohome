@@ -89,7 +89,7 @@ async function githubIdentity(config, code, verifier, fetchImpl) {
   let payload, response;
   try {
     response = await fetchImpl('https://github.com/login/oauth/access_token', {
-      method: 'POST', redirect: 'error', headers: {Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded'},
+      method: 'POST', redirect: 'manual', headers: {Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded'},
       body: new URLSearchParams({client_id: config.clientId, client_secret: config.clientSecret, code,
         redirect_uri: config.origin + '/admin/auth/callback', code_verifier: verifier}), signal: AbortSignal.timeout(8000),
     });
@@ -110,7 +110,7 @@ async function githubIdentity(config, code, verifier, fetchImpl) {
   if (scopes.some(scope => !['read:user', 'user:email'].includes(scope))) throw new OAuthDenied('github_scope_rejected');
   try {
     response = await fetchImpl('https://api.github.com/user', {
-      redirect: 'error', headers: {Authorization: `Bearer ${payload.access_token}`, Accept: 'application/vnd.github+json',
+      redirect: 'manual', headers: {Authorization: `Bearer ${payload.access_token}`, Accept: 'application/vnd.github+json',
         'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'Atohome-Admin-Login'}, signal: AbortSignal.timeout(8000),
     });
   } catch (error) {throw new ProviderUnavailable(requestFailureCode('github_identity_request', error));}

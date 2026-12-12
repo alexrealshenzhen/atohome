@@ -93,14 +93,14 @@ test('successful callback validates GitHub issuer, exchanges code server-side, a
   assert.equal(calls.length, 2);
   const exchange = calls[0].options;
   assert.equal(exchange.method, 'POST');
-  assert.equal(exchange.redirect, 'error');
+  assert.equal(exchange.redirect, 'manual');
   assert.equal(exchange.headers.Accept, 'application/json');
   assert.equal(exchange.body.get('client_secret'), env.GITHUB_OAUTH_CLIENT_SECRET);
   assert.equal(exchange.body.get('redirect_uri'), env.ADMIN_ORIGIN + '/admin/auth/callback');
   assert.equal(exchange.body.get('code_verifier'), jose.decodeJwt(transient).verifier);
   assert.equal(exchange.body.get('code'), 'one-use-code');
   assert.equal(calls[1].options.headers.Authorization, 'Bearer github-private-token');
-  assert.equal(calls[1].options.redirect, 'error');
+  assert.equal(calls[1].options.redirect, 'manual');
   assert.ok(exchange.signal instanceof AbortSignal);
   const session = cookieValue(result, sessions.SESSION_COOKIE);
   const payload = await sessions.verifySession(session, sessions.configuration(env));
