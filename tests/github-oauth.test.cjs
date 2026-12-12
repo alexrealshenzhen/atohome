@@ -18,8 +18,10 @@ async function initiated(options = {}) {
   return {result, authorization, transient, state: authorization.searchParams.get('state')};
 }
 
-function callback({state, transient, handler, ...options}) {
-  return invoke({path: '/admin/auth/callback?' + new URLSearchParams({state, code: 'one-use-code'}),
+function callback({state, transient, handler, iss = 'https://github.com/login/oauth', ...options}) {
+  const parameters = new URLSearchParams({state, code: 'one-use-code'});
+  if (iss !== null) parameters.set('iss', iss);
+  return invoke({path: '/admin/auth/callback?' + parameters,
     cookie: sessions.OAUTH_COOKIE + '=' + transient, handler, ...options});
 }
 
@@ -79,7 +81,7 @@ test('login uses fresh signed transient cookies, S256 PKCE and no OAuth scopes',
   assert.notEqual(jose.decodeJwt(first.transient).verifier, jose.decodeJwt(second.transient).verifier);
 });
 
-test('successful callback exchanges code only server-side, checks GitHub identity, and unlocks admin with real session', async () => {
+test('successful callback validates GitHub issuer, exchanges code server-side, and unlocks admin with real session', async () => {
   const {state, transient} = await initiated();
   const {handler, calls} = provider();
   const {result, calls: downstream} = await callback({state, transient, handler});
@@ -121,16 +123,19 @@ test('callback failures report safe diagnostic codes without contacting GitHub',
     {state: 'x'.repeat(43), code: 'oauth_state_mismatch'},
     {cookie: '', code: 'oauth_state_cookie_missing'},
     {cookie: sessions.OAUTH_COOKIE + '=forged', code: 'oauth_state_invalid'},
-    {path: '/admin/auth/callback?code=one-use-code', code: 'oauth_callback_state_missing'},
-    {path: '/admin/auth/callback?state=bad&code=one-use-code', code: 'oauth_callback_state_invalid'},
-    {path: '/admin/auth/callback?state=' + state, code: 'oauth_callback_code_missing'},
-    {path: '/admin/auth/callback?state=' + state + '&code=one-use-code&state=' + state, code: 'oauth_callback_duplicate_parameter'},
-    {path: '/admin/auth/callback?state=' + state + '&error=access_denied&error_description=private-provider-message', code: 'oauth_authorization_denied'},
+    {path: '/admin/auth/callback?iss=https%3A%2F%2Fgithub.com%2Flogin%2Foauth&code=one-use-code', code: 'oauth_callback_state_missing'},
+    {path: '/admin/auth/callback?iss=https%3A%2F%2Fgithub.com%2Flogin%2Foauth&state=bad&code=one-use-code', code: 'oauth_callback_state_invalid'},
+    {path: '/admin/auth/callback?iss=https%3A%2F%2Fgithub.com%2Flogin%2Foauth&state=' + state, code: 'oauth_callback_code_missing'},
+    {path: '/admin/auth/callback?iss=https%3A%2F%2Fgithub.com%2Flogin%2Foauth&state=' + state + '&code=one-use-code&state=' + state, code: 'oauth_callback_duplicate_parameter'},
+    {path: '/admin/auth/callback?iss=https%3A%2F%2Fgithub.com%2Flogin%2Foauth&state=' + state + '&error=access_denied&error_description=private-provider-message', code: 'oauth_authorization_denied'},
+    {iss: null, code: 'oauth_callback_issuer_missing'},
+    {iss: 'https://attacker.example', code: 'oauth_callback_issuer_invalid'},
+    {path: '/admin/auth/callback?state=' + state + '&code=one-use-code&iss=https%3A%2F%2Fgithub.com%2Flogin%2Foauth&iss=https%3A%2F%2Fgithub.com%2Flogin%2Foauth', code: 'oauth_callback_duplicate_parameter'},
     {path: '/admin/auth/callback?state=' + state + '&code=one-use-code&return=private-param-value', code: 'oauth_callback_unexpected_parameter', parameterNames: ['return']},
     {path: '/admin/auth/callback?state=' + state + '&code=one-use-code&x%0Asecret=private-param-value', code: 'oauth_callback_unexpected_parameter', parameterNames: ['other']},
     {path: '/admin/auth/callback?state=' + state + '&code=one-use-code&a=1&b=2&c=3&d=4&e=5&f=6', code: 'oauth_callback_unexpected_parameter', parameterNames: ['a', 'b', 'c', 'd', 'e']},
-    {path: '/admin/auth/callback?state=' + state + '&code=%3Cscript%3E', code: 'oauth_callback_code_invalid'},
-    {path: '/admin/auth/callback', code: 'oauth_callback_state_missing'},
+    {path: '/admin/auth/callback?iss=https%3A%2F%2Fgithub.com%2Flogin%2Foauth&state=' + state + '&code=%3Cscript%3E', code: 'oauth_callback_code_invalid'},
+    {path: '/admin/auth/callback', code: 'oauth_callback_issuer_missing'},
   ]) {
     const {handler, calls} = provider();
     const {result} = await callback({state, transient, handler, ...options});

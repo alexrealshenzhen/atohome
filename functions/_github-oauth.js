@@ -42,11 +42,13 @@ async function login(config) {
 
 function callbackParameters(url) {
   const params = url.searchParams;
-  const allowed = new Set(['state', 'code', 'error', 'error_description', 'error_uri']);
+  const allowed = new Set(['state', 'code', 'error', 'error_description', 'error_uri', 'iss']);
   for (const key of params.keys()) {
     if (params.getAll(key).length !== 1) throw new OAuthDenied('oauth_callback_duplicate_parameter');
     if (!allowed.has(key)) throw new OAuthDenied('oauth_callback_unexpected_parameter', unexpectedParameterNames(params, allowed));
   }
+  if (!params.has('iss')) throw new OAuthDenied('oauth_callback_issuer_missing');
+  if (params.get('iss') !== 'https://github.com/login/oauth') throw new OAuthDenied('oauth_callback_issuer_invalid');
   if (params.has('error')) throw new OAuthDenied('oauth_authorization_denied');
   if (!params.has('state')) throw new OAuthDenied('oauth_callback_state_missing');
   const state = params.get('state');
