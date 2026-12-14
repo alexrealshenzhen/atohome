@@ -88,8 +88,8 @@ window.SITE_CONFIG = {
     "factoryVideo06Poster": "assets/factory-video-06-poster.webp"
   },
   "featuredProducts": [
-    "jh05",
     "jh02",
+    "jh05",
     "jh06",
     "jh08"
   ],
