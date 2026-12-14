@@ -8,6 +8,19 @@ const settings = {owner: 'atohome', repo: 'storefront', branch: 'main', token: '
 const jsonResponse = value => ({ok: true, json: async () => value, text: async () => JSON.stringify(value)});
 const errorResponse = body => ({ok: false, json: async () => ({}), text: async () => body});
 
+test('GitHub JSON API errors expose only the readable message', async () => {
+  const publisher = create({fetchImpl: async () => errorResponse(JSON.stringify({
+    message: 'GitHub rate limit exceeded',
+    documentation_url: 'https://docs.github.com/rest',
+  }))});
+
+  await assert.rejects(publisher.getRepository(settings), error => {
+    assert.equal(error.message, 'GitHub rate limit exceeded');
+    assert.doesNotMatch(error.message, /documentation_url|docs\.github\.com/);
+    return true;
+  });
+});
+
 test('Git Data API commits the supplied files in one ordered commit with UTF-8 blobs', async () => {
   const calls = [];
   const responses = [

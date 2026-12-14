@@ -11,6 +11,14 @@
   function create({fetchImpl} = {}) {
     if (typeof fetchImpl !== 'function') throw new TypeError('GitHub Publisher requires fetch.');
 
+    function errorMessage(body) {
+      try {
+        const parsed = JSON.parse(body);
+        if (typeof parsed.message === 'string' && parsed.message.trim()) return parsed.message.trim();
+      } catch {}
+      return body || 'GitHub API request failed.';
+    }
+
     function repository(settings) {
       return '/repos/' + encodeURIComponent(settings.owner) + '/' + encodeURIComponent(settings.repo);
     }
@@ -23,7 +31,7 @@
       };
       if (options.body !== undefined) headers['Content-Type'] = 'application/json';
       const response = await fetchImpl(API + endpoint, {...options, headers});
-      if (!response.ok) throw new Error(await response.text());
+      if (!response.ok) throw new Error(errorMessage(await response.text()));
       return response;
     }
 

@@ -40,7 +40,7 @@
   const mediaEditor = window.MediaEditor.create({state, uploads, safe, imageUrl, dirty, toast, modal, closeModal, validateSnapshot, render, pageHead});
   const titles = {dashboard:'总览',products:'商品与分类',home:'首页内容',content:'双语文案',media:'媒体与画廊',settings:'站点设置',publish:'导出与发布'};
   const DRAFT = 'atohome-admin-draft-v2', GITHUB = window.AccessSession.GITHUB_SETTINGS_KEY;
-  let toastTimer, publishing=false, modalTrigger, leaving=false, loggingOut=false;
+  let toastTimer, publishing=false, modalTrigger, leaving=false, loggingOut=false, pendingPublication=null;
   function toast(message, error = false) { const el=$('#toast');el.textContent=message;el.className='toast is-visible'+(error?' toast-error':'');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.className='toast',3600); }
   function setPath(object,path,value) { const parts=path.split('.'),last=parts.pop();if(parts.concat(last).some(key=>['__proto__','prototype','constructor'].includes(key)))throw new Error('不支持的字段路径');let parent=object;for(const key of parts){if(!parent[key]||typeof parent[key]!=='object')parent[key]={};parent=parent[key]}parent[last]=value; }
   function fieldLabel(key) {return fieldLabels[key]||String(key).replace(/([A-Z])/g,' $1').replace(/[-_]/g,' ').replace(/^./,c=>c.toUpperCase())}
@@ -264,7 +264,7 @@
       if(!control.id)control.id='modal-field-'+index;
       label.htmlFor=control.id;
     });
-    dialog.querySelector('input:not([readonly]),select,textarea,button')?.focus();
+    (dialog.querySelector('[data-modal-initial-focus]')||dialog.querySelector('input:not([readonly]),select,textarea,button'))?.focus();
   }
   function closeModal() {
     $('#modal-root').innerHTML='';
@@ -273,6 +273,7 @@
     if(modalTrigger?.isConnected)modalTrigger.focus();
     else $('.nav-item.is-active')?.focus();
     modalTrigger=null;
+    pendingPublication=null;
   }
   function modalKeyboard(event) {
     const dialog=$('.modal');
@@ -334,15 +335,33 @@
 
   function ghFromForm() {const settings=tokenSettings();$$('[data-gh]').forEach(input=>settings[input.dataset.gh]=input.value.trim());return settings}
   async function testGithub() {const settings=ghFromForm();if(!settings.owner||!settings.repo||!settings.branch||!settings.token)return toast('owner、repo、branch 和 token 都要填写。',true);toast('正在检查 GitHub 仓库连接…');try{const repo=await publisher.getRepository(settings);if(!saveToken(settings))return;toast('连接成功：'+repo.fullName+' · 当前仓库分支 '+(repo.defaultBranch||settings.branch));render('settings')}catch(error){toast('连接失败：'+error.message.slice(0,120),true)}}
-  async function commit() {
+  function commitReviewModal() {
+    if(!pendingPublication)return;
+    const {preview}=pendingPublication;
+    const changes=preview.changes.map(change=>'<li>'+safe(change)+'</li>').join('');
+    modal('<section class="modal commit-modal" role="dialog" aria-modal="true" aria-labelledby="commit-modal-title" aria-describedby="commit-modal-description"><header class="modal-header"><div><span class="commit-modal-kicker">GITHUB PUBLISH · STEP 1 OF 2</span><h2 id="commit-modal-title">核对提交内容</h2><p id="commit-modal-description">先检查本次改动摘要和自动生成的 commit message。</p></div><button class="modal-close" data-action="close-modal" aria-label="取消发布">×</button></header><div class="modal-body commit-modal-body"><section class="commit-review-card" aria-labelledby="commit-changes-title"><div class="commit-card-heading"><h3 id="commit-changes-title">本次改动</h3><span class="commit-count">'+preview.changes.length+' 项</span></div><ul class="commit-change-list">'+changes+'</ul></section><section class="commit-message-card" aria-labelledby="commit-message-title"><div class="commit-card-heading"><h3 id="commit-message-title">Git commit message</h3><span class="commit-generated">自动生成</span></div><code>'+safe(preview.message)+'</code></section></div><footer class="modal-footer"><button class="button button-secondary button-small" data-action="close-modal">取消</button><button class="button button-primary button-small" data-action="commit-next" data-modal-initial-focus>下一步：确认仓库</button></footer></section>');
+  }
+  function commitTargetModal() {
+    if(!pendingPublication)return;
+    const {settings}=pendingPublication;
+    modal('<section class="modal commit-modal" role="dialog" aria-modal="true" aria-labelledby="commit-target-title" aria-describedby="commit-target-description"><header class="modal-header"><div><span class="commit-modal-kicker">GITHUB PUBLISH · STEP 2 OF 2</span><h2 id="commit-target-title">确认发布目标</h2><p id="commit-target-description">提交会更新所选分支，并触发 Cloudflare Pages 部署。</p></div><button class="modal-close" data-action="close-modal" aria-label="取消发布">×</button></header><div class="modal-body commit-modal-body"><section class="commit-target-card"><div class="commit-target-row"><span>目标仓库</span><code>'+safe(settings.owner)+'/'+safe(settings.repo)+'</code></div><div class="commit-target-row"><span>目标分支</span><code>'+safe(settings.branch)+'</code></div></section><div class="commit-deploy-note" role="note"><span class="commit-deploy-mark" aria-hidden="true">!</span><p>GitHub 提交成功不代表网站已部署完成；请以后台后续显示的 Cloudflare 部署状态为准。</p></div></div><footer class="modal-footer"><button class="button button-secondary button-small" data-action="commit-back">返回查看改动</button><button class="button button-secondary button-small" data-action="close-modal">取消</button><button class="button button-primary button-small" data-action="commit-confirm" data-modal-initial-focus>确认提交</button></footer></section>');
+  }
+  function commit() {
     if(publishing||mediaEditor.busy()||!validateSnapshot())return;
     const settings=tokenSettings();
     if(!settings.owner||!settings.repo||!settings.branch||!settings.token)return toast('先在站点设置中连接 GitHub。',true);
     const activeUploads=window.MediaUploads.referencedRecords(state.config.media,uploads.records());
     const preview=window.PublishPreview.create({originalConfig:originConfig,config:state.config,originalLocales:originLocales,locales:state.locales,mediaCount:activeUploads.length});
-    const changes=preview.changes.map(change=>'• '+change).join('\n');
-    if(!confirm('本次改动：\n'+changes+'\n\nGit commit message：\n'+preview.message+'\n\n确认进入最终提交确认？'))return;
-    if(!confirm('即将提交到 '+settings.owner+'/'+settings.repo+'@'+settings.branch+'，并触发 Cloudflare Pages 部署。确认提交？'))return;
+    pendingPublication={settings,preview};
+    commitReviewModal();
+  }
+  async function publishCommit() {
+    if(publishing||mediaEditor.busy())return;
+    const pending=pendingPublication;
+    if(!pending)return;
+    pendingPublication=null;
+    closeModal();
+    const {settings,preview}=pending;
     const configEntries=files(), media=copy(state.config.media);publishing=true;toast('正在准备素材并创建 GitHub 提交…');
     try{
       const entries=[...configEntries,...await window.MediaUploads.publication(media,uploads.records(),window.ATOHOME_IMAGE_DATA,Object.values(originConfig.media))];
@@ -417,6 +436,9 @@
     else if(action==='save-slide')saveSlide(Number(el.dataset.id));
     else if(action==='add-spec'||action==='remove-spec')changeSpecs(el);
     else if(action==='modal-add-spec'||action==='modal-remove-spec')changeSpecs(el,true);
+    else if(action==='commit-next')commitTargetModal();
+    else if(action==='commit-back')commitReviewModal();
+    else if(action==='commit-confirm')publishCommit();
     else if(action==='import-backup')$('#import-file').click();
     else if(action==='apply-backup')applyBackup($('#expert-json').value);
     else if(action==='recover-draft'){try{const raw=localStorage.getItem(DRAFT);if(!raw)return toast('浏览器中没有原始草稿。');download('atohome-recovered-draft.json',raw,'application/json')}catch{toast('无法读取浏览器草稿。',true)}}
