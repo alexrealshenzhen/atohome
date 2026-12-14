@@ -1,4 +1,6 @@
 const API = 'https://api.cloudflare.com/client/v4';
+const PAGE_SIZE = 25;
+const MAX_PAGES = 4;
 
 function reply(status, body, cacheControl = 'private, no-store', headers = {}) {
   return Response.json(body, {status, headers: {'Cache-Control': cacheControl, ...headers}});
@@ -36,20 +38,26 @@ export function createHandler({fetchImpl = globalThis.fetch} = {}) {
       return reply(503, {status: 'unavailable', message: '部署状态服务尚未配置。'});
     }
 
-    const endpoint = `${API}/accounts/${encodeURIComponent(accountId)}/pages/projects/${encodeURIComponent(project)}/deployments?env=production&per_page=100`;
+    const endpoint = `${API}/accounts/${encodeURIComponent(accountId)}/pages/projects/${encodeURIComponent(project)}/deployments`;
     try {
-      const response = await fetchImpl(endpoint, {
-        headers: {Authorization: `Bearer ${token}`, Accept: 'application/json'},
-        signal: AbortSignal.timeout(8000),
-      });
-      if (!response.ok) return reply(503, {status: 'unavailable', message: '暂时无法读取 Cloudflare 部署状态。'});
+      const signal = AbortSignal.timeout(8000);
+      const deployments = [];
+      for (let page = 1; page <= MAX_PAGES; page++) {
+        const response = await fetchImpl(`${endpoint}?env=production&per_page=${PAGE_SIZE}&page=${page}`, {
+          headers: {Authorization: `Bearer ${token}`, Accept: 'application/json'},
+          signal,
+        });
+        if (!response.ok) return reply(503, {status: 'unavailable', message: '暂时无法读取 Cloudflare 部署状态。'});
 
-      const payload = await response.json();
-      if (payload.success !== true || !Array.isArray(payload.result)) {
-        return reply(503, {status: 'unavailable', message: 'Cloudflare 返回了无法识别的部署状态。'});
+        const payload = await response.json();
+        if (payload.success !== true || !Array.isArray(payload.result)) {
+          return reply(503, {status: 'unavailable', message: 'Cloudflare 返回了无法识别的部署状态。'});
+        }
+        deployments.push(...payload.result);
+        if (payload.result.length < PAGE_SIZE || page >= payload.result_info?.total_pages) break;
       }
 
-      const matching = payload.result
+      const matching = deployments
         .filter(item => item.environment === 'production' && item.deployment_trigger?.metadata?.commit_hash?.toLowerCase() === sha.toLowerCase())
         .sort((left, right) => Date.parse(right.created_on || '') - Date.parse(left.created_on || ''));
       const deployment = matching[0];

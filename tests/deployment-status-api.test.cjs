@@ -70,7 +70,7 @@ test('returns only the newest production deployment for the exact commit SHA', a
 
   const result = await invoke(handler);
 
-  assert.equal(requested.url, 'https://api.cloudflare.com/client/v4/accounts/account-id/pages/projects/atohome/deployments?env=production&per_page=100');
+  assert.equal(requested.url, 'https://api.cloudflare.com/client/v4/accounts/account-id/pages/projects/atohome/deployments?env=production&per_page=25&page=1');
   assert.equal(requested.options.headers.Authorization, 'Bearer private-test-token');
   assert.equal(result.statusCode, 200);
   assert.equal(result.headers['cache-control'], 'private, no-store');
@@ -78,6 +78,89 @@ test('returns only the newest production deployment for the exact commit SHA', a
     status: 'success', sha, stage: 'deploy', url: null, createdAt: '2026-12-09T10:01:00.000Z',
   });
   assert.equal(JSON.stringify(result.body).includes(env.CLOUDFLARE_API_TOKEN), false);
+});
+
+test('uses valid Cloudflare pages and finds the newest exact production match across pages', async () => {
+  const requests = [];
+  const handler = createHandler({fetchImpl: async (url, options) => {
+    const query = new URL(url).searchParams;
+    const page = Number(query.get('page'));
+    assert.equal(query.get('env'), 'production');
+    assert.equal(query.get('per_page'), '25');
+    assert.equal(options.headers.Authorization, 'Bearer private-test-token');
+    if (requests.length) assert.equal(options.signal, requests[0].signal);
+    requests.push({page, signal: options.signal});
+    const unrelated = deployment({deployment_trigger: {metadata: {commit_hash: 'b'.repeat(40)}}});
+    if (page === 1) return response({success: true, result: Array.from({length: 25}, () => unrelated)});
+    if (page === 2) return response({success: true, result: [
+      deployment({latest_stage: {name: 'build', status: 'failure'}}),
+      deployment({created_on: '2026-12-09T10:01:00.000Z'}),
+      deployment({environment: 'preview', created_on: '2026-12-09T10:02:00.000Z'}),
+      unrelated,
+    ]});
+    assert.fail('must stop after the last partial page');
+  }});
+
+  const result = await invoke(handler);
+
+  assert.deepEqual(requests.map(item => item.page), [1, 2]);
+  assert.equal(result.statusCode, 200);
+  assert.equal(result.body.status, 'success');
+  assert.equal(result.body.createdAt, '2026-12-09T10:01:00.000Z');
+});
+
+test('caps the deployment scan at four pages and can find the hundredth record', async () => {
+  for (const matchesLast of [false, true]) {
+    const pages = [];
+    const handler = createHandler({fetchImpl: async url => {
+      const query = new URL(url).searchParams;
+      const page = Number(query.get('page'));
+      assert.equal(query.get('per_page'), '25');
+      pages.push(page);
+      assert.ok(page <= 4, 'must not scan beyond 100 deployments');
+      const result = Array.from({length: 25}, () => deployment({deployment_trigger: {metadata: {commit_hash: 'b'.repeat(40)}}}));
+      if (matchesLast && page === 4) result[24] = deployment();
+      return response({success: true, result});
+    }});
+
+    const result = await invoke(handler);
+
+    assert.deepEqual(pages, [1, 2, 3, 4]);
+    assert.equal(result.statusCode, 200);
+    assert.equal(result.body.status, matchesLast ? 'success' : 'waiting');
+  }
+});
+
+test('stops at the provider last page even when that page contains 25 records', async () => {
+  let calls = 0;
+  const handler = createHandler({fetchImpl: async () => {
+    calls++;
+    return response({success: true, result: Array.from({length: 25}, () => deployment()), result_info: {total_pages: 1}});
+  }});
+
+  const result = await invoke(handler);
+
+  assert.equal(calls, 1);
+  assert.equal(result.statusCode, 200);
+  assert.equal(result.body.status, 'success');
+});
+
+test('does not report a partial deployment scan as successful when a later page fails', async () => {
+  for (const failure of [response({success: false}, 429), response({success: false}), response({success: true, result: null})]) {
+    const pages = [];
+    const handler = createHandler({fetchImpl: async url => {
+      const page = Number(new URL(url).searchParams.get('page'));
+      pages.push(page);
+      if (page === 1) return response({success: true, result: Array.from({length: 25}, () => deployment())});
+      return failure;
+    }});
+
+    const result = await invoke(handler);
+
+    assert.deepEqual(pages, [1, 2]);
+    assert.equal(result.statusCode, 503);
+    assert.equal(result.body.status, 'unavailable');
+  }
 });
 
 test('reports waiting when no production deployment matches the requested SHA', async () => {

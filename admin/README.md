@@ -80,7 +80,7 @@ GitHub token 只存在当前浏览器的 localStorage，不会进入配置文件
 
 后台构建使用显式文件清单，并把同一份原始 `site.config.js` 生成到 `_site/admin/site.config.js` 供编辑器读取，保留仓库相对媒体路径。官网使用原有构建后的 URL；不要手工编辑 `_site/` 中的配置副本。
 
-后台只将最近一次 GitHub commit SHA 保存在当前浏览器，并按 SHA 查询最新 100 条生产部署；Token 不会返回给客户端。每 10 秒查询一次，最多自动查询 12 次，之后可以手动重查。只有最后 deploy 阶段成功才显示部署成功并提供 Cloudflare 部署链接，中间构建步骤成功仍继续等待。未找到匹配部署时显示等待；部署失败、已取消、已跳过、查询接口不可用和 GitHub 提交失败分别显示。
+后台只将最近一次 GitHub commit SHA 保存在当前浏览器，并按 SHA 查询最新 100 条生产部署。Cloudflare Pages API 单页上限为 25 条，服务端每页读取 25 条、最多 4 页，所有分页共用 8 秒查询超时；Token 不会返回给客户端。每 10 秒查询一次，最多自动查询 12 次，之后可以手动重查。只有最后 deploy 阶段成功才显示部署成功并提供 Cloudflare 部署链接，中间构建步骤成功仍继续等待。未找到匹配部署时显示等待；部署失败、已取消、已跳过、查询接口不可用和 GitHub 提交失败分别显示。
 
 本地 `python -m http.server` 只提供静态文件，不运行 Pages Functions，不能验证后台授权；勿暴露公网。验证函数时先安装依赖并构建，再运行 `npx wrangler pages dev _site`。未配置 GitHub 登录时后台返回 503，公开页面正常；本机 HTTP 域名不能作为真实 OAuth 回调。绑定可放在已忽略的 `.dev.vars`，不得提交。真实登录必须在正式 HTTPS 域名验收。
 
