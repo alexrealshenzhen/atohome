@@ -40,7 +40,7 @@
   const mediaEditor = window.MediaEditor.create({state, uploads, safe, imageUrl, dirty, toast, modal, closeModal, validateSnapshot, render, pageHead});
   const titles = {dashboard:'总览',products:'商品与分类',home:'首页内容',content:'双语文案',media:'媒体与画廊',settings:'站点设置',publish:'导出与发布'};
   const DRAFT = 'atohome-admin-draft-v2', GITHUB = window.AccessSession.GITHUB_SETTINGS_KEY;
-  let toastTimer, publishing=false, modalTrigger, leaving=false, loggingOut=false, pendingPublication=null;
+  let toastTimer, publishing=false, modalTrigger, modalRequest=null, leaving=false, loggingOut=false, pendingPublication=null;
   function toast(message, error = false) { const el=$('#toast');el.textContent=message;el.className='toast is-visible'+(error?' toast-error':'');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.className='toast',3600); }
   function setPath(object,path,value) { const parts=path.split('.'),last=parts.pop();if(parts.concat(last).some(key=>['__proto__','prototype','constructor'].includes(key)))throw new Error('不支持的字段路径');let parent=object;for(const key of parts){if(!parent[key]||typeof parent[key]!=='object')parent[key]={};parent=parent[key]}parent[last]=value; }
   function fieldLabel(key) {return fieldLabels[key]||String(key).replace(/([A-Z])/g,' $1').replace(/[-_]/g,' ').replace(/^./,c=>c.toUpperCase())}
@@ -257,16 +257,23 @@
       const title=dialog.querySelector('h2');
       if(title){title.id='editor-modal-title';dialog.setAttribute('aria-labelledby',title.id)}
     }
-    dialog.querySelector('.modal-close')?.setAttribute('aria-label','关闭');
+    const description=dialog.querySelector('.modal-header p');
+    if(description&&!dialog.hasAttribute('aria-describedby')){
+      if(!description.id)description.id='editor-modal-description';
+      dialog.setAttribute('aria-describedby',description.id);
+    }
+    const close=dialog.querySelector('.modal-close');
+    if(close){if(!close.hasAttribute('aria-label'))close.setAttribute('aria-label','关闭');close.title=close.getAttribute('aria-label')}
     dialog.querySelectorAll('.field').forEach((field,index)=>{
       const label=field.querySelector('label'),control=field.querySelector('input,select,textarea');
       if(!label||!control)return;
       if(!control.id)control.id='modal-field-'+index;
       label.htmlFor=control.id;
     });
-    (dialog.querySelector('[data-modal-initial-focus]')||dialog.querySelector('input:not([readonly]),select,textarea,button'))?.focus();
+    (dialog.querySelector('[data-modal-initial-focus]')||dialog.querySelector('input:not([readonly]):not([type="hidden"]),select,textarea')||dialog.querySelector('button'))?.focus({preventScroll:true});
   }
   function closeModal() {
+    if(modalRequest){finishModalRequest(null);return}
     $('#modal-root').innerHTML='';
     document.body.classList.remove('modal-open');
     $('.admin-shell').inert=false;
@@ -274,6 +281,30 @@
     else $('.nav-item.is-active')?.focus();
     modalTrigger=null;
     pendingPublication=null;
+  }
+  function requestModal({title,description,confirmLabel='确认',danger=false,notice=false,field,validate}) {
+    const suspended=$('#modal-root').firstElementChild,active=document.activeElement;
+    return new Promise(resolve=>{
+      modalRequest={resolve,suspended,active,validate};
+      const control=field?'<div class="field"><label for="request-value">'+safe(field.label)+'</label>'+(field.multiline?'<textarea id="request-value" name="value" data-modal-initial-focus>'+safe(field.value||'')+'</textarea>':'<input id="request-value" name="value" value="'+safe(field.value||'')+'" placeholder="'+safe(field.placeholder||'')+'" autocomplete="off" data-modal-initial-focus>')+'</div>':'';
+      modal('<form class="modal modal-compact'+(danger?' modal-danger':'')+'" role="dialog" aria-modal="true" aria-labelledby="request-title" aria-describedby="request-description" data-modal-request novalidate><header class="modal-header"><div><h2 id="request-title">'+safe(title)+'</h2></div><button type="button" class="modal-close" data-action="close-modal" aria-label="关闭">×</button></header><div class="modal-body"><p class="modal-description" id="request-description">'+safe(description)+'</p>'+control+'</div><footer class="modal-footer">'+(notice?'':'<button type="button" class="button button-secondary" data-action="close-modal" '+(field?'':'data-modal-initial-focus')+'>取消</button>')+'<button type="submit" class="button '+(danger?'button-danger-solid':'button-primary')+'" '+(notice?'data-modal-initial-focus':'')+'>'+safe(confirmLabel)+'</button></footer></form>');
+    });
+  }
+  function finishModalRequest(value) {
+    const request=modalRequest;
+    modalRequest=null;
+    // Keep the actual editor nodes so cancelling a confirmation preserves unsaved fields and scroll.
+    if(request.suspended){$('#modal-root').replaceChildren(request.suspended);request.active?.focus({preventScroll:true})}
+    else closeModal();
+    request.resolve(value);
+  }
+  function submitModalRequest(event) {
+    if(!event.target.matches('[data-modal-request]')||!modalRequest)return;
+    event.preventDefault();
+    const control=event.target.elements.namedItem('value'),value=control?control.value:true;
+    const error=modalRequest.validate?.(value);
+    if(error){fieldError(control,error);control.focus();return}
+    finishModalRequest(value);
   }
   function modalKeyboard(event) {
     const dialog=$('.modal');
@@ -291,7 +322,7 @@
     const mediaOptions=Object.entries(state.config.media).filter(([,value])=>!/\.(mp4|webm|mov)/i.test(value)).map(([key])=>'<option value="'+safe(key)+'" '+(item.image===key?'selected':'')+'>'+safe(mediaEditor.label(key))+'</option>').join('');
     const categoryOptions=state.config.categoryIds.map(key=>'<option value="'+safe(key)+'" '+(item.category===key?'selected':'')+'>'+safe(category(key))+'</option>').join('');
     const localeFields=lang=>{const t=state.locales[lang].productText?.[id]||{name:'',badge:'',summary:'',description:'',features:[],specifications:[]};return '<div class="modal-section"><h3>'+lang.toUpperCase()+' · '+(lang==='en'?'English':'Español')+'</h3><div class="form-grid"><div class="field"><label>商品名</label><input data-modal-locale="'+lang+'" data-field="name" value="'+safe(t.name)+'"></div><div class="field"><label>徽章</label><input data-modal-locale="'+lang+'" data-field="badge" value="'+safe(t.badge)+'"></div><div class="field full"><label>摘要</label><input data-modal-locale="'+lang+'" data-field="summary" value="'+safe(t.summary)+'"></div><div class="field full"><label>详细描述</label><textarea data-modal-locale="'+lang+'" data-field="description">'+safe(t.description)+'</textarea></div><div class="field full"><label>功能列表 · 每行一条</label><textarea data-modal-locale="'+lang+'" data-field="features">'+safe((t.features||[]).join('\n'))+'</textarea></div><div class="field full"><label>产品规格</label>'+modalSpecifications(lang,t.specifications||[])+'</div></div></div>'};
-    modal('<section class="modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-title"><header class="modal-header"><div><h2 id="product-modal-title">'+(isNew?'新增商品':'编辑商品 · '+safe(id))+'</h2><p>共享字段写入 site.config.js；文案分别写入 EN / ES。</p></div><button class="modal-close" data-action="close-modal" aria-label="关闭">×</button></header><div class="modal-body"><div class="form-grid"><div class="field"><label>稳定 ID</label><input data-modal-shared="id" value="'+safe(item.id)+'" '+(isNew?'':'readonly')+'></div><div class="field"><label>分类</label><select data-modal-shared="category">'+categoryOptions+'</select></div><div class="field"><label>商品图片</label><select data-modal-shared="image">'+mediaOptions+'</select></div><div class="field"><label>售价</label><input type="number" step="0.01" data-modal-shared="price" value="'+safe(item.price??'')+'"></div><div class="field"><label>原价</label><input type="number" step="0.01" data-modal-shared="regular" value="'+safe(item.regular??'')+'"></div><div class="field"><label>评分</label><input type="number" step="0.1" data-modal-shared="rating" value="'+safe(item.rating??'')+'"></div><div class="field"><label>评价数</label><input type="number" data-modal-shared="reviews" value="'+safe(item.reviews??'')+'"></div></div>'+localeFields('en')+localeFields('es')+'</div><footer class="modal-footer"><button class="button button-danger button-small" data-action="delete-product" data-id="'+safe(id)+'" '+(isNew?'hidden':'')+'>删除商品</button><span style="flex:1"></span><button class="button button-secondary button-small" data-action="close-modal">取消</button><button class="button button-primary button-small" data-action="save-product" data-id="'+safe(id)+'">保存商品</button></footer></section>');
+    modal('<section class="modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-title"><header class="modal-header"><div><h2 id="product-modal-title">'+(isNew?'新增商品':'编辑商品 · '+safe(id))+'</h2><p>管理商品信息与英文、西班牙文内容。</p></div><button class="modal-close" data-action="close-modal" aria-label="关闭">×</button></header><div class="modal-body"><div class="form-grid"><div class="field"><label>稳定 ID</label><input data-modal-shared="id" value="'+safe(item.id)+'" '+(isNew?'':'readonly')+'></div><div class="field"><label>分类</label><select data-modal-shared="category">'+categoryOptions+'</select></div><div class="field"><label>商品图片</label><select data-modal-shared="image">'+mediaOptions+'</select></div><div class="field"><label>售价</label><input type="number" step="0.01" data-modal-shared="price" value="'+safe(item.price??'')+'"></div><div class="field"><label>原价</label><input type="number" step="0.01" data-modal-shared="regular" value="'+safe(item.regular??'')+'"></div><div class="field"><label>评分</label><input type="number" step="0.1" data-modal-shared="rating" value="'+safe(item.rating??'')+'"></div><div class="field"><label>评价数</label><input type="number" data-modal-shared="reviews" value="'+safe(item.reviews??'')+'"></div></div>'+localeFields('en')+localeFields('es')+'</div><footer class="modal-footer"><button class="button button-danger button-small modal-footer-start" data-action="delete-product" data-id="'+safe(id)+'" '+(isNew?'hidden':'')+'>删除商品</button><button class="button button-secondary button-small" data-action="close-modal">取消</button><button class="button button-primary button-small" data-action="save-product" data-id="'+safe(id)+'">保存商品</button></footer></section>');
   }
   function saveProduct(button) {
     const modalEl=$('.modal'),id=button.dataset.id,shared=id?copy(product(id)):{},candidate=copy({config:state.config,locales:state.locales});
@@ -314,8 +345,9 @@
     const list=$$('[data-spec-list]').find(list=>list.dataset.specList===el.dataset.id&&list.dataset.specLang===lang);
     list.parentElement.innerHTML='<label>产品规格</label>'+specificationEditor(el.dataset.id,lang,specs);dirty();
   }
-  function deleteProduct(id) {
-    if(!id||!product(id)||!confirm('删除 '+id+'？这会同步移除两种语言文案。'))return;
+  async function deleteProduct(id) {
+    if(!id||!product(id))return;
+    if(!await requestModal({title:'删除商品？',description:'商品 '+id+' 将从草稿和首页推荐中移除，英文与西班牙文文案也会一并删除。',confirmLabel:'删除商品',danger:true}))return;
     state.config.products=state.config.products.filter(item=>item.id!==id);state.config.featuredProducts=state.config.featuredProducts.filter(item=>item!==id);delete state.locales.en.productText[id];delete state.locales.es.productText[id];dirty();closeModal();render('products');toast('商品已从草稿移除。');
   }
   function slideModal(index) {
@@ -329,9 +361,22 @@
     if(!validateSnapshot(candidate,$('.modal-body')))return;
     state.locales=candidate.locales;dirty();closeModal();render('home');toast('主视觉文案已保存。');
   }
-  function addCategory() {const raw=prompt('输入新的稳定分类 key，例如 humidifier');if(!raw)return;const id=raw.trim();if(!window.ConfigEditorModel.stableId(id)||state.config.categoryIds.includes(id))return toast('分类 key 无效或已存在。',true);state.config.categoryIds.push(id);state.locales.en.categories[id]=id;state.locales.es.categories[id]=id;dirty();render('products')}
-  function deleteCategory(id) {if(state.config.products.some(item=>item.category===id))return toast('该分类仍有商品，请先调整商品分类。',true);if(!confirm('删除分类 '+id+'？'))return;state.config.categoryIds=state.config.categoryIds.filter(item=>item!==id);removePath(state.locales.en,'categories.'+id);removePath(state.locales.es,'categories.'+id);dirty();render('products')}
-  function chooseFeatured() {const value=prompt('输入首页推荐商品 ID，用逗号分隔',state.config.featuredProducts.join(', '));if(value==null)return;const ids=value.split(',').map(id=>id.trim()).filter(Boolean);if(!ids.length||new Set(ids).size!==ids.length||ids.some(id=>!product(id)))return toast('推荐列表必须是已存在且不重复的商品 ID。',true);state.config.featuredProducts=ids;dirty();render('home')}
+  async function addCategory() {
+    const raw=await requestModal({title:'新增商品分类',description:'分类标识只支持小写字母、数字和短横线，创建后可分别编辑双语名称。',confirmLabel:'创建分类',field:{label:'分类标识',placeholder:'例如：humidifier'},validate:value=>!window.ConfigEditorModel.stableId(value.trim())?'请使用小写字母、数字和短横线。':state.config.categoryIds.includes(value.trim())?'该分类已存在，请使用其他标识。':''});
+    if(raw===null)return;
+    const id=raw.trim();state.config.categoryIds.push(id);state.locales.en.categories[id]=id;state.locales.es.categories[id]=id;dirty();render('products');toast('分类已添加到本地草稿。');
+  }
+  async function deleteCategory(id) {
+    if(state.config.products.some(item=>item.category===id))return toast('该分类仍有商品，请先调整商品分类。',true);
+    if(!await requestModal({title:'删除分类？',description:'分类 '+id+' 及其英文、西班牙文名称将从草稿中移除。',confirmLabel:'删除分类',danger:true}))return;
+    state.config.categoryIds=state.config.categoryIds.filter(item=>item!==id);removePath(state.locales.en,'categories.'+id);removePath(state.locales.es,'categories.'+id);dirty();render('products');
+  }
+  async function chooseFeatured() {
+    const readIds=value=>value.split(',').map(id=>id.trim()).filter(Boolean);
+    const value=await requestModal({title:'首页推荐商品',description:'填写商品 ID，以英文逗号分隔；显示顺序与填写顺序一致。',confirmLabel:'保存推荐',field:{label:'商品 ID',value:state.config.featuredProducts.join(', '),multiline:true},validate:value=>{const ids=readIds(value);return !ids.length||new Set(ids).size!==ids.length||ids.some(id=>!product(id))?'推荐列表必须是已存在且不重复的商品 ID。':''}});
+    if(value===null)return;
+    state.config.featuredProducts=readIds(value);dirty();render('home');toast('首页推荐已保存到本地草稿。');
+  }
 
   function ghFromForm() {const settings=tokenSettings();$$('[data-gh]').forEach(input=>settings[input.dataset.gh]=input.value.trim());return settings}
   async function testGithub() {const settings=ghFromForm();if(!settings.owner||!settings.repo||!settings.branch||!settings.token)return toast('owner、repo、branch 和 token 都要填写。',true);toast('正在检查 GitHub 仓库连接…');try{const repo=await publisher.getRepository(settings);if(!saveToken(settings))return;toast('连接成功：'+repo.fullName+' · 当前仓库分支 '+(repo.defaultBranch||settings.branch));render('settings')}catch(error){toast('连接失败：'+error.message.slice(0,120),true)}}
@@ -344,7 +389,7 @@
   function commitTargetModal() {
     if(!pendingPublication)return;
     const {settings}=pendingPublication;
-    modal('<section class="modal commit-modal" role="dialog" aria-modal="true" aria-labelledby="commit-target-title" aria-describedby="commit-target-description"><header class="modal-header"><div><span class="commit-modal-kicker">GITHUB PUBLISH · STEP 2 OF 2</span><h2 id="commit-target-title">确认发布目标</h2><p id="commit-target-description">提交会更新所选分支，并触发 Cloudflare Pages 部署。</p></div><button class="modal-close" data-action="close-modal" aria-label="取消发布">×</button></header><div class="modal-body commit-modal-body"><section class="commit-target-card"><div class="commit-target-row"><span>目标仓库</span><code>'+safe(settings.owner)+'/'+safe(settings.repo)+'</code></div><div class="commit-target-row"><span>目标分支</span><code>'+safe(settings.branch)+'</code></div></section><div class="commit-deploy-note" role="note"><span class="commit-deploy-mark" aria-hidden="true">!</span><p>GitHub 提交成功不代表网站已部署完成；请以后台后续显示的 Cloudflare 部署状态为准。</p></div></div><footer class="modal-footer"><button class="button button-secondary button-small" data-action="commit-back">返回查看改动</button><button class="button button-secondary button-small" data-action="close-modal">取消</button><button class="button button-primary button-small" data-action="commit-confirm" data-modal-initial-focus>确认提交</button></footer></section>');
+    modal('<section class="modal commit-modal" role="dialog" aria-modal="true" aria-labelledby="commit-target-title" aria-describedby="commit-target-description"><header class="modal-header"><div><span class="commit-modal-kicker">GITHUB PUBLISH · STEP 2 OF 2</span><h2 id="commit-target-title">确认发布目标</h2><p id="commit-target-description">提交会更新所选分支，并触发 Cloudflare Pages 部署。</p></div><button class="modal-close" data-action="close-modal" aria-label="取消发布">×</button></header><div class="modal-body commit-modal-body"><section class="commit-target-card"><div class="commit-target-row"><span>目标仓库</span><code>'+safe(settings.owner)+'/'+safe(settings.repo)+'</code></div><div class="commit-target-row"><span>目标分支</span><code>'+safe(settings.branch)+'</code></div></section><div class="commit-deploy-note" role="note"><span class="commit-deploy-mark" aria-hidden="true">!</span><p>GitHub 提交成功不代表网站已部署完成；请以后台后续显示的 Cloudflare 部署状态为准。</p></div></div><footer class="modal-footer"><button class="button button-secondary button-small" data-action="commit-back">返回改动</button><button class="button button-secondary button-small" data-action="close-modal">取消</button><button class="button button-primary button-small" data-action="commit-confirm" data-modal-initial-focus>确认提交</button></footer></section>');
   }
   function commit() {
     if(publishing||mediaEditor.busy()||!validateSnapshot())return;
@@ -377,15 +422,20 @@
   async function logout() {
     if(loggingOut)return;
     if(publishing||mediaEditor.busy())return toast('请等待当前发布或素材处理完成后退出。',true);
-    if(!confirm('退出后台并清除本机 GitHub 连接？草稿和上传素材仍保留在此设备。'))return;
-    if(!remember()&&!confirm('草稿尚未保存。确认退出？尚未保存的修改可能丢失；请先取消并下载备份。'))return;
+    if(!await requestModal({title:'退出后台？',description:'退出后会清除本机 GitHub 连接，草稿和上传素材仍保留在此设备。',confirmLabel:'退出后台'}))return;
+    if(!remember()&&!await requestModal({title:'草稿尚未保存',description:'继续退出可能丢失尚未保存的修改。建议取消并先下载备份。',confirmLabel:'仍然退出',danger:true}))return;
     const navigate=url=>{leaving=true;window.location.assign(url)};
     loggingOut=true;
-    try{await window.AccessSession.logout({storage:{removeItem:key=>localStorage.removeItem(key)},stopPolling:()=>deploymentStatus.stop(),navigate,warn:message=>alert(message)})}
+    let logoutWarning='',logoutTarget;
+    try{
+      await window.AccessSession.logout({storage:{removeItem:key=>localStorage.removeItem(key)},stopPolling:()=>deploymentStatus.stop(),navigate:url=>{logoutTarget=url},warn:message=>{logoutWarning=message}});
+      if(logoutWarning)await requestModal({title:'本机连接未清除',description:logoutWarning,confirmLabel:'知道了',notice:true});
+      navigate(logoutTarget);
+    }
     catch{toast('退出失败，未能确认后台会话已结束。请检查网络后重试。',true)}
     finally{loggingOut=false}
   }
-  function reset() {if(!confirm('放弃当前本机草稿并恢复仓库初始配置？'))return;localStorage.removeItem(DRAFT);state.config=copy(originConfig);state.locales={en:copy(originLocales.en),es:copy(originLocales.es)};clean();render(state.view);toast('已恢复初始配置。')}
+  async function reset() {if(!await requestModal({title:'恢复初始配置？',description:'当前本机草稿会被放弃，并恢复为仓库中的初始配置。此操作无法撤销。',confirmLabel:'恢复初始配置',danger:true}))return;localStorage.removeItem(DRAFT);state.config=copy(originConfig);state.locales={en:copy(originLocales.en),es:copy(originLocales.es)};clean();render(state.view);toast('已恢复初始配置。')}
   function expertTools() {
     return '<details class="expert-tools json-card"><summary>专家工具 · JSON 备份与导入</summary><p>导入会先校验完整内容，再下载当前草稿备份。失败时保留现有草稿。</p><div class="heading-actions"><button class="button button-secondary" data-action="backup">下载当前备份</button><button class="button button-secondary" data-action="recover-draft">下载浏览器原始草稿</button><button class="button button-secondary" data-action="import-backup">选择 JSON 备份</button></div><div class="field"><label for="expert-json">完整备份对象（config、locales.en、locales.es）</label><textarea class="code-editor" id="expert-json">'+safe(stringify(cleanObject({config:state.config,locales:state.locales})))+'</textarea></div><button class="button button-secondary" data-action="apply-backup">校验、备份并应用</button></details>';
   }
@@ -407,6 +457,7 @@
 
   function input(event) {
     const el=event.target;
+    if(el.id==='request-value'){if(el.hasAttribute('aria-invalid'))fieldError(el,'');return}
     if(el.id==='product-search'){const position=el.selectionStart;state.query=el.value;state.page=1;render('products');const search=$('#product-search');search.focus();search.setSelectionRange(position,position);return}
     if(el.dataset.localePath){setPath(state.locales[el.dataset.sourceLang],el.dataset.localePath,el.value);inlineSaved(el);return}
     if(el.dataset.specField){const list=el.closest('[data-spec-list]');state.locales[list.dataset.specLang].productText[list.dataset.specList].specifications[Number(el.dataset.index)][el.dataset.specField]=el.value;inlineSaved(el);return}
@@ -464,6 +515,7 @@
     document.addEventListener('input',input);
     document.addEventListener('change',mediaEditor.change);
     document.addEventListener('keydown',modalKeyboard);
+    document.addEventListener('submit',submitModalRequest);
     $('#preview-storefront').addEventListener('click',()=>window.open('../index.html','_blank','noopener'));
     $('#import-file').addEventListener('change',event=>{if(event.target.files?.[0])importBackup(event.target.files[0]);event.target.value=''});
     window.addEventListener('beforeunload',event=>{if(state.dirty&&!leaving){event.preventDefault();event.returnValue=''}});
