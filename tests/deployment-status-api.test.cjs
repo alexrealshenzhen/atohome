@@ -75,6 +75,7 @@ test('returns only the newest production deployment for the exact commit SHA', a
 
   assert.equal(requested.url, 'https://api.cloudflare.com/client/v4/accounts/account-id/pages/projects/atohome/deployments?env=production&per_page=25&page=1');
   assert.equal(requested.options.headers.Authorization, 'Bearer private-test-token');
+  assert.equal(requested.options.redirect, 'manual');
   assert.equal(result.statusCode, 200);
   assert.equal(result.headers['cache-control'], 'private, no-store');
   assert.deepEqual(result.body, {

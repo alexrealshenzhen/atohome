@@ -35,7 +35,7 @@ async function fixture({connected = true} = {}) {
   const fetchImpl = async (url,options={}) => {
     if (options.body instanceof ReadableStream) options.body = await new Response(options.body).text();
     calls.push({url,options});
-    assert.equal(options.redirect, 'error');
+    assert.equal(options.redirect, 'manual');
     if (url === 'https://api.cloudflare.com/client/v4/accounts/'+cloudflare.accountId+'/pages/projects/site') return Response.json({success:true,result:project});
     assert.ok(url.startsWith('https://api.github.com/repos/acme/site'));
     assert.equal(options.headers.Authorization, 'Bearer '+token);
@@ -105,6 +105,35 @@ test('config tests do not save, values never echo, revisions and active operatio
   await f.call('publish/'+id,'DELETE');
   assert.equal((await f.call('config/github','DELETE',{revision:2})).status,200);
   assert.equal((await f.store.config()).github,null);
+});
+
+test('missing and malformed credentials have distinct errors without provider calls or config changes',async t=>{
+  const f=await fixture({connected:false}); t.after(f.db.close);
+  for (const [kind, target] of Object.entries({cloudflare,github})) {
+    for (const [value,code] of [['','token_required'], ['Bearer invalid token','token_invalid']]) {
+      const result=await f.call('config/'+kind,'PUT',{revision:0,value:{...target,token:value}});
+      assert.equal(result.status,400);
+      assert.equal(result.body.code,code);
+      assert.match(result.body.message,/凭据/);
+      assert.doesNotMatch(result.body.message,/草稿|基线/);
+      if (value) assert.ok(!JSON.stringify(result.body).includes(value));
+    }
+  }
+  assert.equal(f.calls.length,0);
+  assert.equal((await f.store.config()).revision,0);
+});
+
+test('GitHub read failures and rejected redirects are distinct from uncertain writes',async()=>{
+  const {githubClient}=await import('../functions/_github-api.js');
+  const failed=githubClient(github,token,async()=>{throw new TypeError('network '+token);});
+  await assert.rejects(failed.head(),{code:'github_read_failed',status:503});
+  await assert.rejects(failed.request('/git/commits','POST',{}),{code:'github_request_uncertain',status:503});
+  const calls=[];
+  const redirect=async (url,options)=>{calls.push(options.redirect);return Response.redirect('https://elsewhere.example/',307);};
+  await assert.rejects(githubClient(github,token,redirect).head(),{code:'github_request_rejected'});
+  const {candidateConfig}=await import('../functions/_connections.js');
+  await assert.rejects(candidateConfig(baseEnv,{},'cloudflare',{...cloudflare,token},redirect,false),{code:'cloudflare_test_failed'});
+  assert.deepEqual(calls,['manual','manual']);
 });
 
 test('cross-origin, missing Origin, unexpected target, query and malformed paths never write',async t=>{

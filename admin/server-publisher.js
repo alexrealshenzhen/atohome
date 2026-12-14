@@ -15,8 +15,6 @@
     cloudflare_test_failed:'无法读取 Pages 项目，请检查账号、项目和只读凭据。',
     github_read_denied:'无法读取仓库或分支，请检查目标与 PAT 权限。',
     github_write_denied:'GitHub 拒绝写入，请检查 PAT 和分支保护规则，并核对原操作。',
-    github_request_uncertain:'GitHub 请求超时，请先核对原操作。',
-    token_required:'首次连接或更改目标时需要重新输入凭据。',
     invalid_request:'请检查仓库、分支或项目参数格式。',
     cannot_abort_active_operation:'操作仍在进行或可能已经提交，请先核对结果。',
     operation_not_found:'服务端未找到该操作，请核对发布记录。',
@@ -38,7 +36,7 @@
       } catch {throw new Error('网络中断或超时。请核对原发布操作，保留草稿。');}
       if ([401, 403].includes(response.status) || response.redirected || response.type === 'opaqueredirect' || !response.headers.get('Content-Type')?.includes('application/json')) throw new Error('登录失效或请求被拒绝，请重新登录后核对原操作。');
       const result = await response.json();
-      if (!response.ok) {const error=new Error(messages[result.code] || result.code || '服务请求失败。');error.status=response.status;error.code=result.code;throw error;}
+      if (!response.ok) {const error=new Error(messages[result.code] || result.message || result.code || '服务请求失败。');error.status=response.status;error.code=result.code;throw error;}
       return result;
     }
     function pending() {

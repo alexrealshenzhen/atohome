@@ -6,6 +6,13 @@ import {digest, exactKeys, manifest, validateContent, validateMedia, loadTemplat
 
 const idPattern = /^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/;
 const reply = body => privateResponse(Response.json(body));
+const connectionMessages = new Map([
+  ['token_required', '首次连接或更改目标时，请输入凭据后点“验证并保存”。'],
+  ['token_invalid', '凭据格式不正确。请只粘贴 Token 或 PAT 原文，不要附加 Bearer 或空格。'],
+  ['github_read_failed', '暂时无法读取 GitHub 仓库或分支，请稍后重试。'],
+  ['github_request_uncertain', 'GitHub 写入结果尚未确认。请先核对原发布操作。'],
+  ['github_request_rejected', 'GitHub 请求未被接受，请检查仓库地址和服务状态。'],
+]);
 
 async function limitedBytes(request, limit) {
   requireValue(!request.headers.get('Content-Encoding'), 'unsupported_encoding');
@@ -179,7 +186,8 @@ export function createHandler({fetchImpl = globalThis.fetch, storeFactory = crea
         throw error;
       }
     } catch (error) {
-      return reject(error instanceof AdminError ? error.status : 503, error instanceof AdminError ? error.code : 'admin_service_unavailable', '操作未完成。请核对连接、配置版本、草稿基线或原发布操作结果。');
+      const failure = error instanceof AdminError ? error : new AdminError(503, 'admin_service_unavailable');
+      return reject(failure.status, failure.code, connectionMessages.get(failure.code) || '操作未完成。请核对连接、配置版本、草稿基线或原发布操作结果。');
     }
   };
 }

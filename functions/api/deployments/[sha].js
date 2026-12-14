@@ -54,7 +54,7 @@ export function createHandler({fetchImpl = globalThis.fetch, readConfig = loadCl
       for (let page = 1; page <= MAX_PAGES; page++) {
         const response = await fetchImpl(`${endpoint}?env=production&per_page=${PAGE_SIZE}&page=${page}`, {
           headers: {Authorization: `Bearer ${token}`, Accept: 'application/json'},
-          signal, redirect: 'error',
+          signal, redirect: 'manual',
         });
         if (!response.ok) return reply(503, {status: 'unavailable', message: '暂时无法读取 Cloudflare 部署状态。'});
 

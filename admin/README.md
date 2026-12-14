@@ -34,7 +34,7 @@ PAT/Token 使用 AES-GCM、每次独立随机 IV 和提供方用途认证加密�
 
 先在设置页保存 Cloudflare 只读连接，再配置 GitHub owner、repo、生产分支和 PAT。项目必须绑定 ADMIN_ORIGIN 对应域名，使用 GitHub 源和匹配的生产分支。保存 GitHub、创建发布和提交时核对实际项目。断开只读连接会暂停新发布。切换仓库先修改 Pages 源，再更新后台。建议 fine-grained PAT 仅授权该仓库 Contents Read and write，不授予工作流写权限。Cloudflare 配置填写 Account ID、Pages project 和仅允许目标 Account 的 Pages Read Token。
 
-“测试”只查询连接，不保存，完成后清空密码框。GitHub 读取仓库权限和分支，不通过测试提交验证写入权限；“保存”重新测试后以 revision 条件更新。密码框始终为空，留空保留同一目标的已有凭据；更换目标必须提供新 Token。“断开”删除当前连接；活动发布结束前不允许保存、更换或断开。页面只返回公开目标、操作人 GitHub 数字 ID、更新时间、活动操作 ID 和 revision，不返回 Token、密文或掩码占位值。Cloudflare 的 GET 测试仅证明可查询项目，不能证明 Token 没有额外写权限，最小权限须在提供方审核。
+输入凭据后直接点“验证并保存”，后台会先验证再按 revision 条件更新。“仅测试”只查询连接，提交请求时即清空密码框。若选择仅测试，保存新凭据前需要重新输入。GitHub 验证只读取仓库权限和分支，不创建测试提交。密码框始终为空，留空保留同一目标的已有凭据；更换目标必须提供新 Token。“断开”删除当前连接；活动发布结束前不允许保存、更换或断开。页面只返回公开目标、操作人 GitHub 数字 ID、更新时间、活动操作 ID 和 revision，不返回 Token、密文或掩码占位值。Cloudflare 的 GET 测试仅证明可查询项目，不能证明 Token 没有额外写权限，最小权限须在提供方审核。
 
 升级首次打开时删除旧 localStorage PAT；退出也保留清理旧 key 的行为。新客户端 `server-publisher.js` 不保存凭据，也不直连 GitHub。退出会清会话，草稿与 IndexedDB 素材保留；服务端连接供已授权管理员共同使用。
 

@@ -14,7 +14,7 @@ async function checkProject(env, target, token, github, fetchImpl) {
   const endpoint = 'https://api.cloudflare.com/client/v4/accounts/' + target.accountId + '/pages/projects/' + target.project;
   let value;
   try {
-    const response = await fetchImpl(endpoint, {headers: {Authorization: 'Bearer ' + token}, redirect: 'error', signal: AbortSignal.timeout(8000)});
+    const response = await fetchImpl(endpoint, {headers: {Authorization: 'Bearer ' + token}, redirect: 'manual', signal: AbortSignal.timeout(8000)});
     if (!response.ok) throw new AdminError(400, 'cloudflare_test_failed');
     value = await response.json();
   } catch (error) {

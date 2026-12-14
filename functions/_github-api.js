@@ -28,11 +28,11 @@ export function githubClient(settings, token, fetchImpl = globalThis.fetch) {
     let response;
     try {
       response = await fetchImpl(base + path, {
-        method, redirect: 'error', signal: AbortSignal.timeout(15000),
+        method, redirect: 'manual', signal: AbortSignal.timeout(15000),
         headers: {Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + token, 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'atohome-admin', ...(body === undefined ? {} : {'Content-Type': 'application/json'})},
         ...(body === undefined ? {} : {body: body instanceof Uint8Array ? blobBody(body) : JSON.stringify(body)}),
       });
-    } catch { throw new AdminError(503, 'github_request_uncertain'); }
+    } catch { throw new AdminError(503, method === 'GET' ? 'github_read_failed' : 'github_request_uncertain'); }
     if ([400,401,403,404,409,422].includes(response.status)) throw new AdminError(409, method === 'GET' ? 'github_read_denied' : 'github_write_denied');
     if (!response.ok) throw new AdminError(503, 'github_request_rejected');
     try { return await response.json(); }
@@ -59,6 +59,7 @@ export function validateCloudflare(value) {
   return {accountId: value.accountId, project: value.project};
 }
 export function validateToken(value) {
-  requireValue(typeof value === 'string' && /^[\x21-\x7e]{10,1024}$/.test(value), 'token_required');
+  requireValue(value !== undefined && value !== null && value !== '', 'token_required');
+  requireValue(typeof value === 'string' && /^[\x21-\x7e]{10,1024}$/.test(value), 'token_invalid');
   return value;
 }

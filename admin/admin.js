@@ -196,7 +196,7 @@
   function connectionSection(kind) {
     const saved=serverConfig[kind],github=kind==='github';
     const fields=github?[['owner','GitHub owner'],['repo','仓库名称'],['branch','生产分支']]:[['accountId','Cloudflare Account ID'],['project','Pages 项目名']];
-    const note=github?'仅授权目标仓库。测试不创建提交，也无法验证分支保护是否允许写入。':'先保存 Pages 只读连接，用于核对正式域名、仓库和生产分支。';
+    const note=github?'仅授权目标仓库。验证只读取仓库和分支，不创建提交。':'请先验证并保存 Pages 只读连接，再配置 GitHub。';
     const audit=saved?.updatedAt?' · 管理员 '+saved.updatedBy+' · '+new Date(saved.updatedAt).toLocaleString('zh-CN'):'';
     const status=configError||('修订号 '+serverConfig.revision+audit);
     const inputs=fields.map(([key,label])=>`<div class="field"><label for="connection-${kind}-${key}">${label}</label><input id="connection-${kind}-${key}" data-connection="${kind}" data-key="${key}" value="${safe(saved?.[key]||'')}" autocomplete="off" spellcheck="false"></div>`).join('');
@@ -205,10 +205,11 @@
         <span class="status-pill ${saved?'':'neutral'}">${configError?'状态未知':saved?'已配置':'未连接'}</span></div>
       <div class="form-grid">${inputs}<div class="field">
         <label for="connection-${kind}-token">${github?'Fine-grained PAT':'只读 API Token'}</label>
-        <input id="connection-${kind}-token" data-connection="${kind}" data-key="token" type="password" autocomplete="new-password" placeholder="${saved?'留空保留，填写新值更换':'输入凭据'}"></div></div>
+        <input id="connection-${kind}-token" data-connection="${kind}" data-key="token" type="password" autocomplete="new-password" ${saved?'':'required'} placeholder="${saved?'留空保留，填写新值更换':'输入凭据'}"></div></div>
+      <small>直接点“验证并保存”即可。“仅测试”不会保存，测试后会清空凭据输入框。</small>
       <div class="connection-footer"><div class="heading-actions">
-        <button class="button button-secondary button-small" data-action="connection-test" data-kind="${kind}">测试连接</button>
-        <button class="button button-primary button-small" data-action="connection-save" data-kind="${kind}">${saved?'保存更改':'保存连接'}</button>
+        <button class="button button-primary button-small" data-action="connection-save" data-kind="${kind}">验证并保存</button>
+        <button class="button button-secondary button-small" data-action="connection-test" data-kind="${kind}">仅测试</button>
         <button class="button button-secondary button-small" data-action="connection-disconnect" data-kind="${kind}" ${saved?'':'disabled'}>断开连接</button>
         <button class="button button-secondary button-small" data-action="connection-refresh">刷新状态</button>
       </div><small>${safe(status)}</small></div></section>`;
@@ -408,14 +409,19 @@
   async function connectionAction(kind,action) {
     if(publishing)return;
     if(action==='disconnect'&&!await requestModal({title:'断开连接？',description:'断开将影响全部管理员。服务端会删除此连接和凭据，已有草稿会保留。',confirmLabel:'断开连接',danger:true}))return;
+    const credential=$('#connection-'+kind+'-token');
+    if(action!=='disconnect'&&credential.required&&!credential.value.trim()){
+      credential.focus();
+      return toast(kind==='github'?'请输入 GitHub PAT。':'请输入 Cloudflare 只读 API Token。',true);
+    }
     const value={};$$('[data-connection="'+kind+'"]').forEach(input=>value[input.dataset.key]=input.value.trim());
+    credential.value='';
     try {
       const response=await publisher.request('config/'+kind+(action==='test'?'/test':''),action==='test'?'POST':action==='disconnect'?'DELETE':'PUT',{revision:serverConfig.revision,...(action==='disconnect'?{}:{value})});
 
       if(action!=='test'){serverConfig=response;configError='';if(state.view==='settings')renderSettings();}
-      toast(action==='test'?'连接测试通过，未保存。请重新输入新凭据后保存。':action==='disconnect'?'连接已断开。':'服务端连接已保存。');
+      toast(action==='test'?'测试通过，未保存。要保存新凭据，请重新输入后点“验证并保存”。':action==='disconnect'?'连接已断开。':'连接已验证并保存。');
     } catch(error){toast('连接操作失败：'+error.message,true);}
-    finally {$$('[data-connection="'+kind+'"][data-key="token"]').forEach(input=>input.value='');}
   }
   async function reconcilePublication(abort=false) {
     try {
