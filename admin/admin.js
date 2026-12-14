@@ -32,14 +32,15 @@
     English:'English',Español:'Español',
   };
   const cleanObject = value => JSON.parse(JSON.stringify(value, (key, item) => key === 'github' || key === 'token' ? undefined : item));
-  const state = {config:copy(originConfig), locales:{en:copy(originLocales.en),es:copy(originLocales.es)}, language:'en', view:'dashboard', filter:'all', query:'', page:1, dirty:false, saved:null};
+  const state = {config:copy(originConfig), locales:{en:copy(originLocales.en),es:copy(originLocales.es)}, baseline:window.PUBLICATION_BASELINE, language:'en', view:'dashboard', filter:'all', query:'', page:1, dirty:false, saved:null};
   const model = window.ConfigEditorModel.create({config:originConfig,locales:originLocales});
-  const publisher = window.GitHubPublisher.create({fetchImpl: window.fetch.bind(window)});
+  const publisher = window.ServerPublisher.create({fetchImpl: window.fetch.bind(window)});
+  let serverConfig = {revision:null,github:null,cloudflare:null,activeOperation:null}, configError='正在读取服务端连接';
   const deploymentStatus = window.DeploymentStatus.create();
   const uploads = window.MediaUploads.create();
   const mediaEditor = window.MediaEditor.create({state, uploads, safe, imageUrl, dirty, toast, modal, closeModal, validateSnapshot, render, pageHead});
   const titles = {dashboard:'总览',products:'商品与分类',home:'首页内容',content:'双语文案',media:'媒体与画廊',settings:'站点设置',publish:'导出与发布'};
-  const DRAFT = 'atohome-admin-draft-v2', GITHUB = window.AccessSession.GITHUB_SETTINGS_KEY;
+  const DRAFT = 'atohome-admin-draft-v2';
   let toastTimer, publishing=false, modalTrigger, modalRequest=null, leaving=false, loggingOut=false, pendingPublication=null;
   function toast(message, error = false) { const el=$('#toast');el.textContent=message;el.className='toast is-visible'+(error?' toast-error':'');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.className='toast',3600); }
   function setPath(object,path,value) { const parts=path.split('.'),last=parts.pop();if(parts.concat(last).some(key=>['__proto__','prototype','constructor'].includes(key)))throw new Error('不支持的字段路径');let parent=object;for(const key of parts){if(!parent[key]||typeof parent[key]!=='object')parent[key]={};parent=parent[key]}parent[last]=value; }
@@ -52,15 +53,17 @@
   function category(id,lang=state.language) { return state.locales[lang]?.categories?.[id]||id; }
   function product(id) { return state.config.products.find(item=>item.id===id); }
   function featured() { return (state.config.featuredProducts||[]).map(product).filter(Boolean); }
-  function remember() { try { const saved=new Date().toISOString();localStorage.setItem(DRAFT,JSON.stringify({config:state.config,locales:state.locales,saved,dirty:state.dirty}));state.saved=saved;return true; } catch { toast('本地存储不可用，请立即下载备份。',true);return false; } }
+  function remember() { try { const saved=new Date().toISOString();localStorage.setItem(DRAFT,JSON.stringify({config:state.config,locales:state.locales,baseline:state.baseline,saved,dirty:state.dirty}));state.saved=saved;return true; } catch { toast('本地存储不可用，请立即下载备份。',true);return false; } }
   function dirty(message='尚有未发布的草稿') { state.dirty=true;const saved=remember();const el=$('#draft-state');if(el){el.classList.add('is-dirty');el.querySelector('span:last-child').textContent=message}$('#nav-draft-dot').hidden=false;$('#sidebar-save-time').textContent=saved?'已自动保存在此浏览器':'保存失败，请下载备份'; }
   function clean() { state.dirty=false;$('#draft-state').classList.remove('is-dirty');$('#draft-state').querySelector('span:last-child').textContent='已同步';$('#nav-draft-dot').hidden=true; }
-  function load() { try {const raw=localStorage.getItem(DRAFT);if(!raw)return;const d=JSON.parse(raw);if(!model.canRestore(d)){toast('本机草稿结构无效，原草稿保留。请在专家工具中下载恢复后修正。',true);return}state.config=d.config;state.locales=d.locales;state.saved=d.saved;state.dirty=d.dirty!==false;if(state.dirty)toast('已恢复本机保存的未发布修改。')}catch{toast('本机草稿无法读取，未删除原始数据。',true)} }
-  function tokenSettings() { try{return JSON.parse(localStorage.getItem(GITHUB)||'{}')}catch{return {}} }
-  function saveToken(settings) { try{localStorage.setItem(GITHUB,JSON.stringify(settings));return true}catch{toast('浏览器无法保存 GitHub 设置。',true);return false} }
+  function load() { try {const raw=localStorage.getItem(DRAFT);if(!raw)return;const d=JSON.parse(raw);if(!model.canRestore(d)){toast('本机草稿结构无效，原草稿保留。请在专家工具中下载恢复后修正。',true);return}if(d.dirty===false)return;state.config=d.config;state.locales=d.locales;state.baseline=typeof d.baseline==='string'?d.baseline:null;state.saved=d.saved;state.dirty=true;toast('已恢复本机保存的未发布修改。')}catch{toast('本机草稿无法读取，未删除原始数据。',true)} }
+  function tokenSettings() {return {...(serverConfig.github||{}),revision:serverConfig.revision};}
+  async function refreshConnection() {
+    try {serverConfig=await publisher.request('config');configError='';}
+    catch(error){configError=error.message;}
+  }
   function download(name,text,type='text/javascript') {const url=URL.createObjectURL(new Blob([text],{type:type+';charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
-  function source(name) {if(name==='site.config.js')return "'use strict';\n\nwindow.SITE_CONFIG = "+stringify(state.config)+";\n\nwindow.SITE_CONFIG.inquiry.endpoint = window.SITE_CONFIG.newsletter.endpoint;\n";const lang=name==='locales/en.js'?'en':'es';return lang==='en'?"'use strict';\n\nwindow.SITE_LOCALES = { en: "+stringify(state.locales.en)+" };\n":"'use strict';\n\nwindow.SITE_LOCALES.es = "+stringify(state.locales.es)+";\n"}
-  function files() {return [['site.config.js',source('site.config.js')],['locales/en.js',source('locales/en.js')],['locales/es.js',source('locales/es.js')]]}
+  function files() {return window.PublicationContent.files(state);}
   async function exportAll() {
     if(mediaEditor.busy()||!validateSnapshot())return;
     const entries=files(),media=copy(state.config.media);
@@ -72,7 +75,7 @@
   }
   async function backup() {
     try{
-      const snapshot=copy({config:state.config,locales:state.locales});
+      const snapshot=copy({config:state.config,locales:state.locales,baseline:state.baseline});
       snapshot.uploads=await uploads.backup(snapshot.config.media);
       download('atohome-content-backup.json',stringify(cleanObject(snapshot)),'application/json');
       return true;
@@ -184,20 +187,43 @@
   function renderMedia() { mediaEditor.render(); }
 
   function renderSettings() {
-    const config=state.config,gh=tokenSettings(),hasToken=Boolean(gh.owner&&gh.repo&&gh.branch&&gh.token);
+    const config=state.config;
     $('#view-settings').innerHTML=pageHead('SITE CONFIGURATION','站点设置','品牌、语言、货币、表单连接和 GitHub 自动部署。',action('publish','发布设置',true))+
     '<div class="settings-grid"><section class="form-section"><div class="form-section-header"><div><h2>站点和货币</h2><p>设置 storefront 的品牌标识、默认语言和金额格式。</p></div></div><div class="form-grid"><div class="field"><label>品牌名称</label><input data-setting="brand.name" value="'+safe(config.brand.name)+'"></div><div class="field"><label>默认语言</label><select data-setting="defaultLanguage"><option value="en" '+(config.defaultLanguage==='en'?'selected':'')+'>English</option><option value="es" '+(config.defaultLanguage==='es'?'selected':'')+'>Español</option></select></div><div class="field"><label>币种</label><input data-setting="format.currency" value="'+safe(config.format.currency)+'"></div><div class="field"><label>Newsletter 联系邮箱</label><input data-setting="newsletter.contactEmail" value="'+safe(config.newsletter.contactEmail)+'"></div><div class="field"><label>English 地区格式</label><input data-setting="locale.en.format.locale" value="'+safe(state.locales.en.format.locale)+'"></div><div class="field"><label>Español 地区格式</label><input data-setting="locale.es.format.locale" value="'+safe(state.locales.es.format.locale)+'"></div></div></section>'+
     '<section class="form-section"><div class="form-section-header"><div><h2>订阅和询盘服务</h2><p>页面表单与现有 Google Apps Script 连接。</p></div></div><div class="form-grid"><div class="field full"><label>Newsletter endpoint</label><input data-setting="newsletter.endpoint" value="'+safe(config.newsletter.endpoint)+'"></div><div class="field"><label>Newsletter timeout (ms)</label><input type="number" data-setting="newsletter.timeoutMs" value="'+safe(config.newsletter.timeoutMs)+'"></div><div class="field"><label>Inquiry timeout (ms)</label><input type="number" data-setting="inquiry.timeoutMs" value="'+safe(config.inquiry.timeoutMs)+'"></div><div class="field full"><label>Inquiry endpoint <span class="field-help">当前部署共享 Newsletter endpoint。</span></label><input value="'+safe(config.newsletter.endpoint)+'" readonly disabled></div></div></section></div>'+
-    '<section class="form-section"><div class="form-section-header"><div><h2>GitHub 仓库连接</h2><p>GitHub Token 只存于这台设备的浏览器本地，不进入下载文件或 storefront 配置。</p></div><span class="status-pill '+(hasToken?'':'neutral')+'">'+(hasToken?'<i class="status-dot"></i>已连接':'未连接')+'</span></div><div class="form-grid"><div class="field"><label>GitHub owner</label><input data-gh="owner" value="'+safe(gh.owner||'')+'" placeholder="github username or organization"></div><div class="field"><label>仓库名称</label><input data-gh="repo" value="'+safe(gh.repo||'')+'" placeholder="atohome"></div><div class="field"><label>部署分支</label><input data-gh="branch" value="'+safe(gh.branch||'main')+'"></div><div class="field"><label>Fine-grained personal access token</label><input type="password" autocomplete="off" data-gh="token" value="'+safe(gh.token||'')+'" placeholder="Contents Read and write"></div></div><div class="heading-actions" style="margin-top:11px;justify-content:flex-start"><button class="button button-secondary button-small" data-action="test-gh">测试仓库连接</button><button class="button button-primary button-small" data-action="save-gh">保存本机连接</button></div><div class="warning"><span>!</span><div><strong>授权建议：</strong>创建 Fine-grained token，只选目标仓库，授予 Contents Read and write。后台会显示匹配 commit SHA 的 Cloudflare 部署状态；状态接口不可用时再到 Cloudflare 控制台核查。</div></div></section>';
+    connectionSection('cloudflare')+connectionSection('github');
+  }
+  function connectionSection(kind) {
+    const saved=serverConfig[kind],github=kind==='github';
+    const fields=github?[['owner','GitHub owner'],['repo','仓库名称'],['branch','生产分支']]:[['accountId','Cloudflare Account ID'],['project','Pages 项目名']];
+    const note=github?'仅授权目标仓库。测试不创建提交，也无法验证分支保护是否允许写入。':'先保存 Pages 只读连接，用于核对正式域名、仓库和生产分支。';
+    const audit=saved?.updatedAt?' · 管理员 '+saved.updatedBy+' · '+new Date(saved.updatedAt).toLocaleString('zh-CN'):'';
+    const status=configError||('修订号 '+serverConfig.revision+audit);
+    const inputs=fields.map(([key,label])=>`<div class="field"><label for="connection-${kind}-${key}">${label}</label><input id="connection-${kind}-${key}" data-connection="${kind}" data-key="${key}" value="${safe(saved?.[key]||'')}" autocomplete="off" spellcheck="false"></div>`).join('');
+    return `<section class="form-section connection-card">
+      <div class="form-section-header"><div><h2>${github?'GitHub 仓库连接':'Cloudflare 部署查询'}</h2><p>${note}</p></div>
+        <span class="status-pill ${saved?'':'neutral'}">${configError?'状态未知':saved?'已配置':'未连接'}</span></div>
+      <div class="form-grid">${inputs}<div class="field">
+        <label for="connection-${kind}-token">${github?'Fine-grained PAT':'只读 API Token'}</label>
+        <input id="connection-${kind}-token" data-connection="${kind}" data-key="token" type="password" autocomplete="new-password" placeholder="${saved?'留空保留，填写新值更换':'输入凭据'}"></div></div>
+      <div class="connection-footer"><div class="heading-actions">
+        <button class="button button-secondary button-small" data-action="connection-test" data-kind="${kind}">测试连接</button>
+        <button class="button button-primary button-small" data-action="connection-save" data-kind="${kind}">${saved?'保存更改':'保存连接'}</button>
+        <button class="button button-secondary button-small" data-action="connection-disconnect" data-kind="${kind}" ${saved?'':'disabled'}>断开连接</button>
+        <button class="button button-secondary button-small" data-action="connection-refresh">刷新状态</button>
+      </div><small>${safe(status)}</small></div></section>`;
   }
 
   function renderPublish() {
-    const gh=tokenSettings(),ready=Boolean(gh.owner&&gh.repo&&gh.branch&&gh.token);
-    $('#view-publish').innerHTML=pageHead('CLOUDFLARE PAGES · SITE PUBLISHING','站点发布','提交后在后台跟踪对应生产部署状态。',ready?'<button class="button button-secondary" data-action="export">下载发布包</button><button class="button button-primary" data-action="commit">提交到 GitHub</button>':'<button class="button button-primary" data-action="view" data-view="settings">先连接 GitHub</button>')+
-    '<div class="publish-grid"><article class="export-card"><h2>配置与上传素材</h2><p>下载 ZIP 发布包，已包含上传的素材与图片适配信息，解压到仓库后即可提交。</p><div class="file-list"><div><span>商品、图像、服务</span><code>site.config.js</code></div><div><span>英文文案</span><code>locales/en.js</code></div><div><span>西班牙文案</span><code>locales/es.js</code></div></div><button class="button button-secondary button-small" data-action="export">下载发布包</button></article><article class="export-card"><h2>本机草稿备份</h2><p>JSON 备份包含草稿和上传素材，可用于跨设备迁移。</p><div class="file-list"><div><span>草稿状态</span><code>'+(state.dirty?'待提交':'与初始配置相同')+'</code></div><div><span>最近保存</span><code>'+safe(state.saved?new Date(state.saved).toLocaleTimeString():'—')+'</code></div><div><span>下载内容</span><code>不含 GitHub Token</code></div></div><button class="button button-secondary button-small" data-action="backup">下载 JSON 备份</button></article><article class="export-card"><h2>发布仓库</h2><p>'+(ready?'配置和素材通过一次提交写入目标仓库。':'尚未连接目标仓库。')+'</p><div class="file-list"><div><span>目标</span><code>'+safe(ready?gh.owner+'/'+gh.repo:'未连接')+'</code></div><div><span>Branch</span><code>'+safe(ready?gh.branch:'—')+'</code></div><div><span>部署平台</span><code>Cloudflare Pages</code></div></div><button class="button button-secondary button-small" data-action="view" data-view="settings">'+(ready?'检查连接设置':'添加 GitHub token')+'</button></article></div>'+
-    '<section class="form-section"><div class="form-section-header"><div><h2>提交配置</h2><p>配置、上传素材和图片适配信息通过一次提交一起发布；commit message 将按实际改动自动生成。</p></div></div><div class="warning"><span>!</span><div><strong>部署边界：</strong>提交包含三份配置及本次引用的上传素材、响应式图片和图片适配信息。Token 不会写入提交。</div></div><div class="heading-actions" style="justify-content:flex-start;margin-top:12px"><button class="button button-secondary" data-action="export">先下载文件</button><button class="button button-primary" data-action="commit" '+(ready?'':'disabled')+'>提交到 GitHub</button><button class="button button-secondary" data-action="reset">恢复初始配置</button></div></section>'+
+    const gh=tokenSettings(),connected=Boolean(!configError&&gh.owner&&gh.repo&&gh.branch&&serverConfig.cloudflare),ready=connected&&Boolean(state.baseline);
+    $('#view-publish').innerHTML=pageHead('CLOUDFLARE PAGES · SITE PUBLISHING','站点发布','提交后在后台跟踪对应生产部署状态。',ready?'<button class="button button-secondary" data-action="export">下载发布包</button><button class="button button-primary" data-action="commit">提交到 GitHub</button>':'<button class="button button-primary" data-action="view" data-view="settings">检查部署连接</button>')+
+    '<div class="publish-grid"><article class="export-card"><h2>配置与上传素材</h2><p>下载 ZIP 发布包，已包含上传的素材与图片适配信息，解压到仓库后即可提交。</p><div class="file-list"><div><span>商品、图像、服务</span><code>site.config.js</code></div><div><span>英文文案</span><code>locales/en.js</code></div><div><span>西班牙文案</span><code>locales/es.js</code></div></div><button class="button button-secondary button-small" data-action="export">下载发布包</button></article><article class="export-card"><h2>本机草稿备份</h2><p>JSON 备份包含草稿和上传素材，可用于跨设备迁移。</p><div class="file-list"><div><span>草稿状态</span><code>'+(state.dirty?'待提交':'与初始配置相同')+'</code></div><div><span>最近保存</span><code>'+safe(state.saved?new Date(state.saved).toLocaleTimeString():'—')+'</code></div><div><span>下载内容</span><code>不含 GitHub Token</code></div></div><button class="button button-secondary button-small" data-action="backup">下载 JSON 备份</button></article><article class="export-card"><h2>发布仓库</h2><p>'+(connected?'配置和素材通过一次提交写入目标仓库。':'请检查 GitHub 与 Cloudflare 连接。')+'</p><div class="file-list"><div><span>目标</span><code>'+safe(gh.owner?gh.owner+'/'+gh.repo:'未连接')+'</code></div><div><span>Branch</span><code>'+safe(gh.branch?gh.branch:'—')+'</code></div><div><span>部署平台</span><code>Cloudflare Pages</code></div></div><button class="button button-secondary button-small" data-action="view" data-view="settings">检查连接设置</button></article></div>'+
+    '<section class="form-section"><div class="form-section-header"><div><h2>提交配置</h2><p>配置、上传素材和图片适配信息通过一次提交一起发布；commit message 将按实际改动自动生成。</p></div></div><div class="warning"><span>!</span><div><strong>部署边界：</strong>提交包含三份配置及本次引用的上传素材、响应式图片和图片适配信息。Pages 单文件上限为 25 MiB。</div></div><div class="heading-actions" style="justify-content:flex-start;margin-top:12px"><button class="button button-secondary" data-action="export">先下载文件</button><button class="button button-primary" data-action="commit" '+(ready?'':'disabled')+'>提交到 GitHub</button><button class="button button-secondary" data-action="reset">恢复初始配置</button></div></section>'+
     '<section class="form-section"><div class="form-section-header"><div><h2>Cloudflare Pages 部署</h2><p>状态仅对应最近一次提交的 commit SHA。</p></div><button class="button button-secondary button-small" data-action="retry-deployment">重新查询</button></div><div id="deployment-status" class="deployment-status" aria-live="polite"><div class="deployment-status-copy"><span class="status-pill neutral" data-deployment-label>尚无提交记录</span><p data-deployment-message>提交配置后，部署进展会显示在这里。</p><small data-deployment-detail></small></div><a class="button button-secondary button-small" data-deployment-link hidden target="_blank" rel="noopener noreferrer">打开部署</a></div></section>'+
     '<section class="form-section"><div class="form-section-header"><div><h2>发布流程</h2><p>本地草稿保存在当前浏览器；生产部署由 Cloudflare Pages 负责。</p></div></div><div class="publish-steps"><article class="publish-step"><b>01</b><strong>编辑并自动保存</strong><p>所有可配置文案和数据保存在本地浏览器草稿。</p></article><article class="publish-step"><b>02</b><strong>建立单个 Git commit</strong><p>配置和上传素材一起写入目标分支。</p></article><article class="publish-step"><b>03</b><strong>跟踪生产部署</strong><p>后台按提交 SHA 查询 Cloudflare Pages，GitHub 提交成功不代表部署已完成。</p></article></div></section>'+expertTools();
+    const status=document.createElement('section');status.className='form-section';
+    status.innerHTML='<h2>发布操作核对</h2><p id="publication-result" aria-live="polite">'+safe(serverConfig.activeOperation?'待核对操作 '+serverConfig.activeOperation:state.baseline?'草稿基线 '+state.baseline:'草稿缺少生产基线，发布已阻止。请备份后从最新生产版本恢复编辑。')+'</p><div class="heading-actions"><button class="button button-secondary" data-action="reconcile-publication">核对原操作</button><button class="button button-secondary" data-action="abort-publication">取消未提交操作</button></div>';
+    $('#view-publish').append(status);
     renderDeploymentStatus();
   }
 
@@ -241,6 +267,7 @@
   }
 
   function render(name=state.view) {
+    if(state.view==='settings'&&name!=='settings') $$('[data-connection][data-key="token"]').forEach(input=>input.value='');
     state.view=name;$$('.view').forEach(el=>el.classList.remove('is-visible'));$('#view-'+name)?.classList.add('is-visible');$$('.nav-item').forEach(el=>{const active=el.dataset.view===name;el.classList.toggle('is-active',active);if(active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});$('#breadcrumb-current').textContent=titles[name]||name;
     ({dashboard:renderDashboard,products:renderProducts,home:renderHome,content:renderContent,media:renderMedia,settings:renderSettings,publish:renderPublish}[name]||renderDashboard)();
     $('#nav-product-count').textContent=state.config.products.length;
@@ -378,8 +405,37 @@
     state.config.featuredProducts=readIds(value);dirty();render('home');toast('首页推荐已保存到本地草稿。');
   }
 
-  function ghFromForm() {const settings=tokenSettings();$$('[data-gh]').forEach(input=>settings[input.dataset.gh]=input.value.trim());return settings}
-  async function testGithub() {const settings=ghFromForm();if(!settings.owner||!settings.repo||!settings.branch||!settings.token)return toast('owner、repo、branch 和 token 都要填写。',true);toast('正在检查 GitHub 仓库连接…');try{const repo=await publisher.getRepository(settings);if(!saveToken(settings))return;toast('连接成功：'+repo.fullName+' · 当前仓库分支 '+(repo.defaultBranch||settings.branch));render('settings')}catch(error){toast('连接失败：'+error.message.slice(0,120),true)}}
+  async function connectionAction(kind,action) {
+    if(publishing)return;
+    if(action==='disconnect'&&!await requestModal({title:'断开连接？',description:'断开将影响全部管理员。服务端会删除此连接和凭据，已有草稿会保留。',confirmLabel:'断开连接',danger:true}))return;
+    const value={};$$('[data-connection="'+kind+'"]').forEach(input=>value[input.dataset.key]=input.value.trim());
+    try {
+      const response=await publisher.request('config/'+kind+(action==='test'?'/test':''),action==='test'?'POST':action==='disconnect'?'DELETE':'PUT',{revision:serverConfig.revision,...(action==='disconnect'?{}:{value})});
+
+      if(action!=='test'){serverConfig=response;configError='';if(state.view==='settings')renderSettings();}
+      toast(action==='test'?'连接测试通过，未保存。请重新输入新凭据后保存。':action==='disconnect'?'连接已断开。':'服务端连接已保存。');
+    } catch(error){toast('连接操作失败：'+error.message,true);}
+    finally {$$('[data-connection="'+kind+'"][data-key="token"]').forEach(input=>input.value='');}
+  }
+  async function reconcilePublication(abort=false) {
+    try {
+      const pending=publisher.pending(),id=pending?.id||serverConfig.activeOperation;
+      if(!id)return toast('没有待核对操作。');
+      if(abort){
+        if(!await requestModal({title:'取消未提交操作？',description:'全站共享的上传进度将被取消，本机草稿保留。',confirmLabel:'确认取消',danger:true}))return;
+        await publisher.abort(id);await refreshConnection();render('publish');return toast('未提交操作已取消。');}
+      const result=await publisher.reconcile(id);
+      if(result.state==='success'){
+        deploymentStatus.start(result.sha);
+        if(pending&&state.baseline===pending.baseline){
+          const entries=[...files(),...await window.MediaUploads.publication(state.config.media,uploads.records(),window.ATOHOME_IMAGE_DATA,Object.values(originConfig.media))];
+          if(await publisher.matches(entries,pending.files)){state.baseline=result.sha;clean();remember();}
+        }
+      }
+      await refreshConnection();render('publish');
+      $('#publication-result').textContent='操作 '+id+'：'+result.state+(result.sha?' · '+result.sha:'');
+    }catch(error){toast('核对失败：'+error.message,true);}
+  }
   function commitReviewModal() {
     if(!pendingPublication)return;
     const {preview}=pendingPublication;
@@ -394,7 +450,8 @@
   function commit() {
     if(publishing||mediaEditor.busy()||!validateSnapshot())return;
     const settings=tokenSettings();
-    if(!settings.owner||!settings.repo||!settings.branch||!settings.token)return toast('先在站点设置中连接 GitHub。',true);
+    if(configError||!settings.owner||!serverConfig.cloudflare)return toast('请先在站点设置中连接 Cloudflare 与 GitHub。',true);
+    if(!state.baseline)return toast('草稿缺少生产基线，请先备份，再从最新生产版本恢复编辑。',true);
     const activeUploads=window.MediaUploads.referencedRecords(state.config.media,uploads.records());
     const preview=window.PublishPreview.create({originalConfig:originConfig,config:state.config,originalLocales:originLocales,locales:state.locales,mediaCount:activeUploads.length});
     pendingPublication={settings,preview};
@@ -407,22 +464,29 @@
     pendingPublication=null;
     closeModal();
     const {settings,preview}=pending;
-    const configEntries=files(), media=copy(state.config.media);publishing=true;toast('正在准备素材并创建 GitHub 提交…');
+    const snapshot=copy({config:state.config,locales:state.locales});
+    const configEntries=window.PublicationContent.files(snapshot), media=snapshot.config.media, baseline=state.baseline;
+    publishing=true;toast('正在准备素材并创建 GitHub 提交…');
     try{
-      const entries=[...configEntries,...await window.MediaUploads.publication(media,uploads.records(),window.ATOHOME_IMAGE_DATA,Object.values(originConfig.media))];
-      const result=await publisher.commit(settings,preview.message,entries);
+      const entries=[...configEntries,...await window.MediaUploads.publication(media,uploads.records(),window.ATOHOME_IMAGE_DATA,Object.values(originConfig.media),snapshot.images={})];
+      const result=await publisher.commit(settings,preview.message,entries,baseline,snapshot);
+      state.baseline=result.sha;
       deploymentStatus.start(result.sha);
       const unchanged=JSON.stringify(configEntries)===JSON.stringify(files());
       if(unchanged)clean();
       remember();render('publish');
       toast(unchanged?'GitHub 提交成功，正在查询 Cloudflare 部署。':'GitHub 提交成功；提交期间的新修改仍保留在草稿，正在查询 Cloudflare 部署。');
-    }catch(error){toast('提交失败：'+error.message.slice(0,160),true)}
+    }catch(error){
+      await refreshConnection();
+      if(state.view==='publish')renderPublish();
+      toast('发布未确认。'+error.message.slice(0,160),true);
+    }
     finally{publishing=false}
   }
   async function logout() {
     if(loggingOut)return;
     if(publishing||mediaEditor.busy())return toast('请等待当前发布或素材处理完成后退出。',true);
-    if(!await requestModal({title:'退出后台？',description:'退出后会清除本机 GitHub 连接，草稿和上传素材仍保留在此设备。',confirmLabel:'退出后台'}))return;
+    if(!await requestModal({title:'退出后台？',description:'草稿和上传素材仍保留在此设备。',confirmLabel:'退出后台'}))return;
     if(!remember()&&!await requestModal({title:'草稿尚未保存',description:'继续退出可能丢失尚未保存的修改。建议取消并先下载备份。',confirmLabel:'仍然退出',danger:true}))return;
     const navigate=url=>{leaving=true;window.location.assign(url)};
     loggingOut=true;
@@ -435,9 +499,9 @@
     catch{toast('退出失败，未能确认后台会话已结束。请检查网络后重试。',true)}
     finally{loggingOut=false}
   }
-  async function reset() {if(!await requestModal({title:'恢复初始配置？',description:'当前本机草稿会被放弃，并恢复为仓库中的初始配置。此操作无法撤销。',confirmLabel:'恢复初始配置',danger:true}))return;localStorage.removeItem(DRAFT);state.config=copy(originConfig);state.locales={en:copy(originLocales.en),es:copy(originLocales.es)};clean();render(state.view);toast('已恢复初始配置。')}
+  async function reset() {if(!await requestModal({title:'恢复初始配置？',description:'当前本机草稿会被放弃，并恢复为当前页面版本的初始配置。此操作无法撤销。',confirmLabel:'恢复初始配置',danger:true}))return;localStorage.removeItem(DRAFT);state.config=copy(originConfig);state.locales={en:copy(originLocales.en),es:copy(originLocales.es)};state.baseline=window.PUBLICATION_BASELINE;clean();render(state.view);toast('已恢复初始配置。')}
   function expertTools() {
-    return '<details class="expert-tools json-card"><summary>专家工具 · JSON 备份与导入</summary><p>导入会先校验完整内容，再下载当前草稿备份。失败时保留现有草稿。</p><div class="heading-actions"><button class="button button-secondary" data-action="backup">下载当前备份</button><button class="button button-secondary" data-action="recover-draft">下载浏览器原始草稿</button><button class="button button-secondary" data-action="import-backup">选择 JSON 备份</button></div><div class="field"><label for="expert-json">完整备份对象（config、locales.en、locales.es）</label><textarea class="code-editor" id="expert-json">'+safe(stringify(cleanObject({config:state.config,locales:state.locales})))+'</textarea></div><button class="button button-secondary" data-action="apply-backup">校验、备份并应用</button></details>';
+    return '<details class="expert-tools json-card"><summary>专家工具 · JSON 备份与导入</summary><p>导入会先校验完整内容，再下载当前草稿备份。失败时保留现有草稿。</p><div class="heading-actions"><button class="button button-secondary" data-action="backup">下载当前备份</button><button class="button button-secondary" data-action="recover-draft">下载浏览器原始草稿</button><button class="button button-secondary" data-action="import-backup">选择 JSON 备份</button></div><div class="field"><label for="expert-json">完整备份对象（config、locales.en、locales.es）</label><textarea class="code-editor" id="expert-json">'+safe(stringify(cleanObject({config:state.config,locales:state.locales,baseline:state.baseline})))+'</textarea></div><button class="button button-secondary" data-action="apply-backup">校验、备份并应用</button></details>';
   }
   async function applyBackup(text) {
     let candidate;
@@ -448,7 +512,7 @@
       const mapping=await uploads.restore(candidate.uploads||[]);
       for(const [key,path] of Object.entries(candidate.config.media))if(mapping.has(path))candidate.config.media[key]=mapping.get(path);
       await window.MediaUploads.publication(candidate.config.media,uploads.records(),window.ATOHOME_IMAGE_DATA,Object.values(originConfig.media));
-      state.config=candidate.config;state.locales=candidate.locales;dirty('已导入本地备份');render(state.view);toast('校验通过；已备份原草稿并导入。');
+      state.config=candidate.config;state.locales=candidate.locales;state.baseline=typeof candidate.baseline==='string'?candidate.baseline:null;dirty('已导入本地备份');render(state.view);toast('校验通过；已备份原草稿并导入。');
     }catch(error){toast('导入失败，当前草稿未改动：'+error.message,true)}
   }
   function importBackup(file) {
@@ -500,13 +564,18 @@
     else if(action==='backup')backup();
     else if(action==='export')exportAll();
     else if(action==='reset')reset();
-    else if(action==='test-gh')testGithub();
+    else if(action==='connection-test')connectionAction(el.dataset.kind,'test');
+    else if(action==='connection-save')connectionAction(el.dataset.kind,'save');
+    else if(action==='connection-disconnect')connectionAction(el.dataset.kind,'disconnect');
+    else if(action==='connection-refresh')refreshConnection().then(()=>render('settings'));
+    else if(action==='reconcile-publication')reconcilePublication();
+    else if(action==='abort-publication')reconcilePublication(true);
     else if(action==='retry-deployment')deploymentStatus.retry();
-    else if(action==='save-gh'){if(saveToken(ghFromForm())){toast('GitHub 设置已保存到当前浏览器。');render('settings')}}
     else if(action==='commit')commit();
     else if(action==='logout')logout();
   }
   async function init() {
+    try{localStorage.removeItem(window.AccessSession.GITHUB_SETTINGS_KEY);}catch{toast('旧本机凭据清理失败，请清理此站点的浏览器数据。',true);}
     load();
     try{await uploads.init()}catch(error){toast(error.message,true)}
     deploymentStatus.subscribe(renderDeploymentStatus);
@@ -521,6 +590,8 @@
     window.addEventListener('beforeunload',event=>{if(state.dirty&&!leaving){event.preventDefault();event.returnValue=''}});
     if(state.dirty)dirty();
     render('dashboard');
+    await refreshConnection();
+    if(['settings','publish'].includes(state.view))render();
     deploymentStatus.restore();
   }
   init();

@@ -1,10 +1,10 @@
 'use strict';
 
 ((root, factory) => {
-  const api = factory();
+  const api = factory(typeof module === 'object' && module.exports ? require('./publication-content.js') : root.PublicationContent);
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.MediaUploads = api;
-})(typeof window === 'object' ? window : globalThis, () => {
+})(typeof window === 'object' ? window : globalThis, content => {
   const imageTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
   const videoTypes = new Set(['video/mp4', 'video/webm']);
 
@@ -141,20 +141,20 @@
     return records.filter(record => paths.has(record.path) || paths.has(record.poster));
   }
 
-  async function publication(media, records, originalMetadata, knownPaths = []) {
+  async function publication(media, records, originalMetadata, knownPaths = [], additions = {}) {
     const paths = new Set(Object.values(media)), known = new Set(knownPaths);
     for (const path of paths) {
       if (path.startsWith('assets/uploads/') && !known.has(path) && !records.some(record => record.files.some(file => file.path === path))) {
         throw new Error('有上传素材在此浏览器中缺失，请重新选择文件后再发布。');
       }
     }
-    const active = referencedRecords(media, records);
-    const entries = new Map(), metadata = {...originalMetadata};
+    const active = referencedRecords(media, records).filter(record => !known.has(record.path) && !known.has(record.poster));
+    const entries = new Map();
     for (const record of active) {
-      Object.assign(metadata, record.metadata);
+      Object.assign(additions, record.metadata);
       for (const file of record.files) entries.set(file.path, new Uint8Array(await file.blob.arrayBuffer()));
     }
-    if (active.length) entries.set('image-data.js', "'use strict';\n((root, data) => {\n  if (typeof module === 'object' && module.exports) module.exports = data;\n  else root.ATOHOME_IMAGE_DATA = data;\n})(typeof window === 'undefined' ? globalThis : window, " + JSON.stringify(metadata, null, 2) + ');\n');
+    if (active.length) entries.set('image-data.js', content.imageIndex({...originalMetadata,...additions}));
     return [...entries];
   }
 

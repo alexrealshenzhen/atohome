@@ -23,7 +23,7 @@ test('ships the admin and all local page dependencies without exposing internal 
     assert.ok(file.startsWith(output + path.sep), url + ' must stay in the deployment');
     assert.ok(fs.existsSync(file), url + ' must resolve in the built admin');
   }
-  for (const file of ['admin/README.md', 'content', 'tests', 'docs', 'functions', 'api', 'vercel.json', '.git', '.dev.vars', 'node_modules', 'package.json', 'package-lock.json']) {
+  for (const file of ['admin/README.md', 'admin/github-publisher.js', 'migrations', 'wrangler.json', 'content', 'tests', 'docs', 'functions', 'api', 'vercel.json', '.git', '.dev.vars', 'node_modules', 'package.json', 'package-lock.json']) {
     assert.equal(fs.existsSync(path.join(output, file)), false, file + ' must not be a public static asset');
   }
 });

@@ -10,7 +10,7 @@ before(async () => {
 
 test('anonymous assets, API and encoded admin paths are blocked before static routing', async () => {
   for (const path of ['/admin', '/admin/', '/admin/index.html', '/admin/admin.js?v=1', '/admin/site.config.js',
-    '/api/deployments', '/api/deployments/' + 'a'.repeat(40), '/%61dmin/', '//admin/', '/foo%2f..%2fadmin/',
+    '/api/admin/config', '/api/admin/publish', '/api%2fadmin/config', '/API/ADMIN/config', '/api/deployments', '/api/deployments/' + 'a'.repeat(40), '/%61dmin/', '//admin/', '/foo%2f..%2fadmin/',
     '/foo%5c..%5cadmin/', '/ADMIN/', '/api%2fdeployments/a', '/%61dmin%2fadmin.js']) {
     const {result, calls} = await invoke({path});
     assert.equal(result.status, 401, path);
@@ -57,7 +57,7 @@ test('aliases and previews cannot serve admin resources with a valid session', a
 test('real signed sessions unlock admin and deployment resources and prohibit caching', async () => {
   const config = sessions.configuration(env);
   const token = await sessions.signSession(config, '123');
-  for (const path of ['/admin/', '/admin/admin.js', '/api/deployments/' + 'a'.repeat(40)]) {
+  for (const path of ['/api/admin/config', '/api/admin/publish', '/admin/', '/admin/admin.js', '/api/deployments/' + 'a'.repeat(40)]) {
     const {result, calls} = await invoke({token, path});
     assert.equal(result.status, 200);
     assert.equal(calls, 1);

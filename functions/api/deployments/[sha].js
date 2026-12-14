@@ -1,3 +1,5 @@
+import {createStore, decrypt} from '../../_config-store.js';
+
 const API = 'https://api.cloudflare.com/client/v4';
 const PAGE_SIZE = 25;
 const MAX_PAGES = 4;
@@ -20,7 +22,14 @@ function deploymentUrl(value) {
   return null;
 }
 
-export function createHandler({fetchImpl = globalThis.fetch} = {}) {
+export async function loadCloudflare(env) {
+  const row = await createStore(env).config();
+  if (!row.cloudflare) return {};
+  const {accountId, project, secret} = row.cloudflare;
+  return {accountId, project, token: await decrypt(env, 'cloudflare', secret)};
+}
+
+export function createHandler({fetchImpl = globalThis.fetch, readConfig = loadCloudflare} = {}) {
   return async function deploymentStatusHandler({request, env, params}) {
     if (request.method !== 'GET') {
       return reply(405, {status: 'unavailable', message: '只支持 GET 请求。'}, 'private, no-store', {Allow: 'GET'});
@@ -31,11 +40,11 @@ export function createHandler({fetchImpl = globalThis.fetch} = {}) {
       return reply(400, {status: 'unavailable', message: '提交 SHA 格式无效。'});
     }
 
-    const token = env.CLOUDFLARE_API_TOKEN;
-    const accountId = env.CLOUDFLARE_ACCOUNT_ID;
-    const project = env.CLOUDFLARE_PAGES_PROJECT;
+    let token, accountId, project;
+    try {({token, accountId, project} = await readConfig(env));}
+    catch {return reply(503, {status: 'unavailable', message: '部署配置读取失败，请检查 D1 和加密密钥。'});}
     if (!token || !accountId || !project || typeof fetchImpl !== 'function') {
-      return reply(503, {status: 'unavailable', message: '部署状态服务尚未配置。'});
+      return reply(503, {status: 'unavailable', message: '部署状态查询未配置。'});
     }
 
     const endpoint = `${API}/accounts/${encodeURIComponent(accountId)}/pages/projects/${encodeURIComponent(project)}/deployments`;
@@ -45,7 +54,7 @@ export function createHandler({fetchImpl = globalThis.fetch} = {}) {
       for (let page = 1; page <= MAX_PAGES; page++) {
         const response = await fetchImpl(`${endpoint}?env=production&per_page=${PAGE_SIZE}&page=${page}`, {
           headers: {Authorization: `Bearer ${token}`, Accept: 'application/json'},
-          signal,
+          signal, redirect: 'error',
         });
         if (!response.ok) return reply(503, {status: 'unavailable', message: '暂时无法读取 Cloudflare 部署状态。'});
 

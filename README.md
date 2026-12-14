@@ -40,7 +40,7 @@ node --test tests/*.test.cjs
 - 输出目录：`_site`
 - 正式域名：`atohome.cn`，在 Cloudflare Pages 的 Custom domains 中维护
 
-GitHub Actions 仅做测试和构建检查。官网与内容后台由同一个 Cloudflare Pages 项目部署，后台入口为 `/admin/`。管理员通过 GitHub OAuth 登录，服务端核对固定账号 ID，并使用 HttpOnly cookie 维护最长 8 小时的会话；页面与 `/api/deployments/{sha}` 共用根级鉴权。该方案无需开通 Cloudflare Access 或填写其账单信息。未配置 OAuth 时拒绝后台访问。为防止编码路径绕过，`_routes.json` 将全部路径交给中间件，官网继续公开访问，但所有请求均计入 Functions 用量。注册与服务端配置见 [内容后台](admin/README.md)；生产登录须在配置及部署后单独验收。
+GitHub Actions 仅做测试和构建检查。官网与内容后台由同一个 Cloudflare Pages 项目部署，后台入口为 `/admin/`。管理员通过 GitHub OAuth、固定数字 ID 白名单和最长 8 小时的签名会话访问。一个 `ADMIN_DB` D1 绑定保存单站点仓库/分支、Cloudflare 查询配置和发布记录；PAT/Token 使用独立 `CONFIG_ENCRYPTION_KEY` 做 AES-GCM 加密，不返回浏览器。发布只经过同源 `/api/admin/*`，校验 revision 和草稿原始基线，逐文件二进制上传、单 commit、超时核对；保留按 SHA 查询部署状态。`_routes.json` 将全部路径交给根中间件，官网继续公开，所有请求计入 Functions 用量。部署迁移、密钥和生产验收边界见 [内容后台](admin/README.md)。
 
 构建自动生成双语页面、SEO 元数据、sitemap 和 404 页面；发布后检查未知地址返回 HTTP 404。`pages.dev` 测试域名设置 `noindex`。
 

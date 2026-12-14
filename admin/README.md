@@ -1,106 +1,96 @@
-# atohome Content Studio
+# Atohome Content Studio
 
-内容后台由静态编辑页面和 Cloudflare Pages Functions 组成，与官网由同一个 Cloudflare Pages 项目托管，入口为 `/admin/`。GitHub OAuth 验证身份，服务端固定账号 ID 白名单决定进入权限；中间件验证签名会话后才返回后台文件或部署状态。它读取站点现有的 site.config.js、locales/en.js 和 locales/es.js，编辑后可以：
+后台入口为 `/admin/`，与官网由同一个 Cloudflare Pages 项目托管。GitHub OAuth 仅验证身份；管理员固定数字 ID 白名单和签名会话决定访问权限。仓库发布使用独立 PAT，Cloudflare 部署查询使用独立只读 Token，两者只经同源 Pages Functions 使用，不返回浏览器。
 
-- 修改品牌、默认语言、货币、Newsletter / Inquiry 服务配置。
-- 新增、编辑和删除商品；维护分类、商品图片、价格、评分和英西双语名称、摘要、描述、规格、功能。
-- 调整首页推荐商品顺序；编辑固定的四个主视觉轮播的两种语言。
-- 直接上传图片、视频，按使用位置替换站点素材，通过缩略图维护工厂画廊。
-- 通过分组表单编辑页面文案、采购合作 FAQ、交互提示和信息弹窗。
-- 导出包含配置与素材的 ZIP 发布包，或包含上传素材的 JSON 草稿备份。
-- 通过 Git Data API 将配置、上传素材和图片适配信息写入一个 commit，由已连接此仓库的 Cloudflare Pages 构建部署。
+## 生产配置
 
-GitHub token 只存在当前浏览器的 localStorage，不会进入配置文件、备份或提交。建议使用 fine-grained token，仅授予目标仓库的 Contents Read and write 权限。`github-publisher.js` 通过注入的 `fetch` 处理 Git Data API 提交，不读取页面状态或本地存储；文本及二进制素材一起写入一个原子 commit，由 Cloudflare Pages 的 Git 集成触发部署。后台会通过同源 Pages Functions API 查询与该 commit SHA 完全匹配的 Cloudflare Pages 生产部署，并显示等待、构建中、成功或失败。Cloudflare API Token、Account ID 和 Pages 项目名只配置在 Pages 服务端环境中，不进入浏览器、备份或提交；状态接口未配置或不可用时，仍需在 Cloudflare 控制台核查。
+部署前由项目维护者在已有 Pages 项目完成以下设置。本次实现不创建数据库、不配置真实 Secret、不推送或部署。
 
-后台不自建密码和账号数据库；进入权限由服务端 GitHub ID 白名单管理，发布权限仍由独立 GitHub Token 管理。草稿保存在当前浏览器，跨设备协作使用 JSON 或 GitHub commit。
-
-## 后台授权配置
-
-当前使用 GitHub 登录，不需要启用 Cloudflare Access、填写其账单信息或注册额外身份服务。实际 Pages 请求仍受账号现有额度约束。部署前配置：
-
-1. 在 [GitHub OAuth Apps](https://github.com/settings/developers) 新建 OAuth App。名称可填 `Atohome Content Studio`，Homepage URL 为 `https://atohome.cn`，Authorization callback URL 必须为 `https://atohome.cn/admin/auth/callback`。OAuth App 创建必须由账号所有者在 GitHub 完成。
-2. 在 Pages Production 和 Preview 配置以下变量。所有环境都使用正式 `ADMIN_ORIGIN`；预览域名不开放后台。
-
-| 变量 | 类型及用途 |
+| 绑定或变量 | 类型与用途 |
 | --- | --- |
-| `ADMIN_ORIGIN` | Text，`https://atohome.cn`，不带路径 |
-| `GITHUB_OAUTH_CLIENT_ID` | OAuth App 的 Client ID |
-| `GITHUB_OAUTH_CLIENT_SECRET` | Secret，OAuth App 生成的 Client Secret，仅服务端使用 |
-| `ADMIN_SESSION_SECRET` | Secret，至少 32 字节加密随机数的 base64url 编码；轮换会令全部既有会话失效 |
-| `ADMIN_GITHUB_IDS` | Secret，逗号分隔的管理员固定数字 ID，由 GitHub `/users/{username}` 核验，不填写邮箱或可更名的 login |
+| `ADMIN_ORIGIN` | Text，正式 HTTPS origin，例如 `https://atohome.cn`，无尾斜线 |
+| `GITHUB_OAUTH_CLIENT_ID` | OAuth App Client ID |
+| `GITHUB_OAUTH_CLIENT_SECRET` | Secret，OAuth App Client Secret |
+| `ADMIN_GITHUB_IDS` | Secret，逗号分隔的管理员固定数字 ID，不使用可更名的 login |
+| `ADMIN_SESSION_SECRET` | Secret，至少 32 字节随机数的 base64url 编码；轮换使现有会话失效 |
+| `CONFIG_ENCRYPTION_KEY` | Secret，独立随机 32 字节、无填充 base64url 编码（43 字符）；不得复用会话密钥 |
+| `ADMIN_DB` | 一个 D1 绑定，保存单站点配置及发布操作记录 |
 
-3. 构建使用 `npm ci --ignore-scripts && node scripts/build-site.cjs`，输出 `_site`。Functions、包清单与 `node_modules/` 不复制到静态目录。
-4. 核对 Cache Rules，清理后台及状态接口已有缓存；成功与拒绝响应均应带 `Cache-Control: private, no-store` 和 `X-Robots-Tag: noindex, nofollow`。
-5. 配置并发布后，分别验证匿名、白名单及非白名单账号、过期会话、直接文件、编码路径和预览域名。白名单可登录；匿名不能读取后台文件与状态；官网继续公开。未配置时返回 503，不提供关闭校验的开关。
+OAuth App 的 callback 必须与正式 origin 一致，例如 `https://atohome.cn/admin/auth/callback`。登录使用 state 和 PKCE，不请求仓库写权限；OAuth Token 不持久化或返回浏览器。会话保持原有 HS256 校验和最长 8 小时有效期，Cookie 使用 `__Host-`、Secure、HttpOnly、SameSite=Lax、Path=/。
 
-登录入口 `/admin/auth/login` 生成随机 state 与 PKCE，回调服务端交换授权码并查询 GitHub 当前账号。登录不请求仓库 scope；GitHub OAuth Token 不返回浏览器、不保存到 localStorage。中间件用 `jose` 验证最多 8 小时的 HS256 会话，要求正确用途、签发方、接收方、账号 ID 和有效期；cookie 使用 `__Host-` 前缀、Secure、HttpOnly、SameSite=Lax 与 Path=/。
+为已有数据库绑定 `ADMIN_DB`，将 `migrations/` 配置为迁移目录，审核备份后由维护者应用 `0001_admin_config.sql`。下面的命令仅供部署阶段使用。先准备指向现有 D1 的本地 Wrangler 配置并复核目标数据库，不要直接使用占位值。
 
-### GitHub 登录诊断
+```bash
+npx wrangler d1 migrations apply ADMIN_DB --config <reviewed-config-path> --remote
+```
 
-登录失败时只根据响应中的 `code` 和可选的数字 `upstream_status` 排查；不要分享完整回调 URL、授权码、Cookie、token、Secret 或带凭据的截图。各 code 仅说明失败边界，不会放宽授权或账号白名单：
+`site_config` 的唯一记录 `id=1` 保存仓库、生产分支、Cloudflare 查询目标、加密凭据、递增 revision 和活动发布槽。`publish_operations` 保存 manifest、blob SHA、固定提交元数据、候选 SHA、状态和带独立标识的租约。配置保存与发布占用使用 D1 条件更新/事务，过期请求不能覆盖新租约进度或终态。
 
-| 诊断码 | 下一步 |
+Production 和 Preview 不共享 D1 或加密密钥；Preview 若配置认证，仍固定正式 `ADMIN_ORIGIN`，预览域名不开放后台。不要将生产凭据放入仓库、构建变量、静态产物、日志或 `.dev.vars` 示例。旧 `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`、`CLOUDFLARE_PAGES_PROJECT` 环境变量不再参与读取，迁移后可由维护者移除。
+
+PAT/Token 使用 AES-GCM、每次独立随机 IV 和提供方用途认证加密。密钥丢失后无法恢复凭据，须重新录入；更换密钥前必须先规划重录或专门迁移，不能直接轮换后期待旧密文继续可读。D1 备份包含历史密文，需按凭据资料保护。断开仅删除当前配置中的凭据，不撤销提供方 Token；需要撤权时到 GitHub/Cloudflare 撤销，历史备份也不因此消失。
+
+## 后台连接
+
+先在设置页保存 Cloudflare 只读连接，再配置 GitHub owner、repo、生产分支和 PAT。项目必须绑定 ADMIN_ORIGIN 对应域名，使用 GitHub 源和匹配的生产分支。保存 GitHub、创建发布和提交时核对实际项目。断开只读连接会暂停新发布。切换仓库先修改 Pages 源，再更新后台。建议 fine-grained PAT 仅授权该仓库 Contents Read and write，不授予工作流写权限。Cloudflare 配置填写 Account ID、Pages project 和仅允许目标 Account 的 Pages Read Token。
+
+“测试”只查询连接，不保存，完成后清空密码框。GitHub 读取仓库权限和分支，不通过测试提交验证写入权限；“保存”重新测试后以 revision 条件更新。密码框始终为空，留空保留同一目标的已有凭据；更换目标必须提供新 Token。“断开”删除当前连接；活动发布结束前不允许保存、更换或断开。页面只返回公开目标、操作人 GitHub 数字 ID、更新时间、活动操作 ID 和 revision，不返回 Token、密文或掩码占位值。Cloudflare 的 GET 测试仅证明可查询项目，不能证明 Token 没有额外写权限，最小权限须在提供方审核。
+
+升级首次打开时删除旧 localStorage PAT；退出也保留清理旧 key 的行为。新客户端 `server-publisher.js` 不保存凭据，也不直连 GitHub。退出会清会话，草稿与 IndexedDB 素材保留；服务端连接供已授权管理员共同使用。
+
+## 发布与冲突
+
+构建命令为 `npm ci --ignore-scripts && node scripts/build-site.cjs`，输出 `_site/`。Functions 留在项目根目录，不能作为静态文件复制。构建从 `CF_PAGES_COMMIT_SHA` 写入 `/admin/publication-baseline.js`，没有合法构建 SHA 时基线为 null，禁止在线发布。
+
+草稿和 JSON 备份保存原始基线；旧草稿/旧备份缺基线时拒绝发布，不能用当前 HEAD 自动补成有效基线。需要手动比对、迁移到最新构建的草稿。多人编辑或外部提交导致生产分支 HEAD 改变时返回冲突，不自动覆盖或自动重基。
+
+发布 API 全部位于 `/api/admin/*`：
+
+| 接口 | 用途 |
 | --- | --- |
-| `github_redirect_uri_mismatch` | 确认 GitHub OAuth App 的回调 URL 与登录请求中的正式地址完全一致：`https://atohome.cn/admin/auth/callback`；检查应用是否为本次部署使用的同一个 Client ID。 |
-| `github_client_credentials_invalid` | 在同一个 OAuth App 核对 Pages Production 的 Client ID 和最新 Client Secret；如已重新生成 Secret，更新 Secret 后重新部署。不在聊天或日志中粘贴凭据。 |
-| `github_app_suspended` | 检查 OAuth App 在 GitHub 中的状态。 |
-| `github_email_unverified` | 先在 GitHub 验证账号的主邮箱，再重新从本站开始登录。 |
-| `github_authorization_rejected`、`oauth_authorization_denied` | 在 GitHub 中重新授权；若重试后仍然发生，提供诊断码，不要分享授权回调参数。 |
-| `github_token_request_timeout`、`github_identity_request_timeout` | Pages Functions 到 GitHub 的请求在 8 秒内未完成；检查 Cloudflare 到 GitHub 的出站连通性，稍后重试。 |
-| `github_token_request_failed`、`github_identity_request_failed` | Pages Functions 到 GitHub 的请求未建立成功；检查 Cloudflare Functions 运行日志中的异常类型，不要回传异常正文。 |
-| `github_token_http_error`、`github_identity_http_error` | 查看安全显示的 `upstream_status`。`429` 表示上游限流；`403` 也可能与 GitHub 拒绝该次 API 请求有关。核实 GitHub 状态与请求额度后再重试。 |
-| `github_token_exchange_rejected`、`github_token_response_invalid`、`github_identity_response_invalid` | GitHub 响应未通过预期校验；核实 OAuth App 配置与服务端部署版本，不要把上游正文或 token 加入日志。 |
-| `github_code_rejected`、`github_token_rejected` | 授权码只能使用一次；重新从正式域名开始完整登录，不要重复打开旧回调页。 |
-| `github_scope_rejected` | 检查 OAuth App 当前授权是否包含超出身份读取所需的权限；不要给后台登录添加仓库写入权限。 |
-| `github_account_not_allowed` | 确认当前 GitHub 账号的固定数字 ID 已列入 `ADMIN_GITHUB_IDS`，而不是填写用户名或姓名；更改后重新部署。 |
-| `oauth_state_cookie_missing`、`oauth_state_invalid`、`oauth_state_mismatch` | 确认浏览器允许 `atohome.cn` 的安全 Cookie，并从本站 `/admin/` 重新发起登录；不要复用旧回调链接。 |
-| `oauth_session_signing_failed`、`oauth_callback_internal_error`、`oauth_login_initialization_failed` | 在 Cloudflare Pages 核实最新部署状态与配置是否已生效；勿将 Secret 内容发到工单或聊天。 |
+| `GET /config` | 读取脱敏配置、revision、活动操作 ID |
+| `POST /config/{github,cloudflare}/test` | 测试候选连接，不保存 |
+| `PUT /config/{github,cloudflare}` | 测试并保存/更换，revision 条件更新 |
+| `DELETE /config/{github,cloudflare}` | 断开连接，revision 条件更新 |
+| `GET /baseline` | 查询已保存固定目标 HEAD |
+| `POST /publish` | 以 UUID、revision、草稿基线、结构化内容和 manifest 创建/恢复操作 |
+| `PUT /publish/{id}/files/{index}` | 一文件一次二进制上传，核对长度和 SHA-256 |
+| `POST /publish/{id}/commit` | 固定父 SHA，创建一个 tree/commit，以 `force:false` 更新固定分支 |
+| `GET /publish/{id}` | 超时核对候选 SHA/祖先关系及操作结果 |
+| `DELETE /publish/{id}` | 取消 ready 操作或租约过期且尚未生成候选的上传和提交；不允许取消正在提交或结果不明的操作 |
 
-如果新版本仍返回旧的 `auth_unavailable`，先在 Cloudflare 确认最新 commit 的 Production 部署已成功；该旧码无法确定失败发生在哪个 OAuth 阶段。之后只提供诊断 `code`、可选的数字状态，以及登录是否已完成 GitHub 授权这类现象；不要提供授权码、完整回调地址、Cookie、token 或 Secret。
+根中间件保护 `/admin`、`/api/admin` 和 `/api/deployments`，包括编码及大小写路径变体。`_routes.json` 保持 `/*`，公开页面仍公开，但会消耗 Functions 请求额度。写请求必须使用精确同源 Origin，拒绝 cross-site/same-site Fetch Metadata。服务端只访问保存的 GitHub 仓库与分支，不接受请求覆盖目标，不跟随上游重定向。所有后台响应 private/no-store/noindex，生产 Cache Rules 不得覆盖。
 
-`_routes.json` 包含 `/*`：全部路径先经过同一处规范化，避免编码或斜杠差异绕过保护；公开路径继续处理但仍消耗 Functions 请求额度。`pages.dev`、分支预览和其他别名上的后台拒绝访问。不要改回只匹配 `/admin/*` 的路由。
+manifest 只允许 `site.config.js`、`locales/en.js`、`locales/es.js`、`image-data.js`、`assets/uploads/*.{webp,mp4,webm}` 和 `assets/responsive/uploads/*-<width>w.webp`，必须包含三份主配置，不允许发布 Functions、HTML 或工作流。最多 128 文件，总计 200 MiB，JS 每文件 2 MiB，媒体每文件 25 MiB。发布前对照当前构建的 `/admin/publication-template.json`，复用编辑器校验模型，服务端重建三份配置和图片索引并绑定哈希，不执行上传的脚本。媒体校验文件头、引用关系和摘要，不做完整解码。每个文件原始二进制独立请求，服务端验证后转 Git blob，不把整批媒体装入一个 JSON 请求。上传过但未提交的 blob/候选 commit 可能成为 Git 孤立对象，不会单独上线。
 
-点击“退出后台”会停止轮询、尝试清除本机 GitHub 发布连接，再向 `/admin/auth/logout` 发送同源 POST，服务端清理会话 cookie 后回到官网。草稿和 IndexedDB 素材保留。若本机删除失败会明确告知；服务端退出失败则提示重试，不显示假成功。登录失效时自动轮询停止，重新登录不自动重试发布。
+浏览器在发请求前保存无凭据的发布 UUID/manifest，续传沿用同一操作，成功文件不重复上传。提交身份、时间、父 SHA、内容和 Publication-ID 固定，即使创建 commit 响应丢失，重试仍产生相同 Git 对象。更新 ref 响应丢失时先“核对原操作”；服务端确认 HEAD 等于候选或候选为其祖先后标记成功，不新建第二次发布。120 秒租约用于崩溃恢复，不代表发布失败；结果不明时不能删除记录、重置数据库或新建发布来绕过。
 
-撤权时从 `ADMIN_GITHUB_IDS` 删除账号 ID 并部署，后续请求即拒绝；轮换会话密钥可撤销全部会话。此方案不提供独立设备撤销。另行撤销 GitHub 发布 Token 或仓库权限才能移除发布能力；已下载页面、草稿与本机凭证无法收回。
+生产分支必须禁止 force push、删除和历史重写。GitHub ref API 不提供 expected-old-SHA CAS；即使再次读取 HEAD，读取与 PATCH 之间仍有竞态，普通向前并发由 non-force 更新拒绝，但外部强制回退不能得到相同保证。D1 与 GitHub 也不是同一事务；上游请求已发送后即使租约失效仍可能完成，只能借固定候选 SHA 和结果核对收敛。若分支保护禁止该 PAT 直接写入，将显式失败，需维护者决定发布权限策略。
 
-2026-12-10 已通过 Pages API 配置两环境的 `ADMIN_ORIGIN`、预览账号与项目标识及依赖构建命令。GitHub App 凭证及真实登录验收另行完成；不把本地测试等同于线上加锁。旧 Access 方案为历史记录，不是当前配置前置条件。
+## 部署状态
 
-## 部署状态配置
+保留 `/api/deployments/{sha}`，从 D1 解密 Cloudflare 只读配置，只匹配完整 commit SHA 的 production 部署。每页 25 条、最多 4 页，共用 8 秒查询窗口；每 10 秒轮询一次，最多自动 12 次，可手动重查。只有最终 deploy 阶段成功才显示成功。查询不可用不等于发布失败，GitHub commit 成功也不等于 Cloudflare 构建成功。
 
-在 Cloudflare 控制台进入 Workers & Pages → 现有 atohome 项目 → Settings → Variables and Secrets，为 Production 配置以下环境变量，供 `functions/api/deployments/[sha].js` 从 `context.env` 读取：
+## 本地验证
 
-- `CLOUDFLARE_API_TOKEN`：使用 Secret 类型，仅授予目标 Account 的 Cloudflare Pages Read 权限。
-- `CLOUDFLARE_ACCOUNT_ID`：Cloudflare Account ID。
-- `CLOUDFLARE_PAGES_PROJECT`：Pages 项目名。
+```bash
+node --test tests/*.test.cjs
+node scripts/build-site.cjs
+node scripts/prepare-local-pages.cjs
+cd artifacts/pages-local
+npx --yes wrangler@4.173.1 d1 migrations apply atohome-local-only --local --config wrangler.jsonc
+cd ../..
+node scripts/run-local-pages.cjs "<Wrangler 4.173.1 安装目录>/bin/wrangler.js"
+```
 
-构建命令使用上文的依赖安装与构建命令、输出目录保持 `_site`，`functions/` 留在项目根目录，由 Pages Git 集成识别和编译，不复制为静态资源。保存 GitHub OAuth 及状态环境变量后重新部署，访问 `https://atohome.cn/admin/`。无需 Vercel 账号。不要将个人 Wrangler OAuth Token 或 OAuth App 管理凭证当作 `CLOUDFLARE_API_TOKEN`。
+启动脚本显式传入测试变量和本地 D1 ID。直接运行 pages dev 在本机未加载这些绑定。隔离准备脚本只复制 Functions、共享模块、迁移和构建产物，生成明确虚构的本地认证/加密配置，不读取或复制根 `.dev.vars`；本地数据库在忽略目录中。`node:sqlite` 测试需要支持该内置模块的 Node 版本。真实鉴权继续要求正式 HTTPS origin，在项目根目录运行 `node scripts/check-local-pages.cjs`，用测试夹具签发的会话检查回环地址上的 HTTPS 服务；需要检查布局时从项目根目录执行 `node scripts/preview-local-pages.cjs`，访问 `http://127.0.0.1:8799/admin/`。它只转发到本地 8788，使用测试会话且仅接受指定 GET 请求，不能作为线上鉴权验收。检查后关闭两个服务。
 
-`_site/_routes.json` 将所有路径交给统一中间件。官网、图片仍公开，后台 HTML/JS/CSS 与状态 API 经授权才返回。`_headers` 对后台设置 no-store 和 noindex；中间件为受保护响应显式设置私有缓存及 noindex，后台不加入 sitemap。
+生产仍须单独验收：真实 OAuth/白名单/过期会话、D1 绑定及迁移、Secret 注入、目标仓库权限和分支保护、Cloudflare Pages Read 权限、真实上传资源预算及速率限制、超时恢复和最终部署 SHA。Wrangler 4.173.1 的 Pages 静态文件校验上限为 25 MiB。25 MiB 素材编码后约 33.3 MiB，服务端一次读取单个文件并按 24 KiB 流式编码 GitHub 请求体，仍有内存与 CPU 开销，需按实际 Pages 套餐与运行时压力测试，不能用本地通过代替生产容量保证。
 
-后台构建使用显式文件清单，并把同一份原始 `site.config.js` 生成到 `_site/admin/site.config.js` 供编辑器读取，保留仓库相对媒体路径。官网使用原有构建后的 URL；不要手工编辑 `_site/` 中的配置副本。
+## 内容与素材
 
-后台只将最近一次 GitHub commit SHA 保存在当前浏览器，并按 SHA 查询最新 100 条生产部署。Cloudflare Pages API 单页上限为 25 条，服务端每页读取 25 条、最多 4 页，所有分页共用 8 秒查询超时；Token 不会返回给客户端。每 10 秒查询一次，最多自动查询 12 次，之后可以手动重查。只有最后 deploy 阶段成功才显示部署成功并提供 Cloudflare 部署链接，中间构建步骤成功仍继续等待。未找到匹配部署时显示等待；部署失败、已取消、已跳过、查询接口不可用和 GitHub 提交失败分别显示。
+草稿保存在当前来源的 localStorage，上传素材在 IndexedDB；清浏览器数据会丢失未发布内容。可导出 JSON 草稿备份或 ZIP 发布包，备份包含本地引用素材及基线，不含服务端 Token。跨来源迁移需先导出再导入并检查冲突。
 
-本地 `python -m http.server` 只提供静态文件，不运行 Pages Functions，不能验证后台授权；勿暴露公网。验证函数时先安装依赖并构建，再运行 `npx wrangler pages dev _site`。未配置 GitHub 登录时后台返回 503，公开页面正常；本机 HTTP 域名不能作为真实 OAuth 回调。绑定可放在已忽略的 `.dev.vars`，不得提交。真实登录必须在正式 HTTPS 域名验收。
+图片支持 JPG/PNG/WebP，原文件上限 20 MB，自动生成 WebP、响应式版本及元数据；视频支持 MP4/WebM，本地编辑和导出上限 40 MiB。在线发布须先压缩至 25 MiB 以内。选择文件仅保存本地草稿，发布成功后才进入 Git。配置、素材和图片索引在同一 commit 中发布。校验失败不覆盖原引用或原草稿。
 
-浏览器草稿、上传文件和 GitHub Token 按网站来源隔离。从其他域名迁来时，先在旧后台下载 JSON 备份，再到新地址登录、导入并重新填写 GitHub Token。后台进入身份验证与现有发布权限分别配置；不会自动把登录授权变成仓库写权限。
-
-## 上传与替换素材
-
-1. 打开“媒体与画廊”，点击“上传图片或视频”，或在素材卡片上点击“替换图片／视频”。
-2. 编辑工厂画廊时，直接上传文件或展开“从现有素材选择”，点击缩略图。视频上传后自动生成封面，也可单独替换封面。
-3. 填写必要的英文、西班牙文标题与媒体说明，点击“保存画廊”。尺寸、文件路径和内部引用名无需填写。
-4. 前往“导出与发布”，发布到 GitHub；上传素材与配置一起提交。文件选择成功表示已保存到本机草稿，尚未上线。
-
-图片支持 JPG、PNG、WebP，原文件上限 20 MB／4000 万像素；自动按比例缩小到最长边不超过 2560 像素，生成 WebP、响应式版本、真实尺寸与 SHA-256 元数据。视频支持 MP4、WebM，上限 40 MB，浏览器须能解码所选视频。文件类型错误、读取失败、存储空间不足时显示错误，保留原引用。
-
-配置草稿保存在 localStorage，上传文件保存在同源 IndexedDB，刷新后可恢复。清理浏览器数据会删除未发布文件；跨设备前下载 JSON 备份。备份包含所引用的本机素材，导入时重新处理并自动关联，无需重新填写引用名。发布前若发现引用了本机缺失的上传文件，会阻止提交并提示重新选择。
-
-ZIP 发布包包含三份配置、本机上传且正在引用的素材、响应式文件及更新后的 `image-data.js`，按原路径解压到仓库后可正常构建。它不包含仓库原有全部素材。没有上传文件时只包含三份配置。`media-uploads.js` 负责文件处理和本机存储，`media-editor.js` 负责缩略图选择及编辑；既有配置模型继续统一负责字段和引用校验。
-
-普通编辑路径按页面、语言、商品、媒体和服务分组。商品规格使用可增删的名称／内容行；保存、导出和提交共用字段校验，检查必填项、URL、稳定 ID、媒体引用、双语列表和占位符。错误显示在字段旁，校验失败不替换草稿。画廊保留现有 9 张图片、3–6 段视频。
-
-完整 JSON 位于“导出与发布 → 专家工具”。导入会先校验 `config`、`locales.en` 和 `locales.es`，拒绝凭证、危险对象键和不兼容结构，通过后先下载当前草稿备份。结构有效但尚有字段错误的本机草稿可在刷新后恢复修正；无法读取的原始草稿也可在专家工具中下载。
-
-运行 `node --test tests/*.test.cjs` 验证配置契约及现有站点回归。浏览器验收记录在本机忽略目录 `artifacts/config-editor/`。
+管理员撤权从 `ADMIN_GITHUB_IDS` 删除固定 ID 并部署；轮换会话密钥可撤销全部会话。已下载页面和本地草稿无法收回，发布凭据需在提供方独立撤销。

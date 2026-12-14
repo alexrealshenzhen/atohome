@@ -3,7 +3,10 @@
 const assert = require('node:assert/strict');
 const {test, before} = require('node:test');
 let createHandler;
-before(async () => {({createHandler} = await import('../functions/api/deployments/[sha].js'));});
+before(async () => {
+  const module = await import('../functions/api/deployments/[sha].js');
+  createHandler = options => module.createHandler({readConfig: async bindings => ({token:bindings.CLOUDFLARE_API_TOKEN,accountId:bindings.CLOUDFLARE_ACCOUNT_ID,project:bindings.CLOUDFLARE_PAGES_PROJECT}),...options});
+});
 
 const sha = 'a'.repeat(40);
 const env = {

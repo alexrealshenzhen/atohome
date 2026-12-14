@@ -45,7 +45,7 @@ export function createMiddleware({verifyToken = verifySession, fetchImpl = globa
     let pathname;
     try {pathname = canonicalPath(url.pathname);}
     catch {return reject(400, 'invalid_path', '请求路径无效。');}
-    if (!/^\/(?:admin|api\/deployments)(?:\/|$)/i.test(pathname)) return context.next();
+    if (!/^\/(?:admin|api\/(?:deployments|admin))(?:\/|$)/i.test(pathname)) return context.next();
 
     if (/^\/admin\/auth(?:\/|$)/i.test(pathname)) {
       if (pathname !== url.pathname || !['/admin/auth/login', '/admin/auth/callback', '/admin/auth/logout'].includes(pathname)) {
@@ -64,7 +64,10 @@ export function createMiddleware({verifyToken = verifySession, fetchImpl = globa
       if (documentNavigation(request, pathname)) return loginRedirect();
       return reject(401, 'authentication_required', '后台登录已失效，请重新登录。');
     }
-    try {await verifyToken(token, config);}
+    try {
+      const session = await verifyToken(token, config);
+      (context.data ??= {}).adminId = session.sub;
+    }
     catch (error) {
       if (error instanceof errors.JOSEError || error instanceof AuthenticationError) {
         if (documentNavigation(request, pathname)) return loginRedirect(true);
