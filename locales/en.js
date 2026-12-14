@@ -16,7 +16,8 @@ window.SITE_LOCALES = { en: {
     "car-air": "Car Air Purifier",
     "hair-dryer": "Hair Dryer",
     "filters": "Filters & Accessories",
-    "favorites": "Your Favorites"
+    "favorites": "Your Favorites",
+    "test": "test"
   },
   "copy": {
     "catalog": {
@@ -206,23 +207,68 @@ window.SITE_LOCALES = { en: {
       "playVideo": "Play {title}",
       "videoError": "This video could not be played. Please try again.",
       "photos": [
-        {"title": "Product display", "alt": "Factory product display with air care components"},
-        {"title": "Injection molding workshop", "alt": "An injection molding workshop with industrial molding machines"},
-        {"title": "Quality inspection", "alt": "A workbench beside a glass-partitioned room on the factory floor"},
-        {"title": "Filter production", "alt": "Pleated white filter material on a factory processing line"},
-        {"title": "Component assembly", "alt": "Workers operating equipment beside stacks of white filter material"},
-        {"title": "Packing area", "alt": "Packed cartons prepared in the factory packing area"},
-        {"title": "Container loading", "alt": "A shipping container being prepared for loading"},
-        {"title": "Shipping detail", "alt": "The closed rear doors of a shipping container on a truck"},
-        {"title": "Ready for delivery", "alt": "Finished product cartons ready for delivery"}
+        {
+          "title": "Product display",
+          "alt": "Factory product display with air care components"
+        },
+        {
+          "title": "Injection molding workshop",
+          "alt": "An injection molding workshop with industrial molding machines"
+        },
+        {
+          "title": "Quality inspection",
+          "alt": "A workbench beside a glass-partitioned room on the factory floor"
+        },
+        {
+          "title": "Filter production",
+          "alt": "Pleated white filter material on a factory processing line"
+        },
+        {
+          "title": "Component assembly",
+          "alt": "Workers operating equipment beside stacks of white filter material"
+        },
+        {
+          "title": "Packing area",
+          "alt": "Packed cartons prepared in the factory packing area"
+        },
+        {
+          "title": "Container loading",
+          "alt": "A shipping container being prepared for loading"
+        },
+        {
+          "title": "Shipping detail",
+          "alt": "The closed rear doors of a shipping container on a truck"
+        },
+        {
+          "title": "Ready for delivery",
+          "alt": "Finished product cartons ready for delivery"
+        }
       ],
       "videos": [
-        {"title": "Product showcase", "alt": "Video showing the air purifier and its packaging"},
-        {"title": "Filter processing", "alt": "Factory video showing filter component processing"},
-        {"title": "Packing line", "alt": "Factory video showing final product packing"},
-        {"title": "Filter packaging", "alt": "Video showing rectangular filters moving along a packaging conveyor"},
-        {"title": "Product operation", "alt": "Video showing a cylindrical white appliance, its controls and interior components"},
-        {"title": "Finished product display", "alt": "Video showing square white appliances with dark top grilles and illuminated controls in the factory"}
+        {
+          "title": "Product showcase",
+          "alt": "Video showing the air purifier and its packaging"
+        },
+        {
+          "title": "Filter processing",
+          "alt": "Factory video showing filter component processing"
+        },
+        {
+          "title": "Packing line",
+          "alt": "Factory video showing final product packing"
+        },
+        {
+          "title": "Filter packaging",
+          "alt": "Video showing rectangular filters moving along a packaging conveyor"
+        },
+        {
+          "title": "Product operation",
+          "alt": "Video showing a cylindrical white appliance, its controls and interior components"
+        },
+        {
+          "title": "Finished product display",
+          "alt": "Video showing square white appliances with dark top grilles and illuminated controls in the factory"
+        }
       ]
     },
     "solutions": {
@@ -273,23 +319,23 @@ window.SITE_LOCALES = { en: {
       "questions": [
         {
           "title": "Can I request a sample first?",
-          "answer": "Choose your preferred sample model and contact our sales expert. Free samples are available.",
+          "answer": "Choose your preferred sample model and contact our sales expert. Free samples are available."
         },
         {
           "title": "What is the minimum order quantity?",
-          "answer": "MOQ generally ranges from 100 to 1,000 units. Custom color boxes require an MOQ of 500 or 1,000 pieces.",
+          "answer": "MOQ generally ranges from 100 to 1,000 units. Custom color boxes require an MOQ of 500 or 1,000 pieces."
         },
         {
           "title": "What can I customize?",
-          "answer": "Customization options can include plastic housing color; motor and power system; UVC, N-ion, and HEPA filter; custom color and yellow packing box; custom brand logo; QC label; specification; label; and user manual.",
+          "answer": "Customization options can include plastic housing color; motor and power system; UVC, N-ion, and HEPA filter; custom color and yellow packing box; custom brand logo; QC label; specification; label; and user manual."
         },
         {
           "title": "Which certifications are available?",
-          "answer": "Available certifications and reports include ISO 9001, CE, GS, ETL, RoHS, PAH, SGS, CB, TISI, SIRIM, SNI, and ID patent.",
+          "answer": "Available certifications and reports include ISO 9001, CE, GS, ETL, RoHS, PAH, SGS, CB, TISI, SIRIM, SNI, and ID patent."
         },
         {
           "title": "How do I find the right replacement filter?",
-          "answer": "We produce and stock replacement filters for models from nearly all brands. Please provide the brand and model to our sales expert; photos and exact dimensions are helpful if available.",
+          "answer": "We produce and stock replacement filters for models from nearly all brands. Please provide the brand and model to our sales expert; photos and exact dimensions are helpful if available."
         }
       ]
     },
@@ -833,14 +879,38 @@ window.SITE_LOCALES = { en: {
       "summary": "10–15 m² · Compact H11 HEPA filtration",
       "description": "The JH01 is a compact air purifier for 10–15 m² rooms, combining 100 m³/h CADR with three-stage filtration and low, middle and high fan speeds.",
       "specifications": [
-        {"label": "CADR", "value": "100 m³/h"},
-        {"label": "Air volume", "value": "120 m³/h"},
-        {"label": "Applicable area", "value": "10–15 m²"},
-        {"label": "Rated voltage", "value": "220–240 V, 50–60 Hz"},
-        {"label": "Maximum power", "value": "47 W"},
-        {"label": "Maximum noise", "value": "≤35–55 dB"},
-        {"label": "Product dimensions", "value": "280 × 153 × 495 mm"},
-        {"label": "Net / gross weight", "value": "1.8 kg / 2.3 kg"}
+        {
+          "label": "CADR",
+          "value": "100 m³/h"
+        },
+        {
+          "label": "Air volume",
+          "value": "120 m³/h"
+        },
+        {
+          "label": "Applicable area",
+          "value": "10–15 m²"
+        },
+        {
+          "label": "Rated voltage",
+          "value": "220–240 V, 50–60 Hz"
+        },
+        {
+          "label": "Maximum power",
+          "value": "47 W"
+        },
+        {
+          "label": "Maximum noise",
+          "value": "≤35–55 dB"
+        },
+        {
+          "label": "Product dimensions",
+          "value": "280 × 153 × 495 mm"
+        },
+        {
+          "label": "Net / gross weight",
+          "value": "1.8 kg / 2.3 kg"
+        }
       ],
       "features": [
         "Three-stage pre-filter, H11 HEPA and activated-carbon filtration.",
@@ -856,17 +926,50 @@ window.SITE_LOCALES = { en: {
       "summary": "30–50 m² · Custom color option",
       "description": "The JH06 Pro combines a CADR of 300 m³/h with H11 HEPA filtration, PM2.5 monitoring and temperature display for 30–50 m² rooms, with custom-color spray painting available.",
       "specifications": [
-        {"label": "CADR", "value": "300 m³/h"},
-        {"label": "Air volume", "value": "220 m³/h"},
-        {"label": "Applicable area", "value": "30–50 m²"},
-        {"label": "Color", "value": "White"},
-        {"label": "Material", "value": "ABS"},
-        {"label": "Rated voltage", "value": "220–240 V, 50–60 Hz"},
-        {"label": "Maximum power", "value": "≤40 W"},
-        {"label": "Maximum noise", "value": "≤35 dB"},
-        {"label": "Product dimensions", "value": "330 × 200 × 630 mm"},
-        {"label": "Package dimensions", "value": "375 × 238 × 670 mm"},
-        {"label": "Net / gross weight", "value": "4.5 kg / 5.1 kg"}
+        {
+          "label": "CADR",
+          "value": "300 m³/h"
+        },
+        {
+          "label": "Air volume",
+          "value": "220 m³/h"
+        },
+        {
+          "label": "Applicable area",
+          "value": "30–50 m²"
+        },
+        {
+          "label": "Color",
+          "value": "White"
+        },
+        {
+          "label": "Material",
+          "value": "ABS"
+        },
+        {
+          "label": "Rated voltage",
+          "value": "220–240 V, 50–60 Hz"
+        },
+        {
+          "label": "Maximum power",
+          "value": "≤40 W"
+        },
+        {
+          "label": "Maximum noise",
+          "value": "≤35 dB"
+        },
+        {
+          "label": "Product dimensions",
+          "value": "330 × 200 × 630 mm"
+        },
+        {
+          "label": "Package dimensions",
+          "value": "375 × 238 × 670 mm"
+        },
+        {
+          "label": "Net / gross weight",
+          "value": "4.5 kg / 5.1 kg"
+        }
       ],
       "features": [
         "Three-stage pre-filter, H11 HEPA and activated-carbon filtration.",
@@ -884,15 +987,42 @@ window.SITE_LOCALES = { en: {
       "summary": "40–60 m² · LCD display and UVC",
       "description": "The JH12 combines 300 m³/h CADR with an LCD touch display, PM2.5 monitoring, UVC sterilization and wireless remote control for 40–60 m² spaces.",
       "specifications": [
-        {"label": "CADR", "value": "300 m³/h"},
-        {"label": "Air volume", "value": "350 m³/h"},
-        {"label": "Applicable area", "value": "40–60 m²"},
-        {"label": "Rated voltage", "value": "AC 220–240 V, 50–60 Hz"},
-        {"label": "Maximum power", "value": "47 W"},
-        {"label": "Noise level", "value": "24–50 dB"},
-        {"label": "Product dimensions", "value": "370 × 180 × 567 mm"},
-        {"label": "Package dimensions", "value": "440 × 250 × 665 mm"},
-        {"label": "Net / gross weight", "value": "4.5 kg / 5 kg"}
+        {
+          "label": "CADR",
+          "value": "300 m³/h"
+        },
+        {
+          "label": "Air volume",
+          "value": "350 m³/h"
+        },
+        {
+          "label": "Applicable area",
+          "value": "40–60 m²"
+        },
+        {
+          "label": "Rated voltage",
+          "value": "AC 220–240 V, 50–60 Hz"
+        },
+        {
+          "label": "Maximum power",
+          "value": "47 W"
+        },
+        {
+          "label": "Noise level",
+          "value": "24–50 dB"
+        },
+        {
+          "label": "Product dimensions",
+          "value": "370 × 180 × 567 mm"
+        },
+        {
+          "label": "Package dimensions",
+          "value": "440 × 250 × 665 mm"
+        },
+        {
+          "label": "Net / gross weight",
+          "value": "4.5 kg / 5 kg"
+        }
       ],
       "features": [
         "LCD digital display with touch control for power, timing, mode, negative ion, UV sterilization and speed.",
@@ -909,15 +1039,42 @@ window.SITE_LOCALES = { en: {
       "summary": "30–65 m² · Humidification support",
       "description": "The JH16 combines 300 m³/h CADR with H11 HEPA filtration, humidification support and a 1–12 hour timer for spaces up to 65 m².",
       "specifications": [
-        {"label": "CADR", "value": "300 m³/h"},
-        {"label": "Air volume", "value": "330 m³/h"},
-        {"label": "Applicable area", "value": "30–65 m²"},
-        {"label": "Rated voltage", "value": "AC 110–120 / 220–240 V, 50–60 Hz"},
-        {"label": "Maximum power", "value": "47 W"},
-        {"label": "Maximum noise", "value": "≤35–55 dB"},
-        {"label": "Product dimensions", "value": "287 × 287 × 596 mm"},
-        {"label": "Package dimensions", "value": "330 × 330 × 630 mm"},
-        {"label": "Net / gross weight", "value": "4.5 kg / 5.2 kg"}
+        {
+          "label": "CADR",
+          "value": "300 m³/h"
+        },
+        {
+          "label": "Air volume",
+          "value": "330 m³/h"
+        },
+        {
+          "label": "Applicable area",
+          "value": "30–65 m²"
+        },
+        {
+          "label": "Rated voltage",
+          "value": "AC 110–120 / 220–240 V, 50–60 Hz"
+        },
+        {
+          "label": "Maximum power",
+          "value": "47 W"
+        },
+        {
+          "label": "Maximum noise",
+          "value": "≤35–55 dB"
+        },
+        {
+          "label": "Product dimensions",
+          "value": "287 × 287 × 596 mm"
+        },
+        {
+          "label": "Package dimensions",
+          "value": "330 × 330 × 630 mm"
+        },
+        {
+          "label": "Net / gross weight",
+          "value": "4.5 kg / 5.2 kg"
+        }
       ],
       "features": [
         "Three-stage pre-filter, H11 HEPA and activated-carbon filtration.",
@@ -933,19 +1090,58 @@ window.SITE_LOCALES = { en: {
       "summary": "40–60 m² · H13 HEPA · Tuya app control",
       "description": "The JH18 combines 520 m³/h CADR with H13 HEPA filtration for 40–60 m² rooms. Ultrasonic atomization humidification, four fan modes and Tuya app control support everyday air care, with negative ions, UV light and a filter-replacement reminder.",
       "specifications": [
-        {"label": "CADR", "value": "520 m³/h"},
-        {"label": "Air volume", "value": "513 m³/h"},
-        {"label": "Applicable area", "value": "40–60 m²"},
-        {"label": "Rated voltage", "value": "220–240 V"},
-        {"label": "Maximum power", "value": "47 W"},
-        {"label": "Maximum noise", "value": "≤28–55 dB"},
-        {"label": "Product dimensions", "value": "320 × 320 × 660 mm"},
-        {"label": "Package dimensions", "value": "365 × 365 × 680 mm"},
-        {"label": "Net / gross weight", "value": "8.2 kg / 9 kg"},
-        {"label": "Filter", "value": "H13 HEPA"},
-        {"label": "Fan modes", "value": "Sleep / Middle / High / Auto"},
-        {"label": "Filter replacement reminder", "value": "3,000 hours"},
-        {"label": "Container loading (20GP / 40HQ)", "value": "306 / 750 units"}
+        {
+          "label": "CADR",
+          "value": "520 m³/h"
+        },
+        {
+          "label": "Air volume",
+          "value": "513 m³/h"
+        },
+        {
+          "label": "Applicable area",
+          "value": "40–60 m²"
+        },
+        {
+          "label": "Rated voltage",
+          "value": "220–240 V"
+        },
+        {
+          "label": "Maximum power",
+          "value": "47 W"
+        },
+        {
+          "label": "Maximum noise",
+          "value": "≤28–55 dB"
+        },
+        {
+          "label": "Product dimensions",
+          "value": "320 × 320 × 660 mm"
+        },
+        {
+          "label": "Package dimensions",
+          "value": "365 × 365 × 680 mm"
+        },
+        {
+          "label": "Net / gross weight",
+          "value": "8.2 kg / 9 kg"
+        },
+        {
+          "label": "Filter",
+          "value": "H13 HEPA"
+        },
+        {
+          "label": "Fan modes",
+          "value": "Sleep / Middle / High / Auto"
+        },
+        {
+          "label": "Filter replacement reminder",
+          "value": "3,000 hours"
+        },
+        {
+          "label": "Container loading (20GP / 40HQ)",
+          "value": "306 / 750 units"
+        }
       ],
       "features": [
         "H13 HEPA filtration.",
@@ -1046,18 +1242,52 @@ window.SITE_LOCALES = { en: {
       "summary": "1800 W · 2 speeds · 3 heat settings",
       "description": "The HD-8820 is an ABS household hair dryer with an AC motor, two speed settings and three heat settings. Its 2–3 m cable and overheat protection support everyday use at home, on trips, and in hotels or salons.",
       "specifications": [
-        {"label": "Material", "value": "ABS"},
-        {"label": "Motor type", "value": "AC motor"},
-        {"label": "Rated voltage and frequency", "value": "220–240 V, 50/60 Hz"},
-        {"label": "Power", "value": "1800 W"},
-        {"label": "Cable length", "value": "2–3 m"},
-        {"label": "Speed settings", "value": "2"},
-        {"label": "Heat settings", "value": "3"},
-        {"label": "Color", "value": "Color pattern; custom colors available"},
-        {"label": "Protection", "value": "Overheat protection"},
-        {"label": "Certifications", "value": "CE, CB, CCC, RoHS"}
+        {
+          "label": "Material",
+          "value": "ABS"
+        },
+        {
+          "label": "Motor type",
+          "value": "AC motor"
+        },
+        {
+          "label": "Rated voltage and frequency",
+          "value": "220–240 V, 50/60 Hz"
+        },
+        {
+          "label": "Power",
+          "value": "1800 W"
+        },
+        {
+          "label": "Cable length",
+          "value": "2–3 m"
+        },
+        {
+          "label": "Speed settings",
+          "value": "2"
+        },
+        {
+          "label": "Heat settings",
+          "value": "3"
+        },
+        {
+          "label": "Color",
+          "value": "Color pattern; custom colors available"
+        },
+        {
+          "label": "Protection",
+          "value": "Overheat protection"
+        },
+        {
+          "label": "Certifications",
+          "value": "CE, CB, CCC, RoHS"
+        }
       ],
-      "features": ["Two speed and three heat settings.", "Overheat protection.", "Custom colors are available."]
+      "features": [
+        "Two speed and three heat settings.",
+        "Overheat protection.",
+        "Custom colors are available."
+      ]
     },
     "hd-8821": {
       "name": "HD-8821 Hair Dryer",
@@ -1065,18 +1295,52 @@ window.SITE_LOCALES = { en: {
       "summary": "1500 W · 2 speeds · 2 heat settings",
       "description": "The HD-8821 is an ABS household hair dryer with an AC motor, two speed settings, two heat settings and a 1.8 m cable. Overheat protection supports use at home, on trips, and in hotels or salons.",
       "specifications": [
-        {"label": "Material", "value": "ABS"},
-        {"label": "Motor type", "value": "AC motor"},
-        {"label": "Rated voltage and frequency", "value": "220–240 V, 50/60 Hz"},
-        {"label": "Power", "value": "1500 W"},
-        {"label": "Cable length", "value": "1.8 m"},
-        {"label": "Speed settings", "value": "2"},
-        {"label": "Heat settings", "value": "2"},
-        {"label": "Color", "value": "Color pattern; custom colors available"},
-        {"label": "Protection", "value": "Overheat protection"},
-        {"label": "Certifications", "value": "CE, CB, CCC, RoHS"}
+        {
+          "label": "Material",
+          "value": "ABS"
+        },
+        {
+          "label": "Motor type",
+          "value": "AC motor"
+        },
+        {
+          "label": "Rated voltage and frequency",
+          "value": "220–240 V, 50/60 Hz"
+        },
+        {
+          "label": "Power",
+          "value": "1500 W"
+        },
+        {
+          "label": "Cable length",
+          "value": "1.8 m"
+        },
+        {
+          "label": "Speed settings",
+          "value": "2"
+        },
+        {
+          "label": "Heat settings",
+          "value": "2"
+        },
+        {
+          "label": "Color",
+          "value": "Color pattern; custom colors available"
+        },
+        {
+          "label": "Protection",
+          "value": "Overheat protection"
+        },
+        {
+          "label": "Certifications",
+          "value": "CE, CB, CCC, RoHS"
+        }
       ],
-      "features": ["Two speed and two heat settings.", "Overheat protection.", "Custom colors are available."]
+      "features": [
+        "Two speed and two heat settings.",
+        "Overheat protection.",
+        "Custom colors are available."
+      ]
     },
     "hd-8822": {
       "name": "HD-8822 Hair Dryer",
@@ -1084,18 +1348,52 @@ window.SITE_LOCALES = { en: {
       "summary": "1500 W · 2 speeds · 3 heat settings",
       "description": "The HD-8822 is an ABS household hair dryer with an AC motor, two speed settings, three heat settings and a 1.8–3 m cable. Overheat protection supports use at home, on trips, and in hotels or salons.",
       "specifications": [
-        {"label": "Material", "value": "ABS"},
-        {"label": "Motor type", "value": "AC motor"},
-        {"label": "Rated voltage and frequency", "value": "220–240 V, 50/60 Hz"},
-        {"label": "Power", "value": "1500 W"},
-        {"label": "Cable length", "value": "1.8–3 m"},
-        {"label": "Speed settings", "value": "2"},
-        {"label": "Heat settings", "value": "3"},
-        {"label": "Color", "value": "Color pattern; custom colors available"},
-        {"label": "Protection", "value": "Overheat protection"},
-        {"label": "Certifications", "value": "CE, CB, CCC, RoHS"}
+        {
+          "label": "Material",
+          "value": "ABS"
+        },
+        {
+          "label": "Motor type",
+          "value": "AC motor"
+        },
+        {
+          "label": "Rated voltage and frequency",
+          "value": "220–240 V, 50/60 Hz"
+        },
+        {
+          "label": "Power",
+          "value": "1500 W"
+        },
+        {
+          "label": "Cable length",
+          "value": "1.8–3 m"
+        },
+        {
+          "label": "Speed settings",
+          "value": "2"
+        },
+        {
+          "label": "Heat settings",
+          "value": "3"
+        },
+        {
+          "label": "Color",
+          "value": "Color pattern; custom colors available"
+        },
+        {
+          "label": "Protection",
+          "value": "Overheat protection"
+        },
+        {
+          "label": "Certifications",
+          "value": "CE, CB, CCC, RoHS"
+        }
       ],
-      "features": ["Two speed and three heat settings.", "Overheat protection.", "Custom colors are available."]
+      "features": [
+        "Two speed and three heat settings.",
+        "Overheat protection.",
+        "Custom colors are available."
+      ]
     },
     "hd-8801": {
       "name": "HD-8801 Hair Dryer",
@@ -1103,18 +1401,52 @@ window.SITE_LOCALES = { en: {
       "summary": "800 W · 2 speeds · 3 heat settings",
       "description": "The HD-8801 is an 800 W household hair dryer with an AC motor, two speed settings, three heat settings and a 2 m cable. Overheat protection supports use at home, on trips, and in hotels or salons.",
       "specifications": [
-        {"label": "Material", "value": "ABS"},
-        {"label": "Motor type", "value": "AC motor"},
-        {"label": "Rated voltage and frequency", "value": "220–240 V, 50/60 Hz"},
-        {"label": "Power", "value": "800 W"},
-        {"label": "Cable length", "value": "2 m"},
-        {"label": "Speed settings", "value": "2"},
-        {"label": "Heat settings", "value": "3"},
-        {"label": "Color", "value": "Color pattern; custom colors available"},
-        {"label": "Protection", "value": "Overheat protection"},
-        {"label": "Certifications", "value": "CE, CB, CCC, RoHS"}
+        {
+          "label": "Material",
+          "value": "ABS"
+        },
+        {
+          "label": "Motor type",
+          "value": "AC motor"
+        },
+        {
+          "label": "Rated voltage and frequency",
+          "value": "220–240 V, 50/60 Hz"
+        },
+        {
+          "label": "Power",
+          "value": "800 W"
+        },
+        {
+          "label": "Cable length",
+          "value": "2 m"
+        },
+        {
+          "label": "Speed settings",
+          "value": "2"
+        },
+        {
+          "label": "Heat settings",
+          "value": "3"
+        },
+        {
+          "label": "Color",
+          "value": "Color pattern; custom colors available"
+        },
+        {
+          "label": "Protection",
+          "value": "Overheat protection"
+        },
+        {
+          "label": "Certifications",
+          "value": "CE, CB, CCC, RoHS"
+        }
       ],
-      "features": ["Two speed and three heat settings.", "Overheat protection.", "Custom colors are available."]
+      "features": [
+        "Two speed and three heat settings.",
+        "Overheat protection.",
+        "Custom colors are available."
+      ]
     },
     "hd-9901": {
       "name": "HD-9901 Hair Dryer",
@@ -1122,13 +1454,30 @@ window.SITE_LOCALES = { en: {
       "summary": "1400–1600 W · 600 g net weight",
       "description": "The HD-9901 is a household hair dryer with 1400–1600 W power, a 1.8 m power cord and a net weight of 600 g. Custom colors are available.",
       "specifications": [
-        {"label": "Rated voltage and frequency", "value": "AC 220–240 V, 50–60 Hz"},
-        {"label": "Power", "value": "1400–1600 W"},
-        {"label": "Power cord length", "value": "1.8 m"},
-        {"label": "Net weight", "value": "600 g"},
-        {"label": "Color", "value": "Grey, white, grey-red, pink or red; custom colors available"}
+        {
+          "label": "Rated voltage and frequency",
+          "value": "AC 220–240 V, 50–60 Hz"
+        },
+        {
+          "label": "Power",
+          "value": "1400–1600 W"
+        },
+        {
+          "label": "Power cord length",
+          "value": "1.8 m"
+        },
+        {
+          "label": "Net weight",
+          "value": "600 g"
+        },
+        {
+          "label": "Color",
+          "value": "Grey, white, grey-red, pink or red; custom colors available"
+        }
       ],
-      "features": ["Multiple color options with custom colors available."]
+      "features": [
+        "Multiple color options with custom colors available."
+      ]
     },
     "h13-pet-air-purifier": {
       "name": "JH13 Pet Air Purifier",
@@ -1136,18 +1485,54 @@ window.SITE_LOCALES = { en: {
       "summary": "40–60 m² · LCD touch controls · UVC",
       "description": "The JH13 Pet Air Purifier is designed for 40–60 m² rooms, with a CADR of 300 m³/h and a 40 mm HEPA, carbon and PCO composite filter. Its touch display, three-color air-quality indicator and remote control make daily air care simple.",
       "specifications": [
-        {"label": "CADR", "value": "300 m³/h"},
-        {"label": "Air volume", "value": "350 m³/h"},
-        {"label": "Applicable area", "value": "40–60 m²"},
-        {"label": "Rated voltage and frequency", "value": "AC 220–240 V, 50–60 Hz"},
-        {"label": "Maximum power", "value": "47 W"},
-        {"label": "Noise level", "value": "24–50 dB"},
-        {"label": "Product dimensions", "value": "370 × 180 × 567 mm"},
-        {"label": "Package dimensions", "value": "440 × 250 × 665 mm"},
-        {"label": "Net / gross weight", "value": "4.5 kg / 5 kg"},
-        {"label": "Composite filter", "value": "40 mm HEPA + carbon + PCO"},
-        {"label": "UVC", "value": "6 W"},
-        {"label": "Filter replacement reminder", "value": "3000 hours"}
+        {
+          "label": "CADR",
+          "value": "300 m³/h"
+        },
+        {
+          "label": "Air volume",
+          "value": "350 m³/h"
+        },
+        {
+          "label": "Applicable area",
+          "value": "40–60 m²"
+        },
+        {
+          "label": "Rated voltage and frequency",
+          "value": "AC 220–240 V, 50–60 Hz"
+        },
+        {
+          "label": "Maximum power",
+          "value": "47 W"
+        },
+        {
+          "label": "Noise level",
+          "value": "24–50 dB"
+        },
+        {
+          "label": "Product dimensions",
+          "value": "370 × 180 × 567 mm"
+        },
+        {
+          "label": "Package dimensions",
+          "value": "440 × 250 × 665 mm"
+        },
+        {
+          "label": "Net / gross weight",
+          "value": "4.5 kg / 5 kg"
+        },
+        {
+          "label": "Composite filter",
+          "value": "40 mm HEPA + carbon + PCO"
+        },
+        {
+          "label": "UVC",
+          "value": "6 W"
+        },
+        {
+          "label": "Filter replacement reminder",
+          "value": "3000 hours"
+        }
       ],
       "features": [
         "LCD touch controls for power, timer, mode, negative ions, UV sterilization and fan speed.",
@@ -1165,27 +1550,69 @@ window.SITE_LOCALES = { en: {
       "summary": "42 m² · Auto mode · 3-in-1 filter",
       "description": "The JH15 Pet Air Purifier is designed for pet-owning spaces up to 42 m². Its 350 m³/h CADR, pre-filter, HEPA and activated-carbon filtration, and dust-sensor auto mode support everyday air cleaning.",
       "specifications": [
-        {"label": "Model", "value": "JH15"},
-        {"label": "CADR (CMH)", "value": "350 m³/h"},
-        {"label": "CADR (CFM)", "value": "205 ft³/min"},
-        {"label": "Coverage area (5 air changes/hour)", "value": "42 m² / 452 ft²"},
-        {"label": "Power input", "value": "DC 24 V"},
-        {"label": "Filter", "value": "Pre-filter + HEPA + carbon filter (3-in-1)"},
-        {"label": "Product dimensions", "value": "312 × 412 × 166 mm"},
-        {"label": "Gift box dimensions", "value": "345 × 445 × 197 mm"},
-        {"label": "Net weight", "value": "4.1 kg"},
-        {"label": "Gross weight", "value": "4.6 kg"},
-        {"label": "Master carton dimensions (3 units)", "value": "575 × 335 × 445 mm"},
-        {"label": "Master carton net weight", "value": "12.3 kg"},
-        {"label": "Master carton gross weight", "value": "14 kg"},
-        {"label": "Noise level", "value": "25–58 dB(A)"}
+        {
+          "label": "Model",
+          "value": "JH15"
+        },
+        {
+          "label": "CADR (CMH)",
+          "value": "350 m³/h"
+        },
+        {
+          "label": "CADR (CFM)",
+          "value": "205 ft³/min"
+        },
+        {
+          "label": "Coverage area (5 air changes/hour)",
+          "value": "42 m² / 452 ft²"
+        },
+        {
+          "label": "Power input",
+          "value": "DC 24 V"
+        },
+        {
+          "label": "Filter",
+          "value": "Pre-filter + HEPA + carbon filter (3-in-1)"
+        },
+        {
+          "label": "Product dimensions",
+          "value": "312 × 412 × 166 mm"
+        },
+        {
+          "label": "Gift box dimensions",
+          "value": "345 × 445 × 197 mm"
+        },
+        {
+          "label": "Net weight",
+          "value": "4.1 kg"
+        },
+        {
+          "label": "Gross weight",
+          "value": "4.6 kg"
+        },
+        {
+          "label": "Master carton dimensions (3 units)",
+          "value": "575 × 335 × 445 mm"
+        },
+        {
+          "label": "Master carton net weight",
+          "value": "12.3 kg"
+        },
+        {
+          "label": "Master carton gross weight",
+          "value": "14 kg"
+        },
+        {
+          "label": "Noise level",
+          "value": "25–58 dB(A)"
+        }
       ],
       "features": [
         "Automatic mode with a dust sensor.",
         "Sleep mode and four fan speeds.",
         "Child lock and a 1–8 hour timer.",
         "Touch panel with a digital PM2.5 display.",
-        "Four-color indicator light: red, green, yellow and blue.",
+        "Four-color indicator light: red, green, yellow and blue."
       ],
       "detailImageAlts": [
         "A three-quarter view of the JH15 Pet Air Purifier.",
@@ -1199,22 +1626,70 @@ window.SITE_LOCALES = { en: {
       "summary": "60 m³/h airflow · USB power · Car & desktop",
       "description": "The CP06 is a compact car and desktop air purifier with an H13 HEPA filter, a pre-filter and an activated carbon filter. Powered by a 5 V Micro USB connection, it offers 60 m³/h airflow with a maximum power consumption of 5 W, plus an aromatherapy function.",
       "specifications": [
-        {"label": "Model", "value": "CP06"},
-        {"label": "Product dimensions", "value": "189 × 76 × 90 mm"},
-        {"label": "Net weight", "value": "384 g"},
-        {"label": "Color", "value": "Black"},
-        {"label": "Materials", "value": "ABS, steel and silicone rubber"},
-        {"label": "Input voltage", "value": "DC 5 V"},
-        {"label": "Maximum power", "value": "5 W"},
-        {"label": "Airflow", "value": "60 m³/h"},
-        {"label": "Filtration", "value": "Pre-filter, H13 HEPA filter and activated carbon filter"},
-        {"label": "Power connection", "value": "Micro USB"},
-        {"label": "USB cable length", "value": "1.0 m"},
-        {"label": "Operating temperature", "value": "−10 to +45 °C"},
-        {"label": "Operating humidity", "value": "20–80% RH"},
-        {"label": "Storage temperature", "value": "−10 to +45 °C"},
-        {"label": "Certifications", "value": "CE, RoHS, FCC"},
-        {"label": "In the box", "value": "1 purifier, 1 filter and 1 manual"}
+        {
+          "label": "Model",
+          "value": "CP06"
+        },
+        {
+          "label": "Product dimensions",
+          "value": "189 × 76 × 90 mm"
+        },
+        {
+          "label": "Net weight",
+          "value": "384 g"
+        },
+        {
+          "label": "Color",
+          "value": "Black"
+        },
+        {
+          "label": "Materials",
+          "value": "ABS, steel and silicone rubber"
+        },
+        {
+          "label": "Input voltage",
+          "value": "DC 5 V"
+        },
+        {
+          "label": "Maximum power",
+          "value": "5 W"
+        },
+        {
+          "label": "Airflow",
+          "value": "60 m³/h"
+        },
+        {
+          "label": "Filtration",
+          "value": "Pre-filter, H13 HEPA filter and activated carbon filter"
+        },
+        {
+          "label": "Power connection",
+          "value": "Micro USB"
+        },
+        {
+          "label": "USB cable length",
+          "value": "1.0 m"
+        },
+        {
+          "label": "Operating temperature",
+          "value": "−10 to +45 °C"
+        },
+        {
+          "label": "Operating humidity",
+          "value": "20–80% RH"
+        },
+        {
+          "label": "Storage temperature",
+          "value": "−10 to +45 °C"
+        },
+        {
+          "label": "Certifications",
+          "value": "CE, RoHS, FCC"
+        },
+        {
+          "label": "In the box",
+          "value": "1 purifier, 1 filter and 1 manual"
+        }
       ],
       "features": [
         "H13 HEPA filtration with pre-filter and activated carbon layers.",
@@ -1230,23 +1705,74 @@ window.SITE_LOCALES = { en: {
       "summary": "HEPA filtration · USB power · Car & desktop",
       "description": "The CP05 is a compact car and desktop air purifier with a carbon-fiber-look finish, a CADR of 40 m³/h and a maximum power consumption of 2 W. Its pre-filter, HEPA filter and activated carbon filter work with a 360° air intake and top turbine outlet. A base designed for essential oils adds an aromatherapy option.",
       "specifications": [
-        {"label": "Model", "value": "CP05"},
-        {"label": "Product dimensions", "value": "69.4 × 69.4 × 108 mm"},
-        {"label": "Net weight", "value": "174 g"},
-        {"label": "Finish", "value": "Carbon-fiber look"},
-        {"label": "Materials", "value": "ABS, stainless steel and natural rubber"},
-        {"label": "Input voltage", "value": "DC 5 V"},
-        {"label": "Maximum power", "value": "2 W"},
-        {"label": "CADR", "value": "40 m³/h"},
-        {"label": "Filtration", "value": "Pre-filter, HEPA filter and activated carbon filter"},
-        {"label": "Power connection", "value": "Micro USB"},
-        {"label": "USB cable length", "value": "0.8 m"},
-        {"label": "Noise level", "value": "35–45 dB"},
-        {"label": "Operating temperature", "value": "−10 to +45 °C"},
-        {"label": "Operating humidity", "value": "20–80% RH"},
-        {"label": "Storage temperature", "value": "−10 to +45 °C"},
-        {"label": "Certifications", "value": "CE, RoHS, FCC"},
-        {"label": "In the box", "value": "1 purifier, 1 filter and 1 English manual"}
+        {
+          "label": "Model",
+          "value": "CP05"
+        },
+        {
+          "label": "Product dimensions",
+          "value": "69.4 × 69.4 × 108 mm"
+        },
+        {
+          "label": "Net weight",
+          "value": "174 g"
+        },
+        {
+          "label": "Finish",
+          "value": "Carbon-fiber look"
+        },
+        {
+          "label": "Materials",
+          "value": "ABS, stainless steel and natural rubber"
+        },
+        {
+          "label": "Input voltage",
+          "value": "DC 5 V"
+        },
+        {
+          "label": "Maximum power",
+          "value": "2 W"
+        },
+        {
+          "label": "CADR",
+          "value": "40 m³/h"
+        },
+        {
+          "label": "Filtration",
+          "value": "Pre-filter, HEPA filter and activated carbon filter"
+        },
+        {
+          "label": "Power connection",
+          "value": "Micro USB"
+        },
+        {
+          "label": "USB cable length",
+          "value": "0.8 m"
+        },
+        {
+          "label": "Noise level",
+          "value": "35–45 dB"
+        },
+        {
+          "label": "Operating temperature",
+          "value": "−10 to +45 °C"
+        },
+        {
+          "label": "Operating humidity",
+          "value": "20–80% RH"
+        },
+        {
+          "label": "Storage temperature",
+          "value": "−10 to +45 °C"
+        },
+        {
+          "label": "Certifications",
+          "value": "CE, RoHS, FCC"
+        },
+        {
+          "label": "In the box",
+          "value": "1 purifier, 1 filter and 1 English manual"
+        }
       ],
       "features": [
         "Pre-filter, HEPA and activated carbon filtration.",
@@ -1263,9 +1789,18 @@ window.SITE_LOCALES = { en: {
       "summary": "1 / 2 / 2S / 3 / Pro",
       "description": "OEM & ODM is available.",
       "specifications": [
-        {"label": "Model", "value": "1 / 2 / 2S / 3 / Pro"},
-        {"label": "Filter size", "value": "Ø200 × 290 mm"},
-        {"label": "Color", "value": "Purple / Green / Blue / Grey"}
+        {
+          "label": "Model",
+          "value": "1 / 2 / 2S / 3 / Pro"
+        },
+        {
+          "label": "Filter size",
+          "value": "Ø200 × 290 mm"
+        },
+        {
+          "label": "Color",
+          "value": "Purple / Green / Blue / Grey"
+        }
       ],
       "features": []
     },
@@ -1275,9 +1810,18 @@ window.SITE_LOCALES = { en: {
       "summary": "100S & 200S",
       "description": "OEM & ODM is available.",
       "specifications": [
-        {"label": "100S filter size", "value": "286 × 316 × 35 mm"},
-        {"label": "200S filter size", "value": "340 × 398 × 49 mm"},
-        {"label": "Color", "value": "Yellow / White / Blue / Green"}
+        {
+          "label": "100S filter size",
+          "value": "286 × 316 × 35 mm"
+        },
+        {
+          "label": "200S filter size",
+          "value": "340 × 398 × 49 mm"
+        },
+        {
+          "label": "Color",
+          "value": "Yellow / White / Blue / Green"
+        }
       ],
       "features": []
     }

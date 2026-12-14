@@ -1,6 +1,5 @@
 'use strict';
 
-// Shared product, media and service data. Localized text lives in locales/.
 window.SITE_CONFIG = {
   "brand": {
     "name": "atohome"
@@ -96,23 +95,59 @@ window.SITE_CONFIG = {
   ],
   "factoryGallery": {
     "photos": [
-      {"image": "factoryPhoto01"},
-      {"image": "factoryPhoto02"},
-      {"image": "factoryPhoto03"},
-      {"image": "factoryPhoto04"},
-      {"image": "factoryPhoto05"},
-      {"image": "factoryPhoto06"},
-      {"image": "factoryPhoto07"},
-      {"image": "factoryPhoto08"},
-      {"image": "factoryPhoto09"}
+      {
+        "image": "factoryPhoto01"
+      },
+      {
+        "image": "factoryPhoto02"
+      },
+      {
+        "image": "factoryPhoto03"
+      },
+      {
+        "image": "factoryPhoto04"
+      },
+      {
+        "image": "factoryPhoto05"
+      },
+      {
+        "image": "factoryPhoto06"
+      },
+      {
+        "image": "factoryPhoto07"
+      },
+      {
+        "image": "factoryPhoto08"
+      },
+      {
+        "image": "factoryPhoto09"
+      }
     ],
     "videos": [
-      {"video": "factoryVideo01", "poster": "factoryVideo01Poster"},
-      {"video": "factoryVideo02", "poster": "factoryVideo02Poster"},
-      {"video": "factoryVideo03", "poster": "factoryVideo03Poster"},
-      {"video": "factoryVideo04", "poster": "factoryVideo04Poster"},
-      {"video": "factoryVideo05", "poster": "factoryVideo05Poster"},
-      {"video": "factoryVideo06", "poster": "factoryVideo06Poster"}
+      {
+        "video": "factoryVideo01",
+        "poster": "factoryVideo01Poster"
+      },
+      {
+        "video": "factoryVideo02",
+        "poster": "factoryVideo02Poster"
+      },
+      {
+        "video": "factoryVideo03",
+        "poster": "factoryVideo03Poster"
+      },
+      {
+        "video": "factoryVideo04",
+        "poster": "factoryVideo04Poster"
+      },
+      {
+        "video": "factoryVideo05",
+        "poster": "factoryVideo05Poster"
+      },
+      {
+        "video": "factoryVideo06",
+        "poster": "factoryVideo06Poster"
+      }
     ]
   },
   "products": [
@@ -192,7 +227,16 @@ window.SITE_CONFIG = {
       "id": "jh18",
       "category": "air",
       "image": "jh18",
-      "detailImages": ["jh18Detail01", "jh18Detail02", "jh18Detail03", "jh18Detail04", "jh18Detail05", "jh18Detail06", "jh18Detail07", "jh18Detail08"],
+      "detailImages": [
+        "jh18Detail01",
+        "jh18Detail02",
+        "jh18Detail03",
+        "jh18Detail04",
+        "jh18Detail05",
+        "jh18Detail06",
+        "jh18Detail07",
+        "jh18Detail08"
+      ],
       "price": null,
       "regular": null,
       "rating": null,
@@ -265,7 +309,11 @@ window.SITE_CONFIG = {
       "id": "jh15-pet-air-purifier",
       "category": "pet-air",
       "image": "jh15PetAir",
-      "detailImages": ["jh15Detail01", "jh15Detail02", "jh15Detail03"],
+      "detailImages": [
+        "jh15Detail01",
+        "jh15Detail02",
+        "jh15Detail03"
+      ],
       "price": null,
       "regular": null,
       "rating": null,
@@ -313,7 +361,8 @@ window.SITE_CONFIG = {
     "pet-air",
     "car-air",
     "hair-dryer",
-    "filters"
+    "filters",
+    "test"
   ],
   "defaultLanguage": "en",
   "inquiry": {
@@ -322,5 +371,4 @@ window.SITE_CONFIG = {
   }
 };
 
-// Both forms use the same deployed Google Apps Script endpoint.
 window.SITE_CONFIG.inquiry.endpoint = window.SITE_CONFIG.newsletter.endpoint;

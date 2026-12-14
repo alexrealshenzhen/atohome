@@ -16,7 +16,8 @@ window.SITE_LOCALES.es = {
     "car-air": "Purificador de aire para coche",
     "hair-dryer": "Secador de pelo",
     "filters": "Filtros y accesorios",
-    "favorites": "Tus favoritos"
+    "favorites": "Tus favoritos",
+    "test": "test"
   },
   "copy": {
     "catalog": {
@@ -206,23 +207,68 @@ window.SITE_LOCALES.es = {
       "playVideo": "Reproducir {title}",
       "videoError": "No se pudo reproducir este vídeo. Inténtalo de nuevo.",
       "photos": [
-        {"title": "Exposición de productos", "alt": "Exposición de productos y componentes para el cuidado del aire"},
-        {"title": "Taller de moldeo por inyección", "alt": "Un taller de moldeo por inyección con máquinas industriales"},
-        {"title": "Inspección de calidad", "alt": "Una mesa de trabajo junto a una sala acristalada en la fábrica"},
-        {"title": "Producción de filtros", "alt": "Material filtrante blanco plisado en una línea de producción de la fábrica"},
-        {"title": "Montaje de componentes", "alt": "Personal operando equipos junto a pilas de material filtrante blanco"},
-        {"title": "Zona de embalaje", "alt": "Cajas preparadas en la zona de embalaje de la fábrica"},
-        {"title": "Carga de contenedores", "alt": "Un contenedor preparado para la carga"},
-        {"title": "Detalle de envío", "alt": "Las puertas traseras cerradas de un contenedor de transporte sobre un camión"},
-        {"title": "Listos para entregar", "alt": "Cajas de productos terminados listas para su entrega"}
+        {
+          "title": "Exposición de productos",
+          "alt": "Exposición de productos y componentes para el cuidado del aire"
+        },
+        {
+          "title": "Taller de moldeo por inyección",
+          "alt": "Un taller de moldeo por inyección con máquinas industriales"
+        },
+        {
+          "title": "Inspección de calidad",
+          "alt": "Una mesa de trabajo junto a una sala acristalada en la fábrica"
+        },
+        {
+          "title": "Producción de filtros",
+          "alt": "Material filtrante blanco plisado en una línea de producción de la fábrica"
+        },
+        {
+          "title": "Montaje de componentes",
+          "alt": "Personal operando equipos junto a pilas de material filtrante blanco"
+        },
+        {
+          "title": "Zona de embalaje",
+          "alt": "Cajas preparadas en la zona de embalaje de la fábrica"
+        },
+        {
+          "title": "Carga de contenedores",
+          "alt": "Un contenedor preparado para la carga"
+        },
+        {
+          "title": "Detalle de envío",
+          "alt": "Las puertas traseras cerradas de un contenedor de transporte sobre un camión"
+        },
+        {
+          "title": "Listos para entregar",
+          "alt": "Cajas de productos terminados listas para su entrega"
+        }
       ],
       "videos": [
-        {"title": "Presentación del producto", "alt": "Vídeo del purificador de aire y su embalaje"},
-        {"title": "Procesamiento de filtros", "alt": "Vídeo de fábrica sobre el procesamiento de componentes del filtro"},
-        {"title": "Línea de embalaje", "alt": "Vídeo de fábrica sobre el embalaje del producto final"},
-        {"title": "Embalaje de filtros", "alt": "Vídeo de filtros rectangulares avanzando por una cinta de embalaje"},
-        {"title": "Funcionamiento del producto", "alt": "Vídeo de un aparato blanco cilíndrico, sus controles y sus componentes interiores"},
-        {"title": "Exhibición de productos terminados", "alt": "Vídeo de aparatos blancos cuadrados con rejillas superiores oscuras y controles iluminados en la fábrica"}
+        {
+          "title": "Presentación del producto",
+          "alt": "Vídeo del purificador de aire y su embalaje"
+        },
+        {
+          "title": "Procesamiento de filtros",
+          "alt": "Vídeo de fábrica sobre el procesamiento de componentes del filtro"
+        },
+        {
+          "title": "Línea de embalaje",
+          "alt": "Vídeo de fábrica sobre el embalaje del producto final"
+        },
+        {
+          "title": "Embalaje de filtros",
+          "alt": "Vídeo de filtros rectangulares avanzando por una cinta de embalaje"
+        },
+        {
+          "title": "Funcionamiento del producto",
+          "alt": "Vídeo de un aparato blanco cilíndrico, sus controles y sus componentes interiores"
+        },
+        {
+          "title": "Exhibición de productos terminados",
+          "alt": "Vídeo de aparatos blancos cuadrados con rejillas superiores oscuras y controles iluminados en la fábrica"
+        }
       ]
     },
     "solutions": {
@@ -273,23 +319,23 @@ window.SITE_LOCALES.es = {
       "questions": [
         {
           "title": "¿Puedo solicitar una muestra primero?",
-          "answer": "Elige el modelo de muestra que prefieras y contacta con nuestro especialista en ventas. Hay muestras gratuitas disponibles.",
+          "answer": "Elige el modelo de muestra que prefieras y contacta con nuestro especialista en ventas. Hay muestras gratuitas disponibles."
         },
         {
           "title": "¿Cuál es la cantidad mínima de pedido?",
-          "answer": "La cantidad mínima de pedido suele oscilar entre 100 y 1.000 unidades. Las cajas de color personalizado requieren un mínimo de 500 o 1.000 unidades.",
+          "answer": "La cantidad mínima de pedido suele oscilar entre 100 y 1.000 unidades. Las cajas de color personalizado requieren un mínimo de 500 o 1.000 unidades."
         },
         {
           "title": "¿Qué puedo personalizar?",
-          "answer": "Las opciones de personalización pueden incluir el color de la carcasa de plástico; el motor y el sistema de alimentación; UVC, N-ion y filtro HEPA; color personalizado y caja de embalaje amarilla; logotipo de marca personalizado; etiqueta de control de calidad; especificación; etiqueta; y manual de usuario.",
+          "answer": "Las opciones de personalización pueden incluir el color de la carcasa de plástico; el motor y el sistema de alimentación; UVC, N-ion y filtro HEPA; color personalizado y caja de embalaje amarilla; logotipo de marca personalizado; etiqueta de control de calidad; especificación; etiqueta; y manual de usuario."
         },
         {
           "title": "¿Qué certificaciones están disponibles?",
-          "answer": "Entre las certificaciones e informes disponibles se incluyen ISO 9001, CE, GS, ETL, RoHS, PAH, SGS, CB, TISI, SIRIM, SNI y patente de diseño industrial (ID).",
+          "answer": "Entre las certificaciones e informes disponibles se incluyen ISO 9001, CE, GS, ETL, RoHS, PAH, SGS, CB, TISI, SIRIM, SNI y patente de diseño industrial (ID)."
         },
         {
           "title": "¿Cómo encuentro el filtro de recambio adecuado?",
-          "answer": "Producimos y tenemos en stock filtros de repuesto para modelos de casi todas las marcas. Indícanos la marca y el modelo a nuestro especialista en ventas; si es posible, envíale fotos y las dimensiones exactas.",
+          "answer": "Producimos y tenemos en stock filtros de repuesto para modelos de casi todas las marcas. Indícanos la marca y el modelo a nuestro especialista en ventas; si es posible, envíale fotos y las dimensiones exactas."
         }
       ]
     },
@@ -833,14 +879,38 @@ window.SITE_LOCALES.es = {
       "summary": "10–15 m² · Filtración HEPA H11 compacta",
       "description": "El JH01 es un purificador compacto para habitaciones de 10–15 m², con un CADR de 100 m³/h, filtración de tres etapas y velocidades baja, media y alta.",
       "specifications": [
-        {"label": "CADR", "value": "100 m³/h"},
-        {"label": "Flujo de aire", "value": "120 m³/h"},
-        {"label": "Superficie recomendada", "value": "10–15 m²"},
-        {"label": "Tensión nominal", "value": "220–240 V, 50–60 Hz"},
-        {"label": "Potencia máxima", "value": "47 W"},
-        {"label": "Ruido máximo", "value": "≤35–55 dB"},
-        {"label": "Dimensiones del producto", "value": "280 × 153 × 495 mm"},
-        {"label": "Peso neto / bruto", "value": "1.8 kg / 2.3 kg"}
+        {
+          "label": "CADR",
+          "value": "100 m³/h"
+        },
+        {
+          "label": "Flujo de aire",
+          "value": "120 m³/h"
+        },
+        {
+          "label": "Superficie recomendada",
+          "value": "10–15 m²"
+        },
+        {
+          "label": "Tensión nominal",
+          "value": "220–240 V, 50–60 Hz"
+        },
+        {
+          "label": "Potencia máxima",
+          "value": "47 W"
+        },
+        {
+          "label": "Ruido máximo",
+          "value": "≤35–55 dB"
+        },
+        {
+          "label": "Dimensiones del producto",
+          "value": "280 × 153 × 495 mm"
+        },
+        {
+          "label": "Peso neto / bruto",
+          "value": "1.8 kg / 2.3 kg"
+        }
       ],
       "features": [
         "Filtración de tres etapas: prefiltro, HEPA H11 y carbón activado.",
@@ -856,17 +926,50 @@ window.SITE_LOCALES.es = {
       "summary": "30–50 m² · Opción de color personalizado",
       "description": "El JH06 Pro combina un CADR de 300 m³/h con filtración HEPA H11, control de PM2.5 y pantalla de temperatura para habitaciones de 30–50 m², con pintura pulverizada en colores personalizados.",
       "specifications": [
-        {"label": "CADR", "value": "300 m³/h"},
-        {"label": "Flujo de aire", "value": "220 m³/h"},
-        {"label": "Superficie recomendada", "value": "30–50 m²"},
-        {"label": "Color", "value": "Blanco"},
-        {"label": "Material", "value": "ABS"},
-        {"label": "Tensión nominal", "value": "220–240 V, 50–60 Hz"},
-        {"label": "Potencia máxima", "value": "≤40 W"},
-        {"label": "Ruido máximo", "value": "≤35 dB"},
-        {"label": "Dimensiones del producto", "value": "330 × 200 × 630 mm"},
-        {"label": "Dimensiones del embalaje", "value": "375 × 238 × 670 mm"},
-        {"label": "Peso neto / bruto", "value": "4.5 kg / 5.1 kg"}
+        {
+          "label": "CADR",
+          "value": "300 m³/h"
+        },
+        {
+          "label": "Flujo de aire",
+          "value": "220 m³/h"
+        },
+        {
+          "label": "Superficie recomendada",
+          "value": "30–50 m²"
+        },
+        {
+          "label": "Color",
+          "value": "Blanco"
+        },
+        {
+          "label": "Material",
+          "value": "ABS"
+        },
+        {
+          "label": "Tensión nominal",
+          "value": "220–240 V, 50–60 Hz"
+        },
+        {
+          "label": "Potencia máxima",
+          "value": "≤40 W"
+        },
+        {
+          "label": "Ruido máximo",
+          "value": "≤35 dB"
+        },
+        {
+          "label": "Dimensiones del producto",
+          "value": "330 × 200 × 630 mm"
+        },
+        {
+          "label": "Dimensiones del embalaje",
+          "value": "375 × 238 × 670 mm"
+        },
+        {
+          "label": "Peso neto / bruto",
+          "value": "4.5 kg / 5.1 kg"
+        }
       ],
       "features": [
         "Filtración de tres etapas: prefiltro, HEPA H11 y carbón activado.",
@@ -884,15 +987,42 @@ window.SITE_LOCALES.es = {
       "summary": "40–60 m² · Pantalla LCD y UVC",
       "description": "El JH12 combina un CADR de 300 m³/h con pantalla táctil LCD, control de PM2.5, esterilización UVC y mando a distancia para espacios de 40–60 m².",
       "specifications": [
-        {"label": "CADR", "value": "300 m³/h"},
-        {"label": "Flujo de aire", "value": "350 m³/h"},
-        {"label": "Superficie recomendada", "value": "40–60 m²"},
-        {"label": "Tensión nominal", "value": "AC 220–240 V, 50–60 Hz"},
-        {"label": "Potencia máxima", "value": "47 W"},
-        {"label": "Nivel de ruido", "value": "24–50 dB"},
-        {"label": "Dimensiones del producto", "value": "370 × 180 × 567 mm"},
-        {"label": "Dimensiones del embalaje", "value": "440 × 250 × 665 mm"},
-        {"label": "Peso neto / bruto", "value": "4.5 kg / 5 kg"}
+        {
+          "label": "CADR",
+          "value": "300 m³/h"
+        },
+        {
+          "label": "Flujo de aire",
+          "value": "350 m³/h"
+        },
+        {
+          "label": "Superficie recomendada",
+          "value": "40–60 m²"
+        },
+        {
+          "label": "Tensión nominal",
+          "value": "AC 220–240 V, 50–60 Hz"
+        },
+        {
+          "label": "Potencia máxima",
+          "value": "47 W"
+        },
+        {
+          "label": "Nivel de ruido",
+          "value": "24–50 dB"
+        },
+        {
+          "label": "Dimensiones del producto",
+          "value": "370 × 180 × 567 mm"
+        },
+        {
+          "label": "Dimensiones del embalaje",
+          "value": "440 × 250 × 665 mm"
+        },
+        {
+          "label": "Peso neto / bruto",
+          "value": "4.5 kg / 5 kg"
+        }
       ],
       "features": [
         "Pantalla digital LCD con control táctil de encendido, temporizador, modo, iones negativos, esterilización UV y velocidad.",
@@ -909,15 +1039,42 @@ window.SITE_LOCALES.es = {
       "summary": "30–65 m² · Función de humidificación",
       "description": "El JH16 combina un CADR de 300 m³/h con filtración HEPA H11, función de humidificación y temporizador de 1–12 horas para espacios de hasta 65 m².",
       "specifications": [
-        {"label": "CADR", "value": "300 m³/h"},
-        {"label": "Flujo de aire", "value": "330 m³/h"},
-        {"label": "Superficie recomendada", "value": "30–65 m²"},
-        {"label": "Tensión nominal", "value": "AC 110–120 / 220–240 V, 50–60 Hz"},
-        {"label": "Potencia máxima", "value": "47 W"},
-        {"label": "Ruido máximo", "value": "≤35–55 dB"},
-        {"label": "Dimensiones del producto", "value": "287 × 287 × 596 mm"},
-        {"label": "Dimensiones del embalaje", "value": "330 × 330 × 630 mm"},
-        {"label": "Peso neto / bruto", "value": "4.5 kg / 5.2 kg"}
+        {
+          "label": "CADR",
+          "value": "300 m³/h"
+        },
+        {
+          "label": "Flujo de aire",
+          "value": "330 m³/h"
+        },
+        {
+          "label": "Superficie recomendada",
+          "value": "30–65 m²"
+        },
+        {
+          "label": "Tensión nominal",
+          "value": "AC 110–120 / 220–240 V, 50–60 Hz"
+        },
+        {
+          "label": "Potencia máxima",
+          "value": "47 W"
+        },
+        {
+          "label": "Ruido máximo",
+          "value": "≤35–55 dB"
+        },
+        {
+          "label": "Dimensiones del producto",
+          "value": "287 × 287 × 596 mm"
+        },
+        {
+          "label": "Dimensiones del embalaje",
+          "value": "330 × 330 × 630 mm"
+        },
+        {
+          "label": "Peso neto / bruto",
+          "value": "4.5 kg / 5.2 kg"
+        }
       ],
       "features": [
         "Filtración de tres etapas: prefiltro, HEPA H11 y carbón activado.",
@@ -933,19 +1090,58 @@ window.SITE_LOCALES.es = {
       "summary": "40–60 m² · HEPA H13 · Control mediante Tuya",
       "description": "El JH18 combina un CADR de 520 m³/h con filtración HEPA H13 para habitaciones de 40–60 m². La humidificación por atomización ultrasónica, sus cuatro modos de ventilación y el control mediante la aplicación Tuya facilitan el cuidado diario del aire, con iones negativos, luz UV y aviso de cambio de filtro.",
       "specifications": [
-        {"label": "CADR", "value": "520 m³/h"},
-        {"label": "Caudal de aire", "value": "513 m³/h"},
-        {"label": "Superficie recomendada", "value": "40–60 m²"},
-        {"label": "Tensión nominal", "value": "220–240 V"},
-        {"label": "Potencia máxima", "value": "47 W"},
-        {"label": "Ruido máximo", "value": "≤28–55 dB"},
-        {"label": "Dimensiones del producto", "value": "320 × 320 × 660 mm"},
-        {"label": "Dimensiones del embalaje", "value": "365 × 365 × 680 mm"},
-        {"label": "Peso neto / bruto", "value": "8,2 kg / 9 kg"},
-        {"label": "Filtro", "value": "HEPA H13"},
-        {"label": "Modos de ventilación", "value": "Sueño / Medio / Alto / Automático"},
-        {"label": "Aviso de cambio de filtro", "value": "3.000 horas"},
-        {"label": "Carga por contenedor (20GP / 40HQ)", "value": "306 / 750 unidades"}
+        {
+          "label": "CADR",
+          "value": "520 m³/h"
+        },
+        {
+          "label": "Caudal de aire",
+          "value": "513 m³/h"
+        },
+        {
+          "label": "Superficie recomendada",
+          "value": "40–60 m²"
+        },
+        {
+          "label": "Tensión nominal",
+          "value": "220–240 V"
+        },
+        {
+          "label": "Potencia máxima",
+          "value": "47 W"
+        },
+        {
+          "label": "Ruido máximo",
+          "value": "≤28–55 dB"
+        },
+        {
+          "label": "Dimensiones del producto",
+          "value": "320 × 320 × 660 mm"
+        },
+        {
+          "label": "Dimensiones del embalaje",
+          "value": "365 × 365 × 680 mm"
+        },
+        {
+          "label": "Peso neto / bruto",
+          "value": "8,2 kg / 9 kg"
+        },
+        {
+          "label": "Filtro",
+          "value": "HEPA H13"
+        },
+        {
+          "label": "Modos de ventilación",
+          "value": "Sueño / Medio / Alto / Automático"
+        },
+        {
+          "label": "Aviso de cambio de filtro",
+          "value": "3.000 horas"
+        },
+        {
+          "label": "Carga por contenedor (20GP / 40HQ)",
+          "value": "306 / 750 unidades"
+        }
       ],
       "features": [
         "Filtración HEPA H13.",
@@ -1046,18 +1242,52 @@ window.SITE_LOCALES.es = {
       "summary": "1800 W · 2 velocidades · 3 niveles de temperatura",
       "description": "El HD-8820 es un secador doméstico de ABS con motor AC, dos velocidades y tres niveles de temperatura. Su cable de 2–3 m y la protección contra sobrecalentamiento lo hacen práctico para casa, viajes, hoteles y salones.",
       "specifications": [
-        {"label": "Material", "value": "ABS"},
-        {"label": "Tipo de motor", "value": "Motor AC"},
-        {"label": "Tensión y frecuencia nominales", "value": "220–240 V, 50/60 Hz"},
-        {"label": "Potencia", "value": "1800 W"},
-        {"label": "Longitud del cable", "value": "2–3 m"},
-        {"label": "Velocidades", "value": "2"},
-        {"label": "Niveles de temperatura", "value": "3"},
-        {"label": "Color", "value": "Diseño estampado; colores personalizados disponibles"},
-        {"label": "Protección", "value": "Protección contra sobrecalentamiento"},
-        {"label": "Certificaciones", "value": "CE, CB, CCC, RoHS"}
+        {
+          "label": "Material",
+          "value": "ABS"
+        },
+        {
+          "label": "Tipo de motor",
+          "value": "Motor AC"
+        },
+        {
+          "label": "Tensión y frecuencia nominales",
+          "value": "220–240 V, 50/60 Hz"
+        },
+        {
+          "label": "Potencia",
+          "value": "1800 W"
+        },
+        {
+          "label": "Longitud del cable",
+          "value": "2–3 m"
+        },
+        {
+          "label": "Velocidades",
+          "value": "2"
+        },
+        {
+          "label": "Niveles de temperatura",
+          "value": "3"
+        },
+        {
+          "label": "Color",
+          "value": "Diseño estampado; colores personalizados disponibles"
+        },
+        {
+          "label": "Protección",
+          "value": "Protección contra sobrecalentamiento"
+        },
+        {
+          "label": "Certificaciones",
+          "value": "CE, CB, CCC, RoHS"
+        }
       ],
-      "features": ["Dos velocidades y tres niveles de temperatura.", "Protección contra sobrecalentamiento.", "Colores personalizados disponibles."]
+      "features": [
+        "Dos velocidades y tres niveles de temperatura.",
+        "Protección contra sobrecalentamiento.",
+        "Colores personalizados disponibles."
+      ]
     },
     "hd-8821": {
       "name": "Secador de pelo HD-8821",
@@ -1065,18 +1295,52 @@ window.SITE_LOCALES.es = {
       "summary": "1500 W · 2 velocidades · 2 niveles de temperatura",
       "description": "El HD-8821 es un secador doméstico de ABS con motor AC, dos velocidades, dos niveles de temperatura y un cable de 1,8 m. La protección contra sobrecalentamiento permite usarlo en casa, de viaje, en hoteles y salones.",
       "specifications": [
-        {"label": "Material", "value": "ABS"},
-        {"label": "Tipo de motor", "value": "Motor AC"},
-        {"label": "Tensión y frecuencia nominales", "value": "220–240 V, 50/60 Hz"},
-        {"label": "Potencia", "value": "1500 W"},
-        {"label": "Longitud del cable", "value": "1,8 m"},
-        {"label": "Velocidades", "value": "2"},
-        {"label": "Niveles de temperatura", "value": "2"},
-        {"label": "Color", "value": "Diseño estampado; colores personalizados disponibles"},
-        {"label": "Protección", "value": "Protección contra sobrecalentamiento"},
-        {"label": "Certificaciones", "value": "CE, CB, CCC, RoHS"}
+        {
+          "label": "Material",
+          "value": "ABS"
+        },
+        {
+          "label": "Tipo de motor",
+          "value": "Motor AC"
+        },
+        {
+          "label": "Tensión y frecuencia nominales",
+          "value": "220–240 V, 50/60 Hz"
+        },
+        {
+          "label": "Potencia",
+          "value": "1500 W"
+        },
+        {
+          "label": "Longitud del cable",
+          "value": "1,8 m"
+        },
+        {
+          "label": "Velocidades",
+          "value": "2"
+        },
+        {
+          "label": "Niveles de temperatura",
+          "value": "2"
+        },
+        {
+          "label": "Color",
+          "value": "Diseño estampado; colores personalizados disponibles"
+        },
+        {
+          "label": "Protección",
+          "value": "Protección contra sobrecalentamiento"
+        },
+        {
+          "label": "Certificaciones",
+          "value": "CE, CB, CCC, RoHS"
+        }
       ],
-      "features": ["Dos velocidades y dos niveles de temperatura.", "Protección contra sobrecalentamiento.", "Colores personalizados disponibles."]
+      "features": [
+        "Dos velocidades y dos niveles de temperatura.",
+        "Protección contra sobrecalentamiento.",
+        "Colores personalizados disponibles."
+      ]
     },
     "hd-8822": {
       "name": "Secador de pelo HD-8822",
@@ -1084,18 +1348,52 @@ window.SITE_LOCALES.es = {
       "summary": "1500 W · 2 velocidades · 3 niveles de temperatura",
       "description": "El HD-8822 es un secador doméstico de ABS con motor AC, dos velocidades, tres niveles de temperatura y un cable de 1,8–3 m. La protección contra sobrecalentamiento permite usarlo en casa, de viaje, en hoteles y salones.",
       "specifications": [
-        {"label": "Material", "value": "ABS"},
-        {"label": "Tipo de motor", "value": "Motor AC"},
-        {"label": "Tensión y frecuencia nominales", "value": "220–240 V, 50/60 Hz"},
-        {"label": "Potencia", "value": "1500 W"},
-        {"label": "Longitud del cable", "value": "1,8–3 m"},
-        {"label": "Velocidades", "value": "2"},
-        {"label": "Niveles de temperatura", "value": "3"},
-        {"label": "Color", "value": "Diseño estampado; colores personalizados disponibles"},
-        {"label": "Protección", "value": "Protección contra sobrecalentamiento"},
-        {"label": "Certificaciones", "value": "CE, CB, CCC, RoHS"}
+        {
+          "label": "Material",
+          "value": "ABS"
+        },
+        {
+          "label": "Tipo de motor",
+          "value": "Motor AC"
+        },
+        {
+          "label": "Tensión y frecuencia nominales",
+          "value": "220–240 V, 50/60 Hz"
+        },
+        {
+          "label": "Potencia",
+          "value": "1500 W"
+        },
+        {
+          "label": "Longitud del cable",
+          "value": "1,8–3 m"
+        },
+        {
+          "label": "Velocidades",
+          "value": "2"
+        },
+        {
+          "label": "Niveles de temperatura",
+          "value": "3"
+        },
+        {
+          "label": "Color",
+          "value": "Diseño estampado; colores personalizados disponibles"
+        },
+        {
+          "label": "Protección",
+          "value": "Protección contra sobrecalentamiento"
+        },
+        {
+          "label": "Certificaciones",
+          "value": "CE, CB, CCC, RoHS"
+        }
       ],
-      "features": ["Dos velocidades y tres niveles de temperatura.", "Protección contra sobrecalentamiento.", "Colores personalizados disponibles."]
+      "features": [
+        "Dos velocidades y tres niveles de temperatura.",
+        "Protección contra sobrecalentamiento.",
+        "Colores personalizados disponibles."
+      ]
     },
     "hd-8801": {
       "name": "Secador de pelo HD-8801",
@@ -1103,18 +1401,52 @@ window.SITE_LOCALES.es = {
       "summary": "800 W · 2 velocidades · 3 niveles de temperatura",
       "description": "El HD-8801 es un secador doméstico de 800 W con motor AC, dos velocidades, tres niveles de temperatura y un cable de 2 m. La protección contra sobrecalentamiento permite usarlo en casa, de viaje, en hoteles y salones.",
       "specifications": [
-        {"label": "Material", "value": "ABS"},
-        {"label": "Tipo de motor", "value": "Motor AC"},
-        {"label": "Tensión y frecuencia nominales", "value": "220–240 V, 50/60 Hz"},
-        {"label": "Potencia", "value": "800 W"},
-        {"label": "Longitud del cable", "value": "2 m"},
-        {"label": "Velocidades", "value": "2"},
-        {"label": "Niveles de temperatura", "value": "3"},
-        {"label": "Color", "value": "Diseño estampado; colores personalizados disponibles"},
-        {"label": "Protección", "value": "Protección contra sobrecalentamiento"},
-        {"label": "Certificaciones", "value": "CE, CB, CCC, RoHS"}
+        {
+          "label": "Material",
+          "value": "ABS"
+        },
+        {
+          "label": "Tipo de motor",
+          "value": "Motor AC"
+        },
+        {
+          "label": "Tensión y frecuencia nominales",
+          "value": "220–240 V, 50/60 Hz"
+        },
+        {
+          "label": "Potencia",
+          "value": "800 W"
+        },
+        {
+          "label": "Longitud del cable",
+          "value": "2 m"
+        },
+        {
+          "label": "Velocidades",
+          "value": "2"
+        },
+        {
+          "label": "Niveles de temperatura",
+          "value": "3"
+        },
+        {
+          "label": "Color",
+          "value": "Diseño estampado; colores personalizados disponibles"
+        },
+        {
+          "label": "Protección",
+          "value": "Protección contra sobrecalentamiento"
+        },
+        {
+          "label": "Certificaciones",
+          "value": "CE, CB, CCC, RoHS"
+        }
       ],
-      "features": ["Dos velocidades y tres niveles de temperatura.", "Protección contra sobrecalentamiento.", "Colores personalizados disponibles."]
+      "features": [
+        "Dos velocidades y tres niveles de temperatura.",
+        "Protección contra sobrecalentamiento.",
+        "Colores personalizados disponibles."
+      ]
     },
     "hd-9901": {
       "name": "Secador de pelo HD-9901",
@@ -1122,13 +1454,30 @@ window.SITE_LOCALES.es = {
       "summary": "1400–1600 W · 600 g de peso neto",
       "description": "El HD-9901 es un secador doméstico con una potencia de 1400–1600 W, cable de 1,8 m y un peso neto de 600 g. Hay colores personalizados disponibles.",
       "specifications": [
-        {"label": "Tensión y frecuencia nominales", "value": "AC 220–240 V, 50–60 Hz"},
-        {"label": "Potencia", "value": "1400–1600 W"},
-        {"label": "Longitud del cable", "value": "1,8 m"},
-        {"label": "Peso neto", "value": "600 g"},
-        {"label": "Color", "value": "Gris, blanco, gris-rojo, rosa o rojo; colores personalizados disponibles"}
+        {
+          "label": "Tensión y frecuencia nominales",
+          "value": "AC 220–240 V, 50–60 Hz"
+        },
+        {
+          "label": "Potencia",
+          "value": "1400–1600 W"
+        },
+        {
+          "label": "Longitud del cable",
+          "value": "1,8 m"
+        },
+        {
+          "label": "Peso neto",
+          "value": "600 g"
+        },
+        {
+          "label": "Color",
+          "value": "Gris, blanco, gris-rojo, rosa o rojo; colores personalizados disponibles"
+        }
       ],
-      "features": ["Varios colores disponibles y opción de colores personalizados."]
+      "features": [
+        "Varios colores disponibles y opción de colores personalizados."
+      ]
     },
     "h13-pet-air-purifier": {
       "name": "Purificador de aire para mascotas JH13",
@@ -1136,18 +1485,54 @@ window.SITE_LOCALES.es = {
       "summary": "40–60 m² · Controles táctiles LCD · UVC",
       "description": "El purificador de aire para mascotas JH13 está pensado para espacios de 40–60 m². Ofrece un CADR de 300 m³/h y un filtro compuesto de 40 mm con capas HEPA, carbón y PCO. La pantalla táctil, el indicador de calidad del aire en tres colores y el mando a distancia facilitan su uso diario.",
       "specifications": [
-        {"label": "CADR", "value": "300 m³/h"},
-        {"label": "Flujo de aire", "value": "350 m³/h"},
-        {"label": "Superficie recomendada", "value": "40–60 m²"},
-        {"label": "Tensión y frecuencia nominales", "value": "AC 220–240 V, 50–60 Hz"},
-        {"label": "Potencia máxima", "value": "47 W"},
-        {"label": "Nivel de ruido", "value": "24–50 dB"},
-        {"label": "Dimensiones del producto", "value": "370 × 180 × 567 mm"},
-        {"label": "Dimensiones del embalaje", "value": "440 × 250 × 665 mm"},
-        {"label": "Peso neto / bruto", "value": "4,5 kg / 5 kg"},
-        {"label": "Filtro compuesto", "value": "HEPA de 40 mm + carbón + PCO"},
-        {"label": "UVC", "value": "6 W"},
-        {"label": "Aviso de cambio de filtro", "value": "3000 horas"}
+        {
+          "label": "CADR",
+          "value": "300 m³/h"
+        },
+        {
+          "label": "Flujo de aire",
+          "value": "350 m³/h"
+        },
+        {
+          "label": "Superficie recomendada",
+          "value": "40–60 m²"
+        },
+        {
+          "label": "Tensión y frecuencia nominales",
+          "value": "AC 220–240 V, 50–60 Hz"
+        },
+        {
+          "label": "Potencia máxima",
+          "value": "47 W"
+        },
+        {
+          "label": "Nivel de ruido",
+          "value": "24–50 dB"
+        },
+        {
+          "label": "Dimensiones del producto",
+          "value": "370 × 180 × 567 mm"
+        },
+        {
+          "label": "Dimensiones del embalaje",
+          "value": "440 × 250 × 665 mm"
+        },
+        {
+          "label": "Peso neto / bruto",
+          "value": "4,5 kg / 5 kg"
+        },
+        {
+          "label": "Filtro compuesto",
+          "value": "HEPA de 40 mm + carbón + PCO"
+        },
+        {
+          "label": "UVC",
+          "value": "6 W"
+        },
+        {
+          "label": "Aviso de cambio de filtro",
+          "value": "3000 horas"
+        }
       ],
       "features": [
         "Controles táctiles LCD para encendido, temporizador, modo, iones negativos, esterilización UV y velocidad.",
@@ -1165,27 +1550,69 @@ window.SITE_LOCALES.es = {
       "summary": "42 m² · Modo automático · Filtro 3 en 1",
       "description": "El purificador de aire para mascotas JH15 está diseñado para espacios de hasta 42 m². Su CADR de 350 m³/h, la filtración con prefiltro, HEPA y carbón activado, y el modo automático con sensor de polvo favorecen la limpieza diaria del aire.",
       "specifications": [
-        {"label": "Modelo", "value": "JH15"},
-        {"label": "CADR (CMH)", "value": "350 m³/h"},
-        {"label": "CADR (CFM)", "value": "205 ft³/min"},
-        {"label": "Área de cobertura (5 renovaciones/hora)", "value": "42 m² / 452 ft²"},
-        {"label": "Alimentación", "value": "DC 24 V"},
-        {"label": "Filtro", "value": "Prefiltro + HEPA + carbón (3 en 1)"},
-        {"label": "Dimensiones del producto", "value": "312 × 412 × 166 mm"},
-        {"label": "Dimensiones de la caja de regalo", "value": "345 × 445 × 197 mm"},
-        {"label": "Peso neto", "value": "4.1 kg"},
-        {"label": "Peso bruto", "value": "4.6 kg"},
-        {"label": "Dimensiones de la caja máster (3 unidades)", "value": "575 × 335 × 445 mm"},
-        {"label": "Peso neto de la caja máster", "value": "12.3 kg"},
-        {"label": "Peso bruto de la caja máster", "value": "14 kg"},
-        {"label": "Nivel de ruido", "value": "25–58 dB(A)"}
+        {
+          "label": "Modelo",
+          "value": "JH15"
+        },
+        {
+          "label": "CADR (CMH)",
+          "value": "350 m³/h"
+        },
+        {
+          "label": "CADR (CFM)",
+          "value": "205 ft³/min"
+        },
+        {
+          "label": "Área de cobertura (5 renovaciones/hora)",
+          "value": "42 m² / 452 ft²"
+        },
+        {
+          "label": "Alimentación",
+          "value": "DC 24 V"
+        },
+        {
+          "label": "Filtro",
+          "value": "Prefiltro + HEPA + carbón (3 en 1)"
+        },
+        {
+          "label": "Dimensiones del producto",
+          "value": "312 × 412 × 166 mm"
+        },
+        {
+          "label": "Dimensiones de la caja de regalo",
+          "value": "345 × 445 × 197 mm"
+        },
+        {
+          "label": "Peso neto",
+          "value": "4.1 kg"
+        },
+        {
+          "label": "Peso bruto",
+          "value": "4.6 kg"
+        },
+        {
+          "label": "Dimensiones de la caja máster (3 unidades)",
+          "value": "575 × 335 × 445 mm"
+        },
+        {
+          "label": "Peso neto de la caja máster",
+          "value": "12.3 kg"
+        },
+        {
+          "label": "Peso bruto de la caja máster",
+          "value": "14 kg"
+        },
+        {
+          "label": "Nivel de ruido",
+          "value": "25–58 dB(A)"
+        }
       ],
       "features": [
         "Modo automático con sensor de polvo.",
         "Modo de descanso y cuatro velocidades de ventilación.",
         "Bloqueo infantil y temporizador de 1–8 horas.",
         "Panel táctil con pantalla digital de PM2.5.",
-        "Indicador luminoso de cuatro colores: rojo, verde, amarillo y azul.",
+        "Indicador luminoso de cuatro colores: rojo, verde, amarillo y azul."
       ],
       "detailImageAlts": [
         "Vista en tres cuartos del purificador de aire para mascotas JH15.",
@@ -1199,22 +1626,70 @@ window.SITE_LOCALES.es = {
       "summary": "Flujo de aire de 60 m³/h · Alimentación USB · Coche y escritorio",
       "description": "El CP06 es un purificador compacto para coche y escritorio con filtro HEPA H13, prefiltro y filtro de carbón activado. Se alimenta mediante una conexión Micro USB de 5 V y ofrece un flujo de aire de 60 m³/h con una potencia máxima de 5 W, además de una función de aromaterapia.",
       "specifications": [
-        {"label": "Modelo", "value": "CP06"},
-        {"label": "Dimensiones del producto", "value": "189 × 76 × 90 mm"},
-        {"label": "Peso neto", "value": "384 g"},
-        {"label": "Color", "value": "Negro"},
-        {"label": "Materiales", "value": "ABS, acero y caucho de silicona"},
-        {"label": "Tensión de entrada", "value": "DC 5 V"},
-        {"label": "Potencia máxima", "value": "5 W"},
-        {"label": "Flujo de aire", "value": "60 m³/h"},
-        {"label": "Filtración", "value": "Prefiltro, filtro HEPA H13 y filtro de carbón activado"},
-        {"label": "Conexión de alimentación", "value": "Micro USB"},
-        {"label": "Longitud del cable USB", "value": "1,0 m"},
-        {"label": "Temperatura de funcionamiento", "value": "De −10 a +45 °C"},
-        {"label": "Humedad de funcionamiento", "value": "20–80% HR"},
-        {"label": "Temperatura de almacenamiento", "value": "De −10 a +45 °C"},
-        {"label": "Certificaciones", "value": "CE, RoHS, FCC"},
-        {"label": "Contenido de la caja", "value": "1 purificador, 1 filtro y 1 manual"}
+        {
+          "label": "Modelo",
+          "value": "CP06"
+        },
+        {
+          "label": "Dimensiones del producto",
+          "value": "189 × 76 × 90 mm"
+        },
+        {
+          "label": "Peso neto",
+          "value": "384 g"
+        },
+        {
+          "label": "Color",
+          "value": "Negro"
+        },
+        {
+          "label": "Materiales",
+          "value": "ABS, acero y caucho de silicona"
+        },
+        {
+          "label": "Tensión de entrada",
+          "value": "DC 5 V"
+        },
+        {
+          "label": "Potencia máxima",
+          "value": "5 W"
+        },
+        {
+          "label": "Flujo de aire",
+          "value": "60 m³/h"
+        },
+        {
+          "label": "Filtración",
+          "value": "Prefiltro, filtro HEPA H13 y filtro de carbón activado"
+        },
+        {
+          "label": "Conexión de alimentación",
+          "value": "Micro USB"
+        },
+        {
+          "label": "Longitud del cable USB",
+          "value": "1,0 m"
+        },
+        {
+          "label": "Temperatura de funcionamiento",
+          "value": "De −10 a +45 °C"
+        },
+        {
+          "label": "Humedad de funcionamiento",
+          "value": "20–80% HR"
+        },
+        {
+          "label": "Temperatura de almacenamiento",
+          "value": "De −10 a +45 °C"
+        },
+        {
+          "label": "Certificaciones",
+          "value": "CE, RoHS, FCC"
+        },
+        {
+          "label": "Contenido de la caja",
+          "value": "1 purificador, 1 filtro y 1 manual"
+        }
       ],
       "features": [
         "Filtración HEPA H13 con prefiltro y capa de carbón activado.",
@@ -1230,23 +1705,74 @@ window.SITE_LOCALES.es = {
       "summary": "Filtración HEPA · Alimentación USB · Coche y escritorio",
       "description": "El CP05 es un purificador compacto para coche y escritorio con acabado de aspecto de fibra de carbono, un CADR de 40 m³/h y una potencia máxima de 2 W. Combina prefiltro, filtro HEPA y carbón activado con entrada de aire de 360° y salida superior de turbina. Su base para aceites esenciales ofrece una opción de aromaterapia.",
       "specifications": [
-        {"label": "Modelo", "value": "CP05"},
-        {"label": "Dimensiones del producto", "value": "69,4 × 69,4 × 108 mm"},
-        {"label": "Peso neto", "value": "174 g"},
-        {"label": "Acabado", "value": "Aspecto de fibra de carbono"},
-        {"label": "Materiales", "value": "ABS, acero inoxidable y caucho natural"},
-        {"label": "Tensión de entrada", "value": "DC 5 V"},
-        {"label": "Potencia máxima", "value": "2 W"},
-        {"label": "CADR", "value": "40 m³/h"},
-        {"label": "Filtración", "value": "Prefiltro, filtro HEPA y filtro de carbón activado"},
-        {"label": "Conexión de alimentación", "value": "Micro USB"},
-        {"label": "Longitud del cable USB", "value": "0,8 m"},
-        {"label": "Nivel de ruido", "value": "35–45 dB"},
-        {"label": "Temperatura de funcionamiento", "value": "De −10 a +45 °C"},
-        {"label": "Humedad de funcionamiento", "value": "20–80% HR"},
-        {"label": "Temperatura de almacenamiento", "value": "De −10 a +45 °C"},
-        {"label": "Certificaciones", "value": "CE, RoHS, FCC"},
-        {"label": "Contenido de la caja", "value": "1 purificador, 1 filtro y 1 manual en inglés"}
+        {
+          "label": "Modelo",
+          "value": "CP05"
+        },
+        {
+          "label": "Dimensiones del producto",
+          "value": "69,4 × 69,4 × 108 mm"
+        },
+        {
+          "label": "Peso neto",
+          "value": "174 g"
+        },
+        {
+          "label": "Acabado",
+          "value": "Aspecto de fibra de carbono"
+        },
+        {
+          "label": "Materiales",
+          "value": "ABS, acero inoxidable y caucho natural"
+        },
+        {
+          "label": "Tensión de entrada",
+          "value": "DC 5 V"
+        },
+        {
+          "label": "Potencia máxima",
+          "value": "2 W"
+        },
+        {
+          "label": "CADR",
+          "value": "40 m³/h"
+        },
+        {
+          "label": "Filtración",
+          "value": "Prefiltro, filtro HEPA y filtro de carbón activado"
+        },
+        {
+          "label": "Conexión de alimentación",
+          "value": "Micro USB"
+        },
+        {
+          "label": "Longitud del cable USB",
+          "value": "0,8 m"
+        },
+        {
+          "label": "Nivel de ruido",
+          "value": "35–45 dB"
+        },
+        {
+          "label": "Temperatura de funcionamiento",
+          "value": "De −10 a +45 °C"
+        },
+        {
+          "label": "Humedad de funcionamiento",
+          "value": "20–80% HR"
+        },
+        {
+          "label": "Temperatura de almacenamiento",
+          "value": "De −10 a +45 °C"
+        },
+        {
+          "label": "Certificaciones",
+          "value": "CE, RoHS, FCC"
+        },
+        {
+          "label": "Contenido de la caja",
+          "value": "1 purificador, 1 filtro y 1 manual en inglés"
+        }
       ],
       "features": [
         "Filtración con prefiltro, HEPA y carbón activado.",
@@ -1263,9 +1789,18 @@ window.SITE_LOCALES.es = {
       "summary": "1 / 2 / 2S / 3 / Pro",
       "description": "OEM y ODM disponibles.",
       "specifications": [
-        {"label": "Modelo", "value": "1 / 2 / 2S / 3 / Pro"},
-        {"label": "Dimensiones del filtro", "value": "Ø200 × 290 mm"},
-        {"label": "Color", "value": "Morado / Verde / Azul / Gris"}
+        {
+          "label": "Modelo",
+          "value": "1 / 2 / 2S / 3 / Pro"
+        },
+        {
+          "label": "Dimensiones del filtro",
+          "value": "Ø200 × 290 mm"
+        },
+        {
+          "label": "Color",
+          "value": "Morado / Verde / Azul / Gris"
+        }
       ],
       "features": []
     },
@@ -1275,9 +1810,18 @@ window.SITE_LOCALES.es = {
       "summary": "100S y 200S",
       "description": "OEM y ODM disponibles.",
       "specifications": [
-        {"label": "Dimensiones del filtro 100S", "value": "286 × 316 × 35 mm"},
-        {"label": "Dimensiones del filtro 200S", "value": "340 × 398 × 49 mm"},
-        {"label": "Color", "value": "Amarillo / Blanco / Azul / Verde"}
+        {
+          "label": "Dimensiones del filtro 100S",
+          "value": "286 × 316 × 35 mm"
+        },
+        {
+          "label": "Dimensiones del filtro 200S",
+          "value": "340 × 398 × 49 mm"
+        },
+        {
+          "label": "Color",
+          "value": "Amarillo / Blanco / Azul / Verde"
+        }
       ],
       "features": []
     }
