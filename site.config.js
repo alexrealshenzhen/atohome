@@ -361,8 +361,7 @@ window.SITE_CONFIG = {
     "pet-air",
     "car-air",
     "hair-dryer",
-    "filters",
-    "test"
+    "filters"
   ],
   "defaultLanguage": "en",
   "inquiry": {

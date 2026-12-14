@@ -16,8 +16,7 @@ window.SITE_LOCALES = { en: {
     "car-air": "Car Air Purifier",
     "hair-dryer": "Hair Dryer",
     "filters": "Filters & Accessories",
-    "favorites": "Your Favorites",
-    "test": "test"
+    "favorites": "Your Favorites"
   },
   "copy": {
     "catalog": {

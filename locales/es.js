@@ -16,8 +16,7 @@ window.SITE_LOCALES.es = {
     "car-air": "Purificador de aire para coche",
     "hair-dryer": "Secador de pelo",
     "filters": "Filtros y accesorios",
-    "favorites": "Tus favoritos",
-    "test": "test"
+    "favorites": "Tus favoritos"
   },
   "copy": {
     "catalog": {
