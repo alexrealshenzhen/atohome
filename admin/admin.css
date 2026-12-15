@@ -151,3 +151,54 @@ input[readonly]{background:var(--paper);color:var(--muted)}
 .connection-footer small,#publication-result{overflow-wrap:anywhere;color:#526864}
 #publication-result{margin:12px 0;font-size:14px}
 @media(max-width:720px){.connection-footer .heading-actions{display:grid;grid-template-columns:1fr 1fr;width:100%}.connection-card .form-section-header{align-items:flex-start}.connection-card .status-pill{white-space:nowrap}}
+
+/* 首页内容 · 推荐排序清单 */
+#featured-feedback{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+#featured-toggle:not([hidden]){display:inline-flex;align-items:center;gap:7px;width:auto;color:var(--teal);font-weight:600;white-space:nowrap}
+#featured-toggle:is(:hover,[aria-expanded=true]),#featured-checklist .button-link:hover{background:var(--teal-soft)}
+#featured-count{font-size:var(--text-small)}
+#featured-toggle[aria-expanded=true] #featured-count{display:none}
+#featured-checklist{padding:10px 20px 15px;scroll-margin-block:148px 20px;border-color:color-mix(in srgb,var(--teal) 23%,var(--card))}
+#featured-checklist .form-section-header{align-items:center;flex-wrap:nowrap;gap:8px}
+#featured-checklist h2{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;letter-spacing:0}
+#featured-checklist :is(h2 svg,h2 span,.button){color:var(--teal)}
+#featured-checklist h2 span,.checklist-steps p,.checklist-foot{font-size:var(--text-small)}
+#featured-checklist .button-link{flex:none;text-decoration:none;padding:0 5px;border-radius:7px;font-weight:600}
+.checklist-steps{display:grid;grid-template-columns:1fr 1.22fr 1fr;gap:10px;padding:0;margin:6px 0 11px;list-style:none}
+.checklist-steps li{display:flex;gap:10px;align-items:flex-start;padding:14px;min-width:0;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:7px}
+.checklist-steps p,.checklist-foot{color:var(--muted);line-height:1.65}
+.checklist-steps .button{align-self:center;margin-left:auto}
+.checklist-steps [aria-current]{background:var(--teal-soft);color:var(--teal);border-color:color-mix(in srgb,var(--teal) 23%,var(--card))}
+.step-mark{display:grid;place-items:center;flex:none;width:25px;height:25px;border-radius:50%;font-size:var(--text-small);font-weight:600;border:1px solid var(--line);color:var(--muted)}
+.is-done .step-mark{color:var(--teal);background:var(--teal-soft);border-color:transparent}
+[aria-current]>.step-mark{color:var(--card);background:var(--teal);border-color:transparent}
+.checklist-foot{display:flex;justify-content:space-between;gap:4px 16px;flex-wrap:wrap}
+.featured-item,.featured-item-actions button{scroll-margin-block:148px 88px}
+.featured-item:focus{outline:2px solid var(--teal);outline-offset:3px}
+.featured-item-actions button:hover{text-decoration:underline;text-underline-offset:3px}
+.featured-item-actions button:focus{outline:2px solid var(--teal);outline-offset:3px;background:var(--teal-soft);border-radius:4px}
+@media(max-width:1200px){
+  .topbar:has(#featured-toggle:not([hidden])),.top-actions:has(#featured-toggle:not([hidden])){flex-wrap:wrap;gap:8px}
+  .checklist-steps{grid-template-columns:1fr;gap:5px}
+  .checklist-steps li{align-items:center;padding:7px 12px;min-height:50px}
+  .checklist-steps li>div{display:flex;flex-wrap:wrap;gap:0 12px;align-items:center}
+}
+@media(max-width:720px){
+  #featured-toggle:not([hidden]){scroll-margin-top:148px;font-size:var(--text-small);padding:0 10px}
+  .top-actions:has(#featured-toggle:not([hidden])) [data-action=logout]{font-size:var(--text-small);padding:0 6px;width:auto}
+  #featured-checklist{padding:10px 12px 12px}
+  .featured-item strong{overflow-wrap:anywhere}
+  #featured-checklist h2{gap:2px 6px}
+  #featured-checklist h2 span{flex-basis:100%;padding-left:24px}
+  .checklist-steps li{padding:10px;gap:8px}
+  .checklist-steps li>div{display:block}
+  .checklist-steps .button{padding-inline:8px}
+  .featured-item-actions{gap:4px}
+}
+@media(max-width:380px){
+  #featured-checklist h2{font-size:var(--text-body)}
+  #featured-checklist h2 svg{display:none}
+  #featured-checklist h2 span{padding-left:0}
+  .checklist-steps [aria-current]{flex-wrap:wrap}
+  .checklist-steps .button{margin-left:33px}
+}

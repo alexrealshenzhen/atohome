@@ -28,10 +28,16 @@
       <div class="sidebar-foot"><div class="site-health"><span class="status-dot"></span><div><strong>浏览器本地草稿</strong><small id="sidebar-save-time">尚未修改</small></div></div><span class="sidebar-version">ATOHOME · CONTENT STUDIO</span></div>
     </aside>
     <section class="workspace">
-      <header class="topbar"><div class="breadcrumb"><span>atohome</span><span aria-hidden="true">/</span><strong id="breadcrumb-current">总览</strong></div><div class="top-actions"><button class="quiet-button" id="preview-storefront" type="button"><span aria-hidden="true">↗</span> 预览站点</button><span class="draft-state" id="draft-state"><span class="status-dot"></span><span>已同步</span></span><button class="quiet-button" data-action="logout" type="button" title="退出登录，保留草稿">退出后台</button></div></header>
+      <header class="topbar"><div class="breadcrumb"><span>atohome</span><span aria-hidden="true">/</span><strong id="breadcrumb-current">总览</strong></div><div class="top-actions">
+        <button class="quiet-button" id="featured-toggle" type="button" data-action="toggle-checklist" aria-expanded="false" aria-controls="featured-checklist" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="checklist-icon" d="m3 6 1.5 1.5L7 4.7m-4 7.2 1.5 1.5L7 10.6m-4 7.2 1.5 1.5L7 16.5M11 6h10M11 12h10M11 18h10"/></svg>
+          任务清单 <span id="featured-count"></span>
+        </button>
+        <button class="quiet-button" id="preview-storefront" type="button"><span aria-hidden="true">↗</span> 预览站点</button><span class="draft-state" id="draft-state"><span class="status-dot"></span><span>已同步</span></span><button class="quiet-button" data-action="logout" type="button" title="退出登录，保留草稿">退出后台</button></div></header>
       <main id="main-content" class="main-content"><div id="view-dashboard" class="view is-visible"></div><div id="view-products" class="view"></div><div id="view-home" class="view"></div><div id="view-content" class="view"></div><div id="view-media" class="view"></div><div id="view-settings" class="view"></div><div id="view-publish" class="view"></div></main>
     </section>
   </div>
+  <div id="featured-feedback" role="status"></div>
   <div id="modal-root"></div><div id="toast" class="toast" role="status" aria-live="polite"></div><input id="import-file" type="file" accept="application/json,.json" hidden>
   <script src="../site.config.js"></script><script src="../locales/en.js"></script><script src="../locales/es.js"></script><script src="../image-data.js"></script><script src="publication-baseline.js"></script><script src="config-model.js"></script><script src="publication-content.js"></script><script src="server-publisher.js"></script><script src="media-uploads.js"></script><script src="publish-preview.js"></script><script src="media-editor.js"></script><script src="download-archive.js"></script><script src="access-session.js"></script><script src="deployment-status.js"></script><script src="admin.js"></script>
 </body>
