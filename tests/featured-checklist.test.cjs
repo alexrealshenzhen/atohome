@@ -7,9 +7,9 @@ const path = require('node:path');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
 // Drive the editor through its normal delegated events, using in-memory draft storage.
-async function editor(order) {
+async function editor(order, {draft, fail=false}={}) {
   const listeners = {}, nodes = new Map(), writes = [];
-  const ui = {writes, fail: false};
+  const ui = {writes, fail};
   function node(key) {
     if (!nodes.has(key)) nodes.set(key, {
       hasAttribute(name) { return name in this; }, getAttribute(name) { return this[name]; },
@@ -33,10 +33,19 @@ async function editor(order) {
     MediaUploads: {create: () => ({init(){}, preview(){}})}, MediaEditor: {create: () => ({})},
     DeploymentStatus: {create: () => ({subscribe(){}, restore(){}})},
   };
-  const localStorage = {getItem(){}, removeItem(){}, setItem(key, data) {
-    if (ui.fail) throw new Error('Quota exceeded');
-    writes.push(JSON.parse(data).config.featuredProducts);
-  }};
+  const localStorage = {
+    getItem(key) {
+      if (key !== 'atohome-admin-draft-v2' || !draft) return null;
+      if (typeof draft === 'string') return draft;
+      const config = {...window.SITE_CONFIG, featuredProducts: draft};
+      return JSON.stringify({config, locales: window.SITE_LOCALES, dirty: true});
+    },
+    removeItem(){},
+    setItem(key, data) {
+      if (ui.fail) throw new Error('Quota exceeded');
+      writes.push(JSON.parse(data).config.featuredProducts);
+    },
+  };
   const context = vm.createContext({window, document, localStorage, setTimeout(){}, clearTimeout(){}, URL});
   for (const file of ['site.config.js','locales/en.js','locales/es.js']) vm.runInContext(read(file), context);
   if (order) window.SITE_CONFIG.featuredProducts = order;
@@ -50,7 +59,7 @@ async function editor(order) {
       listeners.submit({target: {matches: () => true, elements: {namedItem: () => ({value})}}, preventDefault(){}});
       await new Promise(resolve => setImmediate(resolve));
     },
-    feedback: node('#featured-feedback'), toast: node('#toast'),
+    feedback: node('#featured-feedback'), toast: node('#toast'), recovery: node('#draft-recovery'),
     toggle: node('#featured-toggle'), panel: node('#featured-checklist'), sidebar: node('#sidebar-save-time'),
   });
 }
@@ -172,4 +181,36 @@ test('replacing recommendations reports its save result beside the control, even
   await ui.submit('jh08, jh06');
   assert.equal(ui.feedback.textContent, '已自动保存在此浏览器');
   assert.doesNotMatch(ui.toast.className || '', /is-visible/);
+});
+
+test('a restored draft keeps its own notice while locating and saving the restored second item', async () => {
+  const draft = ['jh05','jh02','jh06','jh08'];
+  const ui = await editor(undefined, {draft});
+  assert.match(ui.recovery.textContent, /已恢复本机保存的未发布修改/);
+  assert.match(ui.recovery.className, /is-visible/);
+  ui.view('home');
+  ui.click('toggle-checklist');
+  assert.match(ui.panel.innerHTML, /将 JH02 移至首位/);
+  ui.click('locate-featured');
+  assert.match(ui.focus, /data-id="1".*data-direction="-1"/);
+  assert.deepEqual(ui.writes, [draft]);
+  ui.move(1, -1);
+  assert.deepEqual(ui.writes.at(-1), ['jh02','jh05','jh06','jh08']);
+  assert.match(ui.feedback.textContent, /3\/3.*已自动保存在此浏览器/);
+  assert.match(ui.recovery.className, /is-visible/);
+  assert.doesNotMatch(ui.toast.className || '', /is-visible/);
+});
+
+test('draft read and write errors take precedence over the recovery notice', async () => {
+  for (const [options, error] of [
+    [{draft: '{'}, /本机草稿无法读取/],
+    [{draft: '{}'}, /本机草稿结构无效/],
+    [{draft: ['jh05','jh02'], fail: true}, /本地存储不可用/],
+  ]) {
+    const ui = await editor(undefined, options);
+    assert.match(ui.toast.className, /toast-error/);
+    assert.match(ui.toast.textContent, error);
+    assert.doesNotMatch(ui.recovery.className || '', /is-visible/);
+    assert.deepEqual(ui.writes, []);
+  }
 });

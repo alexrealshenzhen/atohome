@@ -153,6 +153,17 @@ input[readonly]{background:var(--paper);color:var(--muted)}
 @media(max-width:720px){.connection-footer .heading-actions{display:grid;grid-template-columns:1fr 1fr;width:100%}.connection-card .form-section-header{align-items:flex-start}.connection-card .status-pill{white-space:nowrap}}
 
 /* 首页内容 · 推荐排序清单 */
+/* 在首页内容中复用导航标题区，避免恢复通知盖住定位目标和保存结果。 */
+#draft-recovery:not(.is-visible){display:none}
+.sidebar:has([data-view=home].is-active) #draft-recovery.is-visible{
+  position:static;display:block;margin-top:7px;padding:0;border:0;box-shadow:none;
+  background:none;color:var(--teal);font-size:.8125rem;text-wrap:balance
+}
+.sidebar:has([data-view=home].is-active) .brand-caption:has(+ #draft-recovery.is-visible){display:none}
+@media(max-width:720px){
+  .sidebar:has([data-view=home].is-active) .brand-lockup:has(#draft-recovery.is-visible){display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .sidebar:has([data-view=home].is-active) #draft-recovery.is-visible{margin-top:0;text-align:right;line-height:1.25}
+}
 #featured-feedback:not(:empty){display:block;padding:7px 12px;color:var(--teal);background:var(--teal-soft);font-size:var(--text-small);line-height:1.5;text-wrap:balance}
 [data-action=choose-featured]+#featured-feedback:not(:empty){margin-top:8px;scroll-margin-block:200px 18px}
 #featured-feedback.save-error{color:var(--card);background:var(--danger)}

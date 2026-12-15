@@ -42,8 +42,16 @@
   const titles = {dashboard:'总览',products:'商品与分类',home:'首页内容',content:'双语文案',media:'媒体与画廊',settings:'站点设置',publish:'导出与发布'};
   const DRAFT = 'atohome-admin-draft-v2';
   let featuredTarget, checklistOpen=false, draftSaved=false;
-  let toastTimer, publishing=false, modalTrigger, modalRequest=null, leaving=false, loggingOut=false, pendingPublication=null;
-  function toast(message, error = false) { const el=$('#toast');el.textContent=message;el.className='toast is-visible'+(error?' toast-error':'');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.className='toast',3600); }
+  let toastTimer, activeToast;
+  let publishing=false, modalTrigger, modalRequest=null, leaving=false, loggingOut=false, pendingPublication=null;
+  function toast(message, error=false, el=$('#toast')) {
+    clearTimeout(toastTimer);
+    if(activeToast && activeToast!==el)activeToast.className='toast';
+    activeToast=el;
+    el.textContent=message;
+    el.className='toast is-visible'+(error?' toast-error':'');
+    toastTimer=setTimeout(()=>{el.className='toast';activeToast=null},3600);
+  }
   function setPath(object,path,value) { const parts=path.split('.'),last=parts.pop();if(parts.concat(last).some(key=>['__proto__','prototype','constructor'].includes(key)))throw new Error('不支持的字段路径');let parent=object;for(const key of parts){if(!parent[key]||typeof parent[key]!=='object')parent[key]={};parent=parent[key]}parent[last]=value; }
   function fieldLabel(key) {return fieldLabels[key]||String(key).replace(/([A-Z])/g,' $1').replace(/[-_]/g,' ').replace(/^./,c=>c.toUpperCase())}
   function pathLabel(path) {const key=path.split('.').filter(part=>!/^\d+$/.test(part)).pop()||path;return fieldLabels[key]||groupLabels[key]||fieldLabel(key)}
@@ -76,7 +84,24 @@
     return draftSaved;
   }
   function clean() { featuredTarget=null;state.dirty=false;$('#draft-state').classList.remove('is-dirty');$('#draft-state').querySelector('span:last-child').textContent='已同步';$('#nav-draft-dot').hidden=true; }
-  function load() { try {const raw=localStorage.getItem(DRAFT);if(!raw)return;const d=JSON.parse(raw);if(!model.canRestore(d)){toast('本机草稿结构无效，原草稿保留。请在专家工具中下载恢复后修正。',true);return}if(d.dirty===false)return;state.config=d.config;state.locales=d.locales;state.baseline=typeof d.baseline==='string'?d.baseline:null;state.saved=d.saved;state.dirty=true;toast('已恢复本机保存的未发布修改。')}catch{toast('本机草稿无法读取，未删除原始数据。',true)} }
+  function load() {
+    let draft;
+    try {
+      const raw=localStorage.getItem(DRAFT);
+      if(!raw)return;
+      draft=JSON.parse(raw);
+      if(!model.canRestore(draft))return toast('本机草稿结构无效，原草稿保留。请在专家工具中下载恢复后修正。',true);
+    } catch {
+      return toast('本机草稿无法读取，未删除原始数据。',true);
+    }
+    if(draft.dirty===false)return;
+    state.config=draft.config;
+    state.locales=draft.locales;
+    state.baseline=typeof draft.baseline==='string'?draft.baseline:null;
+    state.saved=draft.saved;
+    state.dirty=true;
+    toast('已恢复本机保存的未发布修改。',false,$('#draft-recovery'));
+  }
   function tokenSettings() {return {...(serverConfig.github||{}),revision:serverConfig.revision};}
   async function refreshConnection() {
     try {serverConfig=await publisher.request('config');configError='';}
