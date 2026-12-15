@@ -16,7 +16,8 @@ async function editor(order) {
       classList: {add(){}, remove(){}, toggle(){}}, querySelectorAll: () => [],
       querySelector: selector => node(key + ' ' + selector),
       setAttribute(name, value) { this[name] = String(value); },
-      focus() { ui.focus = key; }, scrollIntoView(){}, addEventListener(){},
+      focus() { ui.focus = key; }, scrollIntoView() { ui.scrolled = key; }, addEventListener(){},
+      append(child) { child.container = key; },
       prepend(){}, remove(){}, innerHTML: '',
     });
     return nodes.get(key);
@@ -49,6 +50,7 @@ async function editor(order) {
       listeners.submit({target: {matches: () => true, elements: {namedItem: () => ({value})}}, preventDefault(){}});
       await new Promise(resolve => setImmediate(resolve));
     },
+    feedback: node('#featured-feedback'), toast: node('#toast'),
     toggle: node('#featured-toggle'), panel: node('#featured-checklist'), sidebar: node('#sidebar-save-time'),
   });
 }
@@ -131,4 +133,43 @@ test('a dialog gets Escape first and removing the target requires an explicit re
   ui.click('restart-checklist');
   assert.match(ui.panel.innerHTML, /将 JH05 移至首位/);
   assert.deepEqual(ui.writes, [['jh08','jh05']]);
+});
+
+test('the moved card is scrolled into view and reports only the latest save during immediate retry', async () => {
+  const ui = await editor(['jh02','jh05','jh06']);
+  ui.view('home');
+  ui.click('toggle-checklist');
+  ui.move(1, 1);
+  ui.click('locate-featured');
+  ui.move(2, -1);
+  ui.fail = true;
+  ui.move(1, -1);
+  assert.doesNotMatch(ui.toast.className || '', /is-visible/);
+  assert.match(ui.feedback.textContent, /2\/3.*保存失败，请下载备份/);
+  assert.equal(ui.feedback.container, '[data-featured-index="0"]');
+  assert.equal(ui.scrolled, ui.feedback.container);
+  ui.fail = false;
+  ui.move(0, 1);
+  assert.match(ui.feedback.textContent, /已自动保存在此浏览器/);
+  ui.move(1, -1);
+  ui.click('toggle-checklist');
+  ui.click('toggle-checklist');
+  assert.match(ui.feedback.textContent, /3\/3.*已自动保存在此浏览器/);
+  assert.doesNotMatch(ui.feedback.textContent, /失败/);
+  assert.doesNotMatch(ui.toast.className || '', /is-visible/);
+});
+
+test('replacing recommendations reports its save result beside the control, even with the checklist closed', async () => {
+  const ui = await editor(['jh02','jh05']);
+  ui.view('home');
+  ui.fail = true;
+  ui.click('choose-featured');
+  await ui.submit('jh06, jh08');
+  assert.equal(ui.feedback.textContent, '保存失败，请下载备份');
+  assert.equal(ui.focus, '[data-action="choose-featured"]');
+  ui.fail = false;
+  ui.click('choose-featured');
+  await ui.submit('jh08, jh06');
+  assert.equal(ui.feedback.textContent, '已自动保存在此浏览器');
+  assert.doesNotMatch(ui.toast.className || '', /is-visible/);
 });

@@ -54,11 +54,21 @@
   function category(id,lang=state.language) { return state.locales[lang]?.categories?.[id]||id; }
   function product(id) { return state.config.products.find(item=>item.id===id); }
   function featured() { return (state.config.featuredProducts||[]).map(product).filter(Boolean); }
-  function remember() { try { const saved=new Date().toISOString();localStorage.setItem(DRAFT,JSON.stringify({config:state.config,locales:state.locales,baseline:state.baseline,saved,dirty:state.dirty}));state.saved=saved;return true; } catch { toast('本地存储不可用，请立即下载备份。',true);return false; } }
+  function remember({inlineFeedback=false}={}) {
+    try {
+      const saved=new Date().toISOString();
+      localStorage.setItem(DRAFT,JSON.stringify({config:state.config,locales:state.locales,baseline:state.baseline,saved,dirty:state.dirty}));
+      state.saved=saved;
+      return true;
+    } catch {
+      if(!inlineFeedback)toast('本地存储不可用，请立即下载备份。',true);
+      return false;
+    }
+  }
   function draftStatus() { return draftSaved?'已自动保存在此浏览器':'保存失败，请下载备份'; }
-  function dirty(message='尚有未发布的草稿') {
+  function dirty({message='尚有未发布的草稿',inlineFeedback=false}={}) {
     state.dirty=true;
-    draftSaved=remember();
+    draftSaved=remember({inlineFeedback});
     const el=$('#draft-state');
     if(el){el.classList.add('is-dirty');el.querySelector('span:last-child').textContent=message}
     $('#nav-draft-dot').hidden=false;
@@ -216,9 +226,9 @@
       </div>${content}
       <div class="checklist-foot"><span>${hint}</span><span>可从顶部「任务清单」重新打开</span></div>`;
   }
-  function focusFeatured(node) {
+  function focusFeatured(node,area=node) {
     node.focus({preventScroll:true});
-    node.scrollIntoView({block:'nearest',behavior:'instant'});
+    area.scrollIntoView({block:'nearest',behavior:'instant'});
   }
   function toggleChecklist() {
     checklistOpen=!checklistOpen;
@@ -234,17 +244,31 @@
     const from=Number(button.dataset.id), direction=Number(button.dataset.direction), to=from+direction;
     if(!list[from] || !list[to])return;
     [list[from],list[to]]=[list[to],list[from]];
-    dirty();
+    saveFeatured(to,direction);
+  }
+  function saveFeatured(index,direction) {
+    // Keep the result in the same layout as the action, even when the checklist is off screen.
+    const saved=dirty({inlineFeedback:true});
     render('home');
-    const next=moveButton(to,direction)||$(`[data-featured-index="${to}"]`);
-    $('#featured-feedback').textContent=`${featuredName(list[to])} 已移至位置 ${to+1}，${draftStatus()}。`;
-    focusFeatured(next);
+    const feedback=$('#featured-feedback');
+    const card=index===undefined ? null : $(`[data-featured-index="${index}"]`);
+    if(card) {
+      card.append(feedback);
+      const name=featuredName(state.config.featuredProducts[index]);
+      card.setAttribute('aria-label',`${name} 已移至位置 ${index+1}`);
+    }
+    feedback.className=saved?'':'save-error';
+    const progress=checklistOpen ? $('#featured-count').textContent+' · ' : '';
+    feedback.textContent=progress+draftStatus();
+    const next=card ? moveButton(index,direction)||card : $('[data-action="choose-featured"]');
+    next.setAttribute('aria-describedby','featured-feedback');
+    focusFeatured(next,card||feedback);
   }
   function renderHome() {
     const slides=state.locales[state.language].copy.hero.slides;
     $('#view-home').innerHTML=pageHead('STOREFRONT CONTENT','首页内容','编辑展示顺序、四张首页主视觉和导航入口。','<button class="button button-secondary" data-action="view" data-view="media">编辑首页图片</button><button class="button button-primary" data-action="view" data-view="publish">提交 GitHub</button>')+
     '<section id="featured-checklist" class="form-section" aria-labelledby="checklist-title" tabindex="-1"></section>'+
-    '<section class="form-section"><div class="form-section-header"><div><h2>首页推荐商品</h2><p>上下移动即可调整真实首页的展示顺序。</p></div><span class="status-pill"><i class="status-dot"></i>'+featured().length+' 个位置</span></div><div class="featured-order">'+state.config.featuredProducts.map((id,i)=>{const p=product(id);return p?'<article class="featured-item" tabindex="-1" data-featured-index="'+i+'"><img src="'+safe(imageUrl(state.config.media[p.image]))+'" alt=""><div class="featured-item-body"><strong>'+safe(featuredName(id))+'</strong><small>位置 '+(i+1)+' · '+safe(category(p.category,'en'))+'</small><div class="featured-item-actions">'+(i?'<button data-action="move-featured" data-id="'+i+'" data-direction="-1">← 上移</button>':'<span></span>')+(i<state.config.featuredProducts.length-1?'<button data-action="move-featured" data-id="'+i+'" data-direction="1">下移 →</button>':'')+'</div></div></article>':'<div class="empty">缺少 '+safe(id)+'</div>'}).join('')+'</div><button class="button button-secondary button-small" style="margin-top:11px" data-action="choose-featured">更换首页推荐商品</button></section>'+
+    '<section class="form-section"><div class="form-section-header"><div><h2>首页推荐商品</h2><p>上下移动即可调整真实首页的展示顺序。</p></div><span class="status-pill"><i class="status-dot"></i>'+featured().length+' 个位置</span></div><div class="featured-order">'+state.config.featuredProducts.map((id,i)=>{const p=product(id);return p?'<article class="featured-item" tabindex="-1" data-featured-index="'+i+'"><img src="'+safe(imageUrl(state.config.media[p.image]))+'" alt=""><div class="featured-item-body"><strong>'+safe(featuredName(id))+'</strong><small>位置 '+(i+1)+' · '+safe(category(p.category,'en'))+'</small><div class="featured-item-actions">'+(i?'<button data-action="move-featured" data-id="'+i+'" data-direction="-1">← 上移</button>':'<span></span>')+(i<state.config.featuredProducts.length-1?'<button data-action="move-featured" data-id="'+i+'" data-direction="1">下移 →</button>':'')+'</div></div></article>':'<div class="empty">缺少 '+safe(id)+'</div>'}).join('')+'</div><button class="button button-secondary button-small" style="margin-top:11px" data-action="choose-featured">更换首页推荐商品</button><output id="featured-feedback"></output></section>'+
     '<section class="form-section"><div class="form-section-header"><div><h2>主视觉轮播 · '+(state.language==='en'?'English':'Español')+'</h2><p>主页目前固定使用 4 张结构；可改对应文案与替代文字。</p></div><button class="button button-secondary button-small" data-action="toggle-lang">切换 '+(state.language==='en'?'Español':'English')+'</button></div><div class="hero-slide-list">'+slides.map((slide,i)=>'<div class="slide-row"><span class="slide-number">'+String(i+1).padStart(2,'0')+'</span><div><strong>'+safe(slide.title)+' · '+safe(slide.title2)+'</strong><small>'+safe(slide.eyebrow)+'</small></div><button class="icon-button" data-action="slide" data-id="'+i+'" aria-label="编辑主视觉">✎</button></div>').join('')+'</div></section>'+
     '<div class="split-grid section-block"><article class="panel"><div class="panel-title">站点导航</div><p class="panel-description">主页导航、说明、表单按钮和页脚内容。</p><button class="button button-secondary button-small" style="margin-top:11px" data-action="view" data-view="content">打开双语文案 →</button></article><article class="panel"><div class="panel-title">首页图片资源</div><p class="panel-description">'+safe(state.config.media.holidayHero)+' · '+safe(state.config.media.atohomeLogo)+'</p><button class="button button-secondary button-small" style="margin-top:11px" data-action="view" data-view="media">打开媒体管理 →</button></article></div>';
   }
@@ -495,9 +519,7 @@
     const value=await requestModal({title:'首页推荐商品',description:'填写商品 ID，以英文逗号分隔；显示顺序与填写顺序一致。',confirmLabel:'保存推荐',field:{label:'商品 ID',value:state.config.featuredProducts.join(', '),multiline:true},validate:value=>{const ids=readIds(value);return !ids.length||new Set(ids).size!==ids.length||ids.some(id=>!product(id))?'推荐列表必须是已存在且不重复的商品 ID。':''}});
     if(value===null)return;
     state.config.featuredProducts=readIds(value);
-    const saved=dirty();
-    render('home');
-    if(saved)toast('首页推荐已保存到本地草稿。');
+    saveFeatured();
   }
 
   async function connectionAction(kind,action) {
@@ -612,7 +634,7 @@
       const mapping=await uploads.restore(candidate.uploads||[]);
       for(const [key,path] of Object.entries(candidate.config.media))if(mapping.has(path))candidate.config.media[key]=mapping.get(path);
       await window.MediaUploads.publication(candidate.config.media,uploads.records(),window.ATOHOME_IMAGE_DATA,Object.values(originConfig.media));
-      featuredTarget=null;state.config=candidate.config;state.locales=candidate.locales;state.baseline=typeof candidate.baseline==='string'?candidate.baseline:null;dirty('已导入本地备份');render(state.view);toast('校验通过；已备份原草稿并导入。');
+      featuredTarget=null;state.config=candidate.config;state.locales=candidate.locales;state.baseline=typeof candidate.baseline==='string'?candidate.baseline:null;dirty({message:'已导入本地备份'});render(state.view);toast('校验通过；已备份原草稿并导入。');
     }catch(error){toast('导入失败，当前草稿未改动：'+error.message,true)}
   }
   function importBackup(file) {

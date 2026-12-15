@@ -153,7 +153,9 @@ input[readonly]{background:var(--paper);color:var(--muted)}
 @media(max-width:720px){.connection-footer .heading-actions{display:grid;grid-template-columns:1fr 1fr;width:100%}.connection-card .form-section-header{align-items:flex-start}.connection-card .status-pill{white-space:nowrap}}
 
 /* 首页内容 · 推荐排序清单 */
-#featured-feedback{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+#featured-feedback:not(:empty){display:block;padding:7px 12px;color:var(--teal);background:var(--teal-soft);font-size:var(--text-small);line-height:1.5;text-wrap:balance}
+[data-action=choose-featured]+#featured-feedback:not(:empty){margin-top:8px;scroll-margin-block:200px 18px}
+#featured-feedback.save-error{color:var(--card);background:var(--danger)}
 #featured-toggle:not([hidden]){display:inline-flex;align-items:center;gap:7px;width:auto;color:var(--teal);font-weight:600;white-space:nowrap}
 #featured-toggle:is(:hover,[aria-expanded=true]),#featured-checklist .button-link:hover{background:var(--teal-soft)}
 #featured-count{font-size:var(--text-small)}
@@ -173,7 +175,7 @@ input[readonly]{background:var(--paper);color:var(--muted)}
 .is-done .step-mark{color:var(--teal);background:var(--teal-soft);border-color:transparent}
 [aria-current]>.step-mark{color:var(--card);background:var(--teal);border-color:transparent}
 .checklist-foot{display:flex;justify-content:space-between;gap:4px 16px;flex-wrap:wrap}
-.featured-item,.featured-item-actions button{scroll-margin-block:148px 88px}
+.featured-item,.featured-item-actions button{scroll-margin-block:148px 20px}
 .featured-item:focus{outline:2px solid var(--teal);outline-offset:3px}
 .featured-item-actions button:hover{text-decoration:underline;text-underline-offset:3px}
 .featured-item-actions button:focus{outline:2px solid var(--teal);outline-offset:3px;background:var(--teal-soft);border-radius:4px}
