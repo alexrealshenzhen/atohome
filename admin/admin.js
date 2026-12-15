@@ -203,7 +203,11 @@
     '<div class="table-foot"><span>显示 '+(list.length?(state.page-1)*8+1:0)+'–'+Math.min(state.page*8,list.length)+' 项，共 '+list.length+' 项</span><div class="pager">'+Array.from({length:pages},(_,i)=>'<button class="'+(state.page===i+1?'is-active':'')+'" data-action="page" data-id="'+(i+1)+'">'+(i+1)+'</button>').join('')+'</div></div>'+
     '<section class="section-block"><div class="section-header"><div><h2>分类显示名称</h2><p>分类 ID 保持稳定；英西双语名称分别维护。</p></div></div><div class="category-list">'+state.config.categoryIds.map(id=>'<div class="category-row"><code class="category-key">'+safe(id)+'</code>'+['en','es'].map(lang=>'<input data-category="'+safe(id)+'" data-lang="'+lang+'" aria-label="'+lang+' '+safe(id)+'" placeholder="'+(lang==='en'?'English':'Español')+'" value="'+safe(state.locales[lang].categories[id]||'')+'">').join('')+'<button class="icon-button" data-action="delete-category" data-id="'+safe(id)+'" aria-label="删除分类">×</button></div>').join('')+'</div></section>';
   }
-  function featuredName(id) { return state.locales.en.productText[id]?.name||id; }
+  function featuredName(id) {
+    // A recoverable draft may have an invalid name. Keep the original value for validation.
+    const name=state.locales.en.productText[id]?.name;
+    return typeof name==='string' && name.trim() ? name : id;
+  }
   function checklistSteps(label,index,completed) {
     const locate=`<button type="button" class="button button-secondary button-small" data-action="locate-featured" aria-label="定位到 ${label} 的上移按钮">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>定位</button>`;
@@ -289,11 +293,27 @@
     next.setAttribute('aria-describedby','featured-feedback');
     focusFeatured(next,card||feedback);
   }
+  function featuredCard(id,index,ids) {
+    const item=product(id);
+    if(!item)return `<div class="empty">缺少 ${safe(id)}</div>`;
+    const name=safe(featuredName(id));
+    const position=index+1;
+    const label=`${name}，当前位置 ${position}`;
+    const up=index>0 ? `<button data-action="move-featured" data-id="${index}" data-direction="-1" aria-label="上移 ${label}">← 上移</button>` : '<span></span>';
+    const down=position<ids.length ? `<button data-action="move-featured" data-id="${index}" data-direction="1" aria-label="下移 ${label}">下移 →</button>` : '';
+    return `<article class="featured-item" tabindex="-1" data-featured-index="${index}">
+      <img src="${safe(imageUrl(state.config.media[item.image]))}" alt="">
+      <div class="featured-item-body">
+        <strong>${name}</strong><small>位置 ${position} · ${safe(category(item.category,'en'))}</small>
+        <div class="featured-item-actions">${up}${down}</div>
+      </div>
+    </article>`;
+  }
   function renderHome() {
     const slides=state.locales[state.language].copy.hero.slides;
     $('#view-home').innerHTML=pageHead('STOREFRONT CONTENT','首页内容','编辑展示顺序、四张首页主视觉和导航入口。','<button class="button button-secondary" data-action="view" data-view="media">编辑首页图片</button><button class="button button-primary" data-action="view" data-view="publish">提交 GitHub</button>')+
     '<section id="featured-checklist" class="form-section" aria-labelledby="checklist-title" tabindex="-1"></section>'+
-    '<section class="form-section"><div class="form-section-header"><div><h2>首页推荐商品</h2><p>上下移动即可调整真实首页的展示顺序。</p></div><span class="status-pill"><i class="status-dot"></i>'+featured().length+' 个位置</span></div><div class="featured-order">'+state.config.featuredProducts.map((id,i)=>{const p=product(id);return p?'<article class="featured-item" tabindex="-1" data-featured-index="'+i+'"><img src="'+safe(imageUrl(state.config.media[p.image]))+'" alt=""><div class="featured-item-body"><strong>'+safe(featuredName(id))+'</strong><small>位置 '+(i+1)+' · '+safe(category(p.category,'en'))+'</small><div class="featured-item-actions">'+(i?'<button data-action="move-featured" data-id="'+i+'" data-direction="-1">← 上移</button>':'<span></span>')+(i<state.config.featuredProducts.length-1?'<button data-action="move-featured" data-id="'+i+'" data-direction="1">下移 →</button>':'')+'</div></div></article>':'<div class="empty">缺少 '+safe(id)+'</div>'}).join('')+'</div><button class="button button-secondary button-small" style="margin-top:11px" data-action="choose-featured">更换首页推荐商品</button><output id="featured-feedback"></output></section>'+
+    '<section class="form-section"><div class="form-section-header"><div><h2>首页推荐商品</h2><p>上下移动即可调整真实首页的展示顺序。</p></div><span class="status-pill"><i class="status-dot"></i>'+featured().length+' 个位置</span></div><div class="featured-order">'+state.config.featuredProducts.map(featuredCard).join('')+'</div><button class="button button-secondary button-small" style="margin-top:11px" data-action="choose-featured">更换首页推荐商品</button><output id="featured-feedback"></output></section>'+
     '<section class="form-section"><div class="form-section-header"><div><h2>主视觉轮播 · '+(state.language==='en'?'English':'Español')+'</h2><p>主页目前固定使用 4 张结构；可改对应文案与替代文字。</p></div><button class="button button-secondary button-small" data-action="toggle-lang">切换 '+(state.language==='en'?'Español':'English')+'</button></div><div class="hero-slide-list">'+slides.map((slide,i)=>'<div class="slide-row"><span class="slide-number">'+String(i+1).padStart(2,'0')+'</span><div><strong>'+safe(slide.title)+' · '+safe(slide.title2)+'</strong><small>'+safe(slide.eyebrow)+'</small></div><button class="icon-button" data-action="slide" data-id="'+i+'" aria-label="编辑主视觉">✎</button></div>').join('')+'</div></section>'+
     '<div class="split-grid section-block"><article class="panel"><div class="panel-title">站点导航</div><p class="panel-description">主页导航、说明、表单按钮和页脚内容。</p><button class="button button-secondary button-small" style="margin-top:11px" data-action="view" data-view="content">打开双语文案 →</button></article><article class="panel"><div class="panel-title">首页图片资源</div><p class="panel-description">'+safe(state.config.media.holidayHero)+' · '+safe(state.config.media.atohomeLogo)+'</p><button class="button button-secondary button-small" style="margin-top:11px" data-action="view" data-view="media">打开媒体管理 →</button></article></div>';
   }

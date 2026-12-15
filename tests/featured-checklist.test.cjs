@@ -7,7 +7,7 @@ const path = require('node:path');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
 // Drive the editor through its normal delegated events, using in-memory draft storage.
-async function editor(order, {draft, fail=false}={}) {
+async function editor(order, {draft, names={}, fail=false}={}) {
   const listeners = {}, nodes = new Map(), writes = [];
   const ui = {writes, fail};
   function node(key) {
@@ -18,7 +18,7 @@ async function editor(order, {draft, fail=false}={}) {
       setAttribute(name, value) { this[name] = String(value); },
       focus() { ui.focus = key; }, scrollIntoView() { ui.scrolled = key; }, addEventListener(){},
       append(child) { child.container = key; },
-      prepend(){}, remove(){}, innerHTML: '',
+      prepend(child) { this.summary = child; }, remove(){}, innerHTML: '',
     });
     return nodes.get(key);
   }
@@ -38,7 +38,9 @@ async function editor(order, {draft, fail=false}={}) {
       if (key !== 'atohome-admin-draft-v2' || !draft) return null;
       if (typeof draft === 'string') return draft;
       const config = {...window.SITE_CONFIG, featuredProducts: draft};
-      return JSON.stringify({config, locales: window.SITE_LOCALES, dirty: true});
+      const locales = structuredClone(window.SITE_LOCALES);
+      for (const [id, name] of Object.entries(names)) locales.en.productText[id].name = name;
+      return JSON.stringify({config, locales, dirty: true});
     },
     removeItem(){},
     setItem(key, data) {
@@ -59,7 +61,7 @@ async function editor(order, {draft, fail=false}={}) {
       listeners.submit({target: {matches: () => true, elements: {namedItem: () => ({value})}}, preventDefault(){}});
       await new Promise(resolve => setImmediate(resolve));
     },
-    feedback: node('#featured-feedback'), toast: node('#toast'), recovery: node('#draft-recovery'),
+    home: node('#view-home'), feedback: node('#featured-feedback'), toast: node('#toast'), recovery: node('#draft-recovery'),
     toggle: node('#featured-toggle'), panel: node('#featured-checklist'), sidebar: node('#sidebar-save-time'),
   });
 }
@@ -213,4 +215,43 @@ test('draft read and write errors take precedence over the recovery notice', asy
     assert.doesNotMatch(ui.recovery.className || '', /is-visible/);
     assert.deepEqual(ui.writes, []);
   }
+});
+
+for (const name of [{text: 'Broken'}, ['Broken']]) {
+  test(`restoring an ${Array.isArray(name) ? 'array' : 'object'} name preserves validation and failed sort feedback`, async () => {
+    const draft = ['jh08','jh06','jh02'];
+    const ui = await editor(undefined, {draft, names: {jh06: name}});
+    ui.view('home');
+    assert.equal(ui.panel.hidden, true);
+    assert.match(ui.home.summary.innerHTML, /locales\.en\.productText\.jh06\.name：.*商品名不能为空/);
+    assert.match(ui.home.innerHTML, /<strong>jh06<\/strong>/);
+    ui.click('toggle-checklist');
+    assert.match(ui.panel.innerHTML, /将 jh06 移至首位/);
+    ui.click('locate-featured');
+    assert.match(ui.focus, /data-id="1".*data-direction="-1"/);
+    ui.fail = true;
+    ui.move(1, -1);
+    assert.match(ui.feedback.textContent, /2\/3.*保存失败，请下载备份/);
+    assert.equal(ui.feedback.container, '[data-featured-index="0"]');
+    assert.deepEqual(ui.writes, [draft]);
+  });
+}
+
+test('move buttons identify the product and its current position after reordering', async () => {
+  const draft = ['jh08','jh06','jh02'];
+  const ui = await editor(undefined, {draft, names: {jh06: 'Air "Mini" & More'}});
+  ui.view('home');
+  const labels = () => [...ui.home.innerHTML.matchAll(/aria-label="((?:上移|下移) [^"]+)"/g)].map(match => match[1]);
+  const mini = 'Air &quot;Mini&quot; &amp; More';
+  assert.deepEqual(labels(), [
+    '下移 JH08 Air Purifier，当前位置 1',
+    `上移 ${mini}，当前位置 2`, `下移 ${mini}，当前位置 2`,
+    '上移 JH02 Air Purifier，当前位置 3',
+  ]);
+  ui.move(1, -1);
+  assert.deepEqual(labels(), [
+    `下移 ${mini}，当前位置 1`,
+    '上移 JH08 Air Purifier，当前位置 2', '下移 JH08 Air Purifier，当前位置 2',
+    '上移 JH02 Air Purifier，当前位置 3',
+  ]);
 });
