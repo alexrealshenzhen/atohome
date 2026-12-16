@@ -1,0 +1,166 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const {test}=require('node:test');
+const ConfigEditorModel=require('../admin/config-model.js');
+const PublishPreview=require('../admin/publish-preview.js');
+const PublicationContent=require('../admin/publication-content.js');
+const read=file=>fs.readFileSync(path.join(__dirname,'..',file),'utf8');
+const draftKey='atohome-admin-draft-v2';
+const clone=value=>structuredClone(value);
+const plain=value=>JSON.parse(JSON.stringify(value));
+
+function createAdmin({storage=new Map(),onCommit=async()=>({sha:'published-sha'}),onReconcile=async()=>({state:'success',sha:'reconciled-sha'}),matches=async()=>true,pending=null,blobs=[]}={}) {
+  const nodes=new Map(),listeners={};
+  function node(key) {
+    if(!nodes.has(key))nodes.set(key,{
+      innerHTML:'',textContent:'',className:'',hidden:false,dataset:{},
+      classList:{add(){},remove(){},toggle(){}},
+      get firstElementChild(){return this.innerHTML?node(key+':first'):null;},
+      querySelector:selector=>node(key+' '+selector),querySelectorAll:()=>[],closest:selector=>node(key+' '+selector),
+      hasAttribute:name=>Boolean(node(key).attributes?.[name]),getAttribute:name=>node(key).attributes?.[name]||null,
+      setAttribute(name,value){(this.attributes??={})[name]=String(value);},removeAttribute(name){delete this.attributes?.[name];},
+      append(){},prepend(){},replaceChildren(){this.innerHTML='';},remove(){},focus(){},click(){},addEventListener(){},
+    });
+    return nodes.get(key);
+  }
+  const document={body:node('body'),activeElement:node('active'),querySelector:node,querySelectorAll:()=>[],createElement:node,addEventListener(type,handler){listeners[type]=handler;}};
+  const serverConfig={revision:7,github:{owner:'fixture',repo:'storefront',branch:'main'},cloudflare:{project:'fixture'},activeOperation:null};
+  const publisher={request:async()=>serverConfig,pending:()=>typeof pending==='function'?pending():pending,commit:async(...args)=>onCommit(...args),reconcile:async(...args)=>onReconcile(...args),matches:async(...args)=>matches(...args),abort:async()=>{}};
+  const localStorage={getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)};
+  const browserWindow={
+    ConfigEditorModel,PublishPreview,PublicationContent,fetch:()=>assert.fail('admin test must not access network'),SITE_CONFIG:null,SITE_LOCALES:null,PUBLICATION_BASELINE:null,ATOHOME_IMAGE_DATA:{},
+    ServerPublisher:{create:()=>publisher},
+    MediaUploads:{create:()=>({preview:()=>'',records:()=>[],backup:async()=>[],init:async()=>{}}),referencedRecords:()=>[],publication:async()=>[]},
+    MediaEditor:{create:()=>({busy:()=>false,click:()=>false,change(){},render(){}})},
+    DeploymentStatus:{create:()=>({current:()=>({status:'idle'}),subscribe(){},start(){},restore(){},stop(){}})},
+    DownloadArchive:{zip:()=>new Uint8Array()},AccessSession:{GITHUB_SETTINGS_KEY:'legacy'},addEventListener(){},
+  };
+  const url={createObjectURL:blob=>{blobs.push(blob);return 'blob:fixture';},revokeObjectURL(){}};
+  const context=vm.createContext({window:browserWindow,document,localStorage,URL:url,Blob,Intl,Date,structuredClone,setTimeout(){},clearTimeout(){}});
+  for(const file of ['site.config.js','locales/en.js','locales/es.js'])vm.runInContext(read(file),context);
+  let source=read('admin/admin.js');
+  const initCall='  init();';
+  assert.ok(source.includes(initCall),'test hook insertion point is present');
+  const expose=['  window.__adminTest={','    state,remember,load,backup,commit,publishCommit,reconcilePublication,reset,draftDifferences,renderPublish,expertTools,finishModalRequest,','    get pendingPublication(){return pendingPublication;},','    get comparisonNotice(){return comparisonNotice;},',"    setServer(value,error=''){serverConfig=value;configError=error;},",'  };'].join('\n');
+  source=source.replace(initCall,expose);
+  vm.runInContext(source,context);
+  return {ui:browserWindow.__adminTest,storage,serverConfig,nodes,listeners,blobs};
+}
+
+const plainSnapshot=state=>({config:clone(state.config),locales:clone(state.locales)});
+
+test('successful publish advances comparison and reload restores it',async()=>{
+  const app=createAdmin();
+  const {ui,storage}=app;
+  ui.setServer(app.serverConfig);
+  ui.state.baseline='page-base-sha';
+  ui.state.config.brand.name='Published brand';
+  ui.state.locales.en.copy.common.link='Published copy';
+  const submitted=plainSnapshot(ui.state);
+  ui.commit();
+  assert.equal(ui.state.config.brand.name,'Published brand');
+  assert.equal(ui.pendingPublication.preview.changes.length,2);
+  await ui.publishCommit();
+  assert.equal(ui.state.config.brand.name,'Published brand');
+  assert.deepEqual(plain(ui.state.comparison),submitted);
+  assert.equal(ui.state.baseline,'published-sha');
+  assert.deepEqual(ui.draftDifferences(),[]);
+  const saved=JSON.parse(storage.get(draftKey));
+  assert.deepEqual(saved.comparison,submitted);
+  assert.equal(saved.dirty,false);
+  const reloaded=createAdmin({storage});
+  reloaded.ui.load();
+  assert.deepEqual(plain(reloaded.ui.state.comparison),submitted);
+  assert.equal(reloaded.ui.state.baseline,'published-sha');
+  assert.deepEqual(reloaded.ui.draftDifferences(),[]);
+});
+
+test('edits during commit remain different from the submitted snapshot and survive reload',async()=>{
+  let app;
+  app=createAdmin({onCommit:async()=>{app.ui.state.config.brand.name='Edited while publishing';app.ui.state.dirty=true;return {sha:'published-sha'};}});
+  const {ui,storage}=app;
+  ui.setServer(app.serverConfig);
+  ui.state.baseline='page-base-sha';
+  ui.state.config.brand.name='Submitted brand';
+  ui.commit();
+  const submitted=plainSnapshot(ui.state);
+  await ui.publishCommit();
+  assert.deepEqual(plain(ui.state.comparison),submitted);
+  assert.equal(ui.state.config.brand.name,'Edited while publishing');
+  assert.equal(ui.state.dirty,true);
+  assert.deepEqual(ui.draftDifferences().map(entry=>entry.path),[['config','brand','name']]);
+  const saved=JSON.parse(storage.get(draftKey));
+  assert.deepEqual(saved.comparison,submitted);
+  assert.equal(saved.config.brand.name,'Edited while publishing');
+  assert.equal(saved.dirty,true);
+  const reloaded=createAdmin({storage});
+  reloaded.ui.load();
+  assert.deepEqual(plain(reloaded.ui.state.comparison),submitted);
+  assert.deepEqual(reloaded.ui.draftDifferences().map(entry=>entry.path),[['config','brand','name']]);
+});
+
+test('reconciliation updates comparison only for a matching pending publication',async()=>{
+  const app=createAdmin({pending:{id:'pending-op',baseline:'page-base-sha',files:[]},matches:async()=>true});
+  const {ui}=app;
+  ui.state.baseline='page-base-sha';
+  ui.state.config.brand.name='Reconciled published brand';
+  ui.setServer({...app.serverConfig,activeOperation:'pending-op'});
+  await ui.reconcilePublication();
+  assert.equal(ui.state.baseline,'reconciled-sha');
+  assert.equal(ui.state.comparison.config.brand.name,'Reconciled published brand');
+  assert.deepEqual(ui.draftDifferences(),[]);
+
+  const stale=createAdmin({pending:{id:'pending-op',baseline:'page-base-sha',files:[]},matches:async()=>false});
+  stale.ui.state.baseline='page-base-sha';
+  stale.ui.state.config.brand.name='Unmatched current brand';
+  const previous=plainSnapshot(stale.ui.state.comparison);
+  stale.ui.setServer({...stale.serverConfig,activeOperation:'pending-op'});
+  await stale.ui.reconcilePublication();
+  assert.deepEqual(plain(stale.ui.state.comparison),previous);
+  assert.equal(stale.ui.state.baseline,'page-base-sha');
+  assert.equal(stale.ui.state.config.brand.name,'Unmatched current brand');
+});
+
+test('reset returns comparison to the page-loaded origin snapshot',async()=>{
+  const app=createAdmin();
+  const {ui}=app;
+  ui.state.comparison.config.brand.name='Published baseline';
+  ui.state.config.brand.name='Unsaved draft';
+  const resetting=ui.reset();
+  ui.finishModalRequest(true);
+  await resetting;
+  assert.equal(ui.state.config.brand.name,'atohome');
+  assert.equal(ui.state.comparison.config.brand.name,'atohome');
+  assert.deepEqual(ui.draftDifferences(),[]);
+  assert.equal(app.storage.has(draftKey),false);
+});
+
+test('legacy local draft uses static origin comparison without changing server SHA',()=>{
+  const app=createAdmin();
+  const {ui,storage}=app;
+  ui.state.baseline='static-page-sha';
+  const legacy={config:clone(ui.state.config),locales:clone(ui.state.locales),baseline:'legacy-draft-sha',dirty:true};
+  legacy.config.brand.name='Legacy draft edit';
+  storage.set(draftKey,JSON.stringify(legacy));
+  ui.load();
+  assert.equal(ui.state.baseline,'static-page-sha');
+  assert.equal(ui.state.comparison.config.brand.name,'atohome');
+  assert.match(ui.comparisonNotice,/不代表草稿已发布/);
+  ui.remember();
+  const saved=JSON.parse(storage.get(draftKey));
+  assert.deepEqual(saved.comparison,plain(ui.state.comparison));
+  assert.equal(saved.baseline,'static-page-sha');
+});
+
+test('JSON backup and expert JSON retain the comparison snapshot',async()=>{
+  const app=createAdmin();
+  const {ui,blobs}=app;
+  ui.state.comparison.config.brand.name='Saved comparison';
+  assert.match(ui.expertTools(),/&quot;comparison&quot;/);
+  await ui.backup();
+  const backup=JSON.parse(await blobs.at(-1).text());
+  assert.equal(backup.comparison.config.brand.name,'Saved comparison');
+});

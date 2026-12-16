@@ -32,7 +32,8 @@
     English:'English',Español:'Español',
   };
   const cleanObject = value => JSON.parse(JSON.stringify(value, (key, item) => key === 'github' || key === 'token' ? undefined : item));
-  const state = {config:copy(originConfig), locales:{en:copy(originLocales.en),es:copy(originLocales.es)}, baseline:window.PUBLICATION_BASELINE, language:'en', view:'dashboard', filter:'all', query:'', page:1, dirty:false, saved:null};
+  const state = {config:copy(originConfig), locales:{en:copy(originLocales.en),es:copy(originLocales.es)}, comparison:copy({config:originConfig,locales:originLocales}), baseline:window.PUBLICATION_BASELINE, language:'en', contentSection:'pages', settingsSection:'basic', view:'dashboard', filter:'all', query:'', page:1, dirty:false, saved:null};
+  let comparisonNotice='';
   const model = window.ConfigEditorModel.create({config:originConfig,locales:originLocales});
   const publisher = window.ServerPublisher.create({fetchImpl: window.fetch.bind(window)});
   let serverConfig = {revision:null,github:null,cloudflare:null,activeOperation:null}, configError='正在读取服务端连接';
@@ -65,7 +66,7 @@
   function remember({inlineFeedback=false}={}) {
     try {
       const saved=new Date().toISOString();
-      localStorage.setItem(DRAFT,JSON.stringify({config:state.config,locales:state.locales,baseline:state.baseline,saved,dirty:state.dirty}));
+      localStorage.setItem(DRAFT,JSON.stringify({config:state.config,locales:state.locales,comparison:state.comparison,baseline:state.baseline,saved,dirty:state.dirty,comparisonNotice}));
       state.saved=saved;
       return true;
     } catch {
@@ -78,7 +79,7 @@
     state.dirty=true;
     draftSaved=remember({inlineFeedback});
     const el=$('#draft-state');
-    if(el){el.classList.add('is-dirty');el.querySelector('span:last-child').textContent=message}
+    if(el){el.classList.add('is-dirty');el.querySelector('span:last-child').textContent=draftSaved?message:'保存失败，请下载备份'}
     $('#nav-draft-dot').hidden=false;
     $('#sidebar-save-time').textContent=draftStatus();
     return draftSaved;
@@ -94,13 +95,20 @@
     } catch {
       return toast('本机草稿无法读取，未删除原始数据。',true);
     }
-    if(draft.dirty===false)return;
+    const hasComparison=model.canRestore(draft.comparison);
+    state.comparison=hasComparison?copy({config:draft.comparison.config,locales:draft.comparison.locales}):copy({config:originConfig,locales:originLocales});
+    comparisonNotice=typeof draft.comparisonNotice==='string'?draft.comparisonNotice:hasComparison?'':'旧本机草稿没有比较快照，现按当前页面静态配置比较；服务器 SHA 未更改，这不代表草稿已发布。';
+    if(hasComparison&&Object.hasOwn(draft,'baseline'))state.baseline=typeof draft.baseline==='string'?draft.baseline:null;
+    if(draft.dirty===false){
+      if(hasComparison){state.config=copy(state.comparison.config);state.locales=copy(state.comparison.locales);state.saved=draft.saved;}
+      if(comparisonNotice)toast(comparisonNotice,true,$('#draft-recovery'));
+      return;
+    }
     state.config=draft.config;
     state.locales=draft.locales;
-    state.baseline=typeof draft.baseline==='string'?draft.baseline:null;
     state.saved=draft.saved;
     state.dirty=true;
-    toast('已恢复本机保存的未发布修改。',false,$('#draft-recovery'));
+    toast(comparisonNotice||'已恢复本机保存的未发布修改。',Boolean(comparisonNotice),$('#draft-recovery'));
   }
   function tokenSettings() {return {...(serverConfig.github||{}),revision:serverConfig.revision};}
   async function refreshConnection() {
@@ -120,7 +128,7 @@
   }
   async function backup() {
     try{
-      const snapshot=copy({config:state.config,locales:state.locales,baseline:state.baseline});
+      const snapshot=copy({config:state.config,locales:state.locales,comparison:state.comparison,baseline:state.baseline});
       snapshot.uploads=await uploads.backup(snapshot.config.media);
       download('atohome-content-backup.json',stringify(cleanObject(snapshot)),'application/json');
       return true;
@@ -148,20 +156,19 @@
   }
   function validateSnapshot(snapshot={config:state.config,locales:state.locales},root) {const errors=model.validate(snapshot);showErrors(errors,root);if(errors.length)toast('校验未通过：'+errors[0].message,true);return errors.length===0}
   function inlineSaved(el) {const path=modelPath(el);fieldError(el,model.fieldError(path,pathValue({config:state.config,locales:state.locales},path)));dirty()}
-  function productCard(item) {const t=state.locales.en.productText?.[item.id]||{};return '<article class="product-card"><div class="product-thumb"><img loading="lazy" src="'+safe(imageUrl(state.config.media?.[item.image]))+'" alt="'+safe(t.name||item.id)+'"></div><div class="product-info"><span class="product-meta">'+safe(category(item.category,'en').toUpperCase())+'</span><h3>'+safe(t.name||item.id)+'</h3><p>'+safe(t.summary||'尚无商品摘要')+'</p><div class="product-footer"><span class="featured-label">● 首页推荐</span><button class="edit-link" data-action="product" data-id="'+safe(item.id)+'">编辑详情</button></div></div></article>'}
-  function pageHead(kicker,title,description,actions='') {return '<div class="page-kicker">'+kicker+'</div><div class="page-heading"><div><h1>'+title+'</h1><p>'+description+'</p></div><div class="heading-actions">'+actions+'</div></div>'}
+  function productCard(item) {const t=state.locales.en.productText?.[item.id]||{};return '<article class="product-card"><div class="product-thumb"><img loading="lazy" src="'+safe(imageUrl(state.config.media?.[item.image]))+'" alt=""></div><div class="product-info"><h3>'+safe(t.name||item.id)+'</h3><button class="edit-link" data-action="product" data-id="'+safe(item.id)+'">编辑详情</button></div></article>'}
+  function pageHead(kicker,title,description,actions='') {return '<div class="page-heading"><div><h2>'+title+'</h2>'+(description?'<p>'+description+'</p>':'')+'</div><div class="heading-actions">'+actions+'</div></div>'}
+
   function action(view,label,primary=false) {return '<button class="button '+(primary?'button-primary':'button-secondary')+'" data-action="view" data-view="'+view+'">'+label+'</button>'}
 
   function renderDashboard() {
-    const hero=state.locales.en.copy.hero?.slides?.[0]||{};
-    $('#view-dashboard').innerHTML=pageHead('ATOHOME CONTENT STUDIO','内容工作台','商品、页面、媒体和发布配置，集中管理。',action('publish','打开 GitHub 发布',true)+action('home','编辑首页'))+
-    '<div class="metric-grid"><div class="metric"><span class="metric-label">商品</span><strong class="metric-value">'+state.config.products.length+'<span class="metric-note">个商品</span></strong></div><div class="metric"><span class="metric-label">分类</span><strong class="metric-value">'+state.config.categoryIds.length+'<span class="metric-note">个分类</span></strong></div><div class="metric"><span class="metric-label">首页推荐</span><strong class="metric-value">'+state.config.featuredProducts.length+'<span class="metric-note">个首页位置</span></strong></div><div class="metric"><span class="metric-label">可编辑语言</span><strong class="metric-value">02<span class="metric-note">English · Español</span></strong></div></div>'+
-    '<section class="hero-card"><div class="hero-copy"><div class="page-kicker">CURRENT STOREFRONT STORY</div><h2>'+safe(hero.title||'A little more comfort.')+'</h2><p>'+safe(hero.description||'管理首页内容，准备下一次站点发布。')+'</p>'+action('home','管理首页文案')+'</div><div class="hero-image"><img src="'+safe(imageUrl(state.config.media.holidayHero))+'" alt=""><span class="hero-tag">STOREFRONT · '+safe(state.config.brand.name)+'</span></div></section>'+
-    '<section class="section-block"><div class="section-header"><div><h2>首页推荐商品</h2><p>与线上商店共享真实产品图片、规格和价格。</p></div><button class="button-link" data-action="view" data-view="products">管理全部商品 →</button></div><div class="product-grid">'+featured().map(productCard).join('')+'</div></section>'+
-    '<section class="split-grid section-block"><article class="panel"><div class="panel-title">双语内容</div><p class="panel-description">商品标题、首页文案、交互提示和说明弹窗可分别编辑。</p><div class="language-row"><span class="language-badge">EN</span><div><strong>English</strong><small>默认语言：'+(state.config.defaultLanguage==='en'?'是':'否')+'</small></div><span class="language-status">● 已配置</span></div><div class="language-row"><span class="language-badge">ES</span><div><strong>Español</strong><small>西班牙语站点内容</small></div><span class="language-status">● 已配置</span></div>'+action('content','编辑双语文案')+'</article><article class="panel"><div class="panel-title">三份配置文件</div><p class="panel-description">一次性提交共享配置和两种语言文案。</p><div class="file-list"><div><span>共享配置</span><code>site.config.js</code></div><div><span>英文文案</span><code>locales/en.js</code></div><div><span>西班牙文案</span><code>locales/es.js</code></div></div>'+action('publish','前往 GitHub 发布',true)+'</article></section>'+
-    '<div class="save-banner"><div class="save-banner-copy"><span class="status-dot"></span><div><strong>修改自动保存到当前浏览器。</strong><p>配置和素材可一同提交 GitHub，随后由 Cloudflare Pages 部署。</p></div></div><button class="button button-secondary button-small" data-action="backup">下载 JSON 备份</button></div>';
+    const hero=state.locales[state.config.defaultLanguage].copy.hero;
+    $('#view-dashboard').innerHTML='<div class="overview"><section class="overview-hero"><img src="'+safe(imageUrl(state.config.media.heroLifestyle))+'" alt=""><div><small>首页主视觉</small><h2>'+safe([hero.title,hero.title2].filter(Boolean).join(' ')||hero.slides[0].title)+'</h2>'+action('home','编辑首页')+'</div></section><section class="shortcuts panel"><h2>常用操作</h2>'+[['products','管理商品',state.config.products.length+' 件商品'],['content','编辑文案','English / Español'],['media','管理素材',Object.keys(state.config.media).length+' 项素材']].map(([view,label,sub])=>'<button data-action="view" data-view="'+view+'"><span>'+label+'<small>'+sub+'</small></span><span aria-hidden="true">→</span></button>').join('')+'</section></div>'+
+    '<section class="section-block"><div class="section-header"><h2>首页推荐商品</h2>'+action('home','调整顺序 →')+'</div><div class="product-grid">'+featured().map(productCard).join('')+'</div></section>'+
+    '<div class="save-banner"><div><strong>'+(state.dirty?'有尚未发布的草稿':'草稿与当前页面版本一致')+'</strong><p>编辑自动保存在此浏览器，发布前逐项核对。</p></div>'+action('publish','查看草稿')+'</div>';
   }
-  function productRow(item) {const en=state.locales.en.productText?.[item.id]||{},es=state.locales.es.productText?.[item.id]||{},featuredId=state.config.featuredProducts.includes(item.id);return '<tr><td><div class="table-product"><img class="table-thumb" loading="lazy" src="'+safe(imageUrl(state.config.media[item.image]))+'" alt=""><span><strong>'+safe(en.name||item.id)+'</strong><small>'+safe(item.id)+'</small></span></div></td><td>'+safe(category(item.category))+'</td><td><span class="status-pill '+(featuredId?'':'neutral')+'">'+(featuredId?'<i class="status-dot"></i>推荐':'—')+'</span></td><td><span class="status-pill"><i class="status-dot"></i>'+(en.name&&es.name?'EN · ES':'待补充')+'</span></td><td>'+(item.price==null?'未设置':safe(item.price))+'</td><td><button class="table-action" data-action="product" data-id="'+safe(item.id)+'">编辑</button></td></tr>'}
+
+  function productRow(item) {const en=state.locales.en.productText?.[item.id]||{},es=state.locales.es.productText?.[item.id]||{},featuredId=state.config.featuredProducts.includes(item.id);return '<tr><td><div class="table-product"><img class="table-thumb" loading="lazy" src="'+safe(imageUrl(state.config.media[item.image]))+'" alt=""><span><strong>'+safe(en.name||item.id)+'</strong><small>'+safe(item.id)+(featuredId?'<em class="mobile-rank">推荐 '+(state.config.featuredProducts.indexOf(item.id)+1)+'</em>':'')+'</small></span></div></td><td>'+safe(category(item.category))+'</td><td><span class="status-pill '+(featuredId?'':'neutral')+'">'+(featuredId?'<i class="status-dot"></i>推荐':'—')+'</span></td><td><span class="status-pill"><i class="status-dot"></i>'+(en.name&&es.name?'EN · ES':'待补充')+'</span></td><td>'+(item.price==null?'未设置':safe(item.price))+'</td><td><button class="table-action" data-action="product" data-id="'+safe(item.id)+'">编辑</button></td></tr>'}
   function localeEditor(path,value) {
     if(typeof value==='string'){
       const multi=value.length>100||/(description|copy|consent|privacy|terms|success|failure|empty)/i.test(path);
@@ -193,15 +200,14 @@
     ];
   }
   function renderProducts() {
-    const list=state.config.products.filter(item=>{const t=state.locales.en.productText?.[item.id]||{};return (state.filter==='all'||item.category===state.filter)&&(!state.query||(item.id+' '+t.name+' '+t.summary).toLowerCase().includes(state.query.toLowerCase()))});
+    const list=state.config.products.filter(item=>{const t=state.locales.en.productText?.[item.id]||{};return (state.filter==='all'||(state.filter==='@featured'?state.config.featuredProducts.includes(item.id):item.category===state.filter))&&(!state.query||(item.id+' '+t.name+' '+t.summary).toLowerCase().includes(state.query.toLowerCase()))});
     const pages=Math.max(1,Math.ceil(list.length/8));state.page=Math.min(state.page,pages);
     const shown=list.slice((state.page-1)*8,state.page*8);
-    const tabs=[['all','全部'],...state.config.categoryIds.map(id=>[id,category(id)])];
+    const tabs=[['all','全部分类'],['@featured','首页推荐'],...state.config.categoryIds.map(id=>[id,category(id)])];
     $('#view-products').innerHTML=pageHead('PRODUCT CATALOGUE','商品与分类','统一维护稳定 ID、商品详情、价格、首页推荐和英西双语内容。','<button class="button button-secondary" data-action="add-category">新增分类</button><button class="button button-primary" data-action="product">＋ 新增商品</button>')+
-    '<div class="metric-grid"><div class="metric"><span class="metric-label">全部商品</span><strong class="metric-value">'+state.config.products.length+'</strong></div><div class="metric"><span class="metric-label">首页推荐</span><strong class="metric-value">'+state.config.featuredProducts.length+'</strong></div><div class="metric"><span class="metric-label">商品分类</span><strong class="metric-value">'+state.config.categoryIds.length+'</strong></div><div class="metric"><span class="metric-label">符合筛选</span><strong class="metric-value" id="filtered-count">'+list.length+'</strong></div></div>'+
-    '<section class="toolbar"><input class="search-field" id="product-search" placeholder="搜索商品型号、名称" value="'+safe(state.query)+'" aria-label="搜索商品"><span class="toolbar-spacer"></span><div class="filter-tabs" aria-label="商品分类">'+tabs.map(([id,label])=>'<button class="filter-tab '+(state.filter===id?'is-active':'')+'" data-action="filter" data-id="'+safe(id)+'">'+safe(label)+'</button>').join('')+'</div></section><div class="data-table-wrap"><table class="data-table"><thead><tr><th>商品</th><th>分类</th><th>首页</th><th>语言</th><th>售价</th><th>操作</th></tr></thead><tbody>'+(shown.length?shown.map(productRow).join(''):'<tr><td colspan="6"><div class="empty">没有找到符合条件的商品。</div></td></tr>')+'</tbody></table></div>'+
+    '<section class="toolbar"><input class="search-field" id="product-search" placeholder="搜索商品型号、名称" value="'+safe(state.query)+'" aria-label="搜索商品"><select id="catalog-filter" aria-label="筛选商品分类">'+tabs.map(([id,label])=>'<option value="'+safe(id)+'" '+(state.filter===id?'selected':'')+'>'+safe(label)+'</option>').join('')+'</select><small>共 '+list.length+' 件</small></section><div class="data-table-wrap"><table class="data-table"><thead><tr><th>商品</th><th>分类</th><th>首页</th><th>语言</th><th>售价</th><th>操作</th></tr></thead><tbody>'+(shown.length?shown.map(productRow).join(''):'<tr><td colspan="6"><div class="empty">没有找到符合条件的商品。</div></td></tr>')+'</tbody></table></div>'+
     '<div class="table-foot"><span>显示 '+(list.length?(state.page-1)*8+1:0)+'–'+Math.min(state.page*8,list.length)+' 项，共 '+list.length+' 项</span><div class="pager">'+Array.from({length:pages},(_,i)=>'<button class="'+(state.page===i+1?'is-active':'')+'" data-action="page" data-id="'+(i+1)+'">'+(i+1)+'</button>').join('')+'</div></div>'+
-    '<section class="section-block"><div class="section-header"><div><h2>分类显示名称</h2><p>分类 ID 保持稳定；英西双语名称分别维护。</p></div></div><div class="category-list">'+state.config.categoryIds.map(id=>'<div class="category-row"><code class="category-key">'+safe(id)+'</code>'+['en','es'].map(lang=>'<input data-category="'+safe(id)+'" data-lang="'+lang+'" aria-label="'+lang+' '+safe(id)+'" placeholder="'+(lang==='en'?'English':'Español')+'" value="'+safe(state.locales[lang].categories[id]||'')+'">').join('')+'<button class="icon-button" data-action="delete-category" data-id="'+safe(id)+'" aria-label="删除分类">×</button></div>').join('')+'</div></section>';
+    '<details class="section-block category-manager"><summary>管理分类名称</summary><div class="section-header"><div><h2>分类显示名称</h2><p>分类 ID 保持稳定；英西双语名称分别维护。</p></div></div><div class="category-list">'+state.config.categoryIds.map(id=>'<div class="category-row"><code class="category-key">'+safe(id)+'</code>'+['en','es'].map(lang=>'<input data-category="'+safe(id)+'" data-lang="'+lang+'" aria-label="'+lang+' '+safe(id)+'" placeholder="'+(lang==='en'?'English':'Español')+'" value="'+safe(state.locales[lang].categories[id]||'')+'">').join('')+'<button class="icon-button" data-action="delete-category" data-id="'+safe(id)+'" aria-label="删除分类">×</button></div>').join('')+'</div></details>';
   }
   function featuredName(id) {
     // A recoverable draft may have an invalid name. Keep the original value for validation.
@@ -209,27 +215,20 @@
     return typeof name==='string' && name.trim() ? name : id;
   }
   function checklistSteps(label,index,completed) {
-    const locate=`<button type="button" class="button button-secondary button-small" data-action="locate-featured" aria-label="定位到 ${label} 的上移按钮">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>定位</button>`;
-    const move=index ? `在位置 ${index+1} 点「← 上移」${index>1?'，还需 '+index+' 次':''}` : `${label} 已在位置 1`;
-    const showResult=state.dirty && (!index || !draftSaved);
-    const steps=[
-      ['找到推荐商品','首页内容 → 首页推荐商品'],
-      [`将 ${label} 移至首位`,move,index ? locate : ''],
-      ['核对本地草稿',showResult ? draftStatus() : '位置 1 且浏览器自动保存成功']
-    ];
-    return `<ol class="checklist-steps">${steps.map(([title,detail,action=''],i)=>`
-      <li ${i<completed?'class="is-done"':i===completed?'aria-current="step"':''}>
-        <span class="step-mark" aria-hidden="true">${i<completed?'✓':i+1}</span>
-        <div><strong>${title}</strong><p>${detail}</p></div>${action}
-      </li>`).join('')}</ol>`;
+    const locate=`<button type="button" class="button-link" data-action="locate-featured" aria-label="定位到 ${label} 的上移按钮">定位</button>`;
+    const move=index ? `位置 ${index+1} · 上移 ${index} 次` : `${label} 已在位置 1`;
+    const status=state.dirty?draftStatus():draftSaved?'已自动保存在此浏览器':'草稿尚未修改';
+    return `<div class="checklist-compact${completed===3?' is-done':''}">
+      <span id="checklist-title"><strong>将 ${label} 移至首位</strong> · 已完成 ${completed} / 3<small>${move} · ${status}${completed===3?' · 尚未发布':''}</small></span>${index ? locate : ''}
+      <button class="button-link" type="button" data-action="toggle-checklist">收起</button>
+    </div>`;
   }
   function renderChecklist(errors) {
     const ids=state.config.featuredProducts;
     const invalid=errors.some(error=>error.path.startsWith('config.featuredProducts'));
     let completed=0, content='', hint='';
     if(invalid || ids.length<2) {
-      hint=invalid?'推荐商品缺失或重复，请点「更换首页推荐商品」修正列表。':'请点「更换首页推荐商品」，添加至少两件商品后再调整顺序。';
+      hint=invalid?'推荐商品缺失或重复，请点「更换首页推荐商品」。':'请点「更换首页推荐商品」，至少保留两件商品。';
     } else if(featuredTarget && !ids.includes(featuredTarget)) {
       hint='原商品已移出推荐列表，请按当前顺序重新开始。';
       content='<button type="button" class="button-link" data-action="restart-checklist">重新开始</button>';
@@ -242,18 +241,12 @@
       const label=safe(modelName.toLowerCase()===featuredTarget ? modelName : name);
       completed=index ? 1 : draftSaved ? 3 : 2;
       content=checklistSteps(label,index,completed);
-      if(state.dirty && !draftSaved)hint='请前往「导出与发布」下载 JSON 备份，避免丢失修改。';
-      else hint=index?'「定位」只指向按钮，点击商品卡上的「← 上移」才会更改顺序。':'本地草稿已保存，尚未发布。';
+      if(state.dirty&&!draftSaved)hint=draftStatus()+' · 请到「导出与发布」下载 JSON 备份。';
     }
     const panel=$('#featured-checklist');
     panel.hidden=!checklistOpen;
     $('#featured-count').textContent=completed+'/3';
-    panel.innerHTML=`
-      <div class="form-section-header">
-        <h2 id="checklist-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#checklist-icon"/></svg>调整首页推荐顺序 <span>已完成 ${completed} / 3</span></h2>
-        <button class="button-link" type="button" data-action="toggle-checklist">收起清单</button>
-      </div>${content}
-      <div class="checklist-foot"><span>${hint}</span><span>可从顶部「任务清单」重新打开</span></div>`;
+    panel.innerHTML=hint?`<div class="checklist-compact"><span id="checklist-title">${hint}<small>已完成 ${completed} / 3</small></span>${content}<button class="button-link" type="button" data-action="toggle-checklist">收起</button></div>`:content;
   }
   function focusFeatured(node,area=node) {
     node.focus({preventScroll:true});
@@ -299,7 +292,7 @@
     const name=safe(featuredName(id));
     const position=index+1;
     const label=`${name}，当前位置 ${position}`;
-    const up=index>0 ? `<button data-action="move-featured" data-id="${index}" data-direction="-1" aria-label="上移 ${label}">← 上移</button>` : '<span></span>';
+    const up=index>0 ? `<button class="${id===(featuredTarget??ids[1])?'sort-primary':''}" data-action="move-featured" data-id="${index}" data-direction="-1" aria-label="上移 ${label}">← 上移</button>` : '<span></span>';
     const down=position<ids.length ? `<button data-action="move-featured" data-id="${index}" data-direction="1" aria-label="下移 ${label}">下移 →</button>` : '';
     return `<article class="featured-item" tabindex="-1" data-featured-index="${index}">
       <img src="${safe(imageUrl(state.config.media[item.image]))}" alt="">
@@ -310,13 +303,14 @@
     </article>`;
   }
   function renderHome() {
-    const slides=state.locales[state.language].copy.hero.slides;
-    $('#view-home').innerHTML=pageHead('STOREFRONT CONTENT','首页内容','编辑展示顺序、四张首页主视觉和导航入口。','<button class="button button-secondary" data-action="view" data-view="media">编辑首页图片</button><button class="button button-primary" data-action="view" data-view="publish">提交 GitHub</button>')+
-    '<section id="featured-checklist" class="form-section" aria-labelledby="checklist-title" tabindex="-1"></section>'+
-    '<section class="form-section"><div class="form-section-header"><div><h2>首页推荐商品</h2><p>上下移动即可调整真实首页的展示顺序。</p></div><span class="status-pill"><i class="status-dot"></i>'+featured().length+' 个位置</span></div><div class="featured-order">'+state.config.featuredProducts.map(featuredCard).join('')+'</div><button class="button button-secondary button-small" style="margin-top:11px" data-action="choose-featured">更换首页推荐商品</button><output id="featured-feedback"></output></section>'+
-    '<section class="form-section"><div class="form-section-header"><div><h2>主视觉轮播 · '+(state.language==='en'?'English':'Español')+'</h2><p>主页目前固定使用 4 张结构；可改对应文案与替代文字。</p></div><button class="button button-secondary button-small" data-action="toggle-lang">切换 '+(state.language==='en'?'Español':'English')+'</button></div><div class="hero-slide-list">'+slides.map((slide,i)=>'<div class="slide-row"><span class="slide-number">'+String(i+1).padStart(2,'0')+'</span><div><strong>'+safe(slide.title)+' · '+safe(slide.title2)+'</strong><small>'+safe(slide.eyebrow)+'</small></div><button class="icon-button" data-action="slide" data-id="'+i+'" aria-label="编辑主视觉">✎</button></div>').join('')+'</div></section>'+
-    '<div class="split-grid section-block"><article class="panel"><div class="panel-title">站点导航</div><p class="panel-description">主页导航、说明、表单按钮和页脚内容。</p><button class="button button-secondary button-small" style="margin-top:11px" data-action="view" data-view="content">打开双语文案 →</button></article><article class="panel"><div class="panel-title">首页图片资源</div><p class="panel-description">'+safe(state.config.media.holidayHero)+' · '+safe(state.config.media.atohomeLogo)+'</p><button class="button button-secondary button-small" style="margin-top:11px" data-action="view" data-view="media">打开媒体管理 →</button></article></div>';
+    const slides=state.locales[state.language].copy.hero.slides,keys=['heroLifestyle','holidayHero','blackFriday','petHero','airHero'];
+    $('#view-home').innerHTML=pageHead('','首页推荐商品','', '<button class="button-link" data-action="choose-featured">更换商品</button>')+
+    '<section id="featured-checklist" aria-labelledby="checklist-title" tabindex="-1"></section>'+
+    '<section class="featured-section"><div class="featured-order">'+state.config.featuredProducts.map(featuredCard).join('')+'</div><output id="featured-feedback"></output></section>'+
+    '<section class="section-block"><div class="section-header"><h2>主视觉轮播</h2><button class="button button-secondary button-small" data-action="toggle-lang">'+(state.language==='en'?'English → Español':'Español → English')+'</button><button class="button-link" data-action="view" data-view="media">编辑首页图片</button></div><div class="hero-slide-list">'+slides.map((slide,i)=>'<button class="slide-row" data-action="slide" data-id="'+i+'" aria-label="编辑轮播 '+(i+1)+'"><img src="'+safe(imageUrl(state.config.media[keys[i]]))+'" alt=""><strong>'+safe(slide.title)+' '+safe(slide.title2)+'</strong></button>').join('')+'</div></section>'+
+    '<div class="save-banner"><p>编辑导航、公告和其他页面文字。</p>'+action('content','打开双语文案 →')+'</div>';
   }
+
   function renderContent() {
     const locale=state.locales[state.language],lang=state.language;
     const productCopy=state.config.products.map(item=>{
@@ -329,21 +323,23 @@
       const label=groupLabels[path.split('.').pop()]||fieldLabel(path.split('.').pop());
       return '<details class="locale-panel"><summary>'+safe(label)+'</summary><div class="locale-panel-body">'+localeEditor(path,value)+'</div></details>';
     }).join('')+'</div></div></details>').join('');
-    $('#view-content').innerHTML=pageHead('LANGUAGE WORKSPACE','双语文案','按内容分区编辑文字。系统自动保存，并检查两种语言与商品字段是否匹配。','<button class="button button-secondary" data-action="set-lang" data-id="'+(lang==='en'?'es':'en')+'">切换 '+(lang==='en'?'Español':'English')+'</button><button class="button button-primary" data-action="view" data-view="publish">发布双语文案</button>')+
-    '<section class="form-section content-intro"><div><h2 style="font-size:var(--text-section)">正在编辑 '+(lang==='en'?'English · 英语':'Español · 西班牙语')+'</h2><p class="panel-description">商品详情和页面文案均可直接使用表单修改，不需要编写 JSON。</p></div><div class="content-tabs"><button class="locale-tab '+(lang==='en'?'is-active':'')+'" data-action="set-lang" data-id="en">EN · English</button><button class="locale-tab '+(lang==='es'?'is-active':'')+'" data-action="set-lang" data-id="es">ES · Español</button></div></section>'+
-    '<section class="form-section"><div class="form-section-header"><div><h2>产品分类名称</h2><p>每个分类分别设置英语和西班牙语显示名称；稳定 key 不需要修改。</p></div></div><div class="category-list">'+['all',...state.config.categoryIds,'favorites'].map(id=>'<div class="category-row"><span class="category-key">'+(lang==='en'?'English':'Español')+'</span><input data-category="'+safe(id)+'" data-lang="'+lang+'" value="'+safe(locale.categories[id]||'')+'" aria-label="'+safe((lang==='en'?'English ':'Español ')+category(id,'en'))+'"></div>').join('')+'</div></section>'+
-    '<section class="form-section"><div class="form-section-header"><div><h2>产品目录文字</h2><p>逐款维护商品名称、介绍、产品特点和规格。</p></div><span class="status-pill">'+state.config.products.length+' 款商品</span></div><div class="copy-accordion">'+productCopy+'</div></section>'+
-    '<section class="form-section"><div class="form-section-header"><div><h2>商店页面文字</h2><p>首页、导航、工厂介绍、表单和政策说明按页面分组。</p></div></div><div class="copy-accordion">'+groups+'</div></section>';
+    $('#view-content').innerHTML='<section class="content-intro"><div><h2 style="font-size:var(--text-section)">正在编辑 '+(lang==='en'?'English · 英语':'Español · 西班牙语')+'</h2><p class="panel-description">商品详情和页面文案均可直接使用表单修改，不需要编写 JSON。</p></div><div class="content-tabs"><button class="locale-tab '+(lang==='en'?'is-active':'')+'" data-action="set-lang" data-id="en">EN · English</button><button class="locale-tab '+(lang==='es'?'is-active':'')+'" data-action="set-lang" data-id="es">ES · Español</button></div></section>'+
+    sectionTabs({pages:'页面',products:'商品',categories:'分类'},state.contentSection,'content-section')+
+    '<section data-content-section="categories" class="form-section"><div class="form-section-header"><div><h2>产品分类名称</h2><p>每个分类分别设置英语和西班牙语显示名称；稳定 key 不需要修改。</p></div></div><div class="category-list">'+['all',...state.config.categoryIds,'favorites'].map(id=>'<div class="category-row"><span class="category-key">'+(lang==='en'?'English':'Español')+'</span><input data-category="'+safe(id)+'" data-lang="'+lang+'" value="'+safe(locale.categories[id]||'')+'" aria-label="'+safe((lang==='en'?'English ':'Español ')+category(id,'en'))+'"></div>').join('')+'</div></section>'+
+    '<section data-content-section="products" class="form-section"><div class="form-section-header"><div><h2>产品目录文字</h2><p>逐款维护商品名称、介绍、产品特点和规格。</p></div><span class="status-pill">'+state.config.products.length+' 款商品</span></div><div class="copy-accordion">'+productCopy+'</div></section>'+
+    '<section data-content-section="pages" class="form-section"><div class="form-section-header"><div><h2>商店页面文字</h2><p>首页、导航、工厂介绍、表单和政策说明按页面分组。</p></div></div><div class="copy-accordion">'+groups+'</div></section>';
+    $$('[data-content-section]').forEach(el=>el.hidden=el.dataset.contentSection!==state.contentSection);
   }
 
   function renderMedia() { mediaEditor.render(); }
 
   function renderSettings() {
     const config=state.config;
-    $('#view-settings').innerHTML=pageHead('SITE CONFIGURATION','站点设置','品牌、语言、货币、表单连接和 GitHub 自动部署。',action('publish','发布设置',true))+
-    '<div class="settings-grid"><section class="form-section"><div class="form-section-header"><div><h2>站点和货币</h2><p>设置 storefront 的品牌标识、默认语言和金额格式。</p></div></div><div class="form-grid"><div class="field"><label>品牌名称</label><input data-setting="brand.name" value="'+safe(config.brand.name)+'"></div><div class="field"><label>默认语言</label><select data-setting="defaultLanguage"><option value="en" '+(config.defaultLanguage==='en'?'selected':'')+'>English</option><option value="es" '+(config.defaultLanguage==='es'?'selected':'')+'>Español</option></select></div><div class="field"><label>币种</label><input data-setting="format.currency" value="'+safe(config.format.currency)+'"></div><div class="field"><label>Newsletter 联系邮箱</label><input data-setting="newsletter.contactEmail" value="'+safe(config.newsletter.contactEmail)+'"></div><div class="field"><label>English 地区格式</label><input data-setting="locale.en.format.locale" value="'+safe(state.locales.en.format.locale)+'"></div><div class="field"><label>Español 地区格式</label><input data-setting="locale.es.format.locale" value="'+safe(state.locales.es.format.locale)+'"></div></div></section>'+
-    '<section class="form-section"><div class="form-section-header"><div><h2>订阅和询盘服务</h2><p>页面表单与现有 Google Apps Script 连接。</p></div></div><div class="form-grid"><div class="field full"><label>Newsletter endpoint</label><input data-setting="newsletter.endpoint" value="'+safe(config.newsletter.endpoint)+'"></div><div class="field"><label>Newsletter timeout (ms)</label><input type="number" data-setting="newsletter.timeoutMs" value="'+safe(config.newsletter.timeoutMs)+'"></div><div class="field"><label>Inquiry timeout (ms)</label><input type="number" data-setting="inquiry.timeoutMs" value="'+safe(config.inquiry.timeoutMs)+'"></div><div class="field full"><label>Inquiry endpoint <span class="field-help">当前部署共享 Newsletter endpoint。</span></label><input value="'+safe(config.newsletter.endpoint)+'" readonly disabled></div></div></section></div>'+
-    connectionSection('cloudflare')+connectionSection('github');
+    $('#view-settings').innerHTML=sectionTabs({basic:'基础信息',forms:'订阅与询盘',connections:'部署连接'},state.settingsSection,'settings-section')+
+    '<div class="settings-grid"><section data-settings-section="basic" class="form-section"><div class="form-section-header"><div><h2>站点和货币</h2><p>设置 storefront 的品牌标识、默认语言和金额格式。</p></div></div><div class="form-grid"><div class="field"><label>品牌名称</label><input data-setting="brand.name" value="'+safe(config.brand.name)+'"></div><div class="field"><label>默认语言</label><select data-setting="defaultLanguage"><option value="en" '+(config.defaultLanguage==='en'?'selected':'')+'>English</option><option value="es" '+(config.defaultLanguage==='es'?'selected':'')+'>Español</option></select></div><div class="field"><label>币种</label><input data-setting="format.currency" value="'+safe(config.format.currency)+'"></div><div class="field"><label>Newsletter 联系邮箱</label><input data-setting="newsletter.contactEmail" value="'+safe(config.newsletter.contactEmail)+'"></div><div class="field"><label>English 地区格式</label><input data-setting="locale.en.format.locale" value="'+safe(state.locales.en.format.locale)+'"></div><div class="field"><label>Español 地区格式</label><input data-setting="locale.es.format.locale" value="'+safe(state.locales.es.format.locale)+'"></div></div></section>'+
+    '<section data-settings-section="forms" class="form-section"><div class="form-section-header"><div><h2>订阅和询盘服务</h2><p>页面表单与现有 Google Apps Script 连接。</p></div></div><div class="form-grid"><div class="field full"><label>Newsletter endpoint</label><input data-setting="newsletter.endpoint" value="'+safe(config.newsletter.endpoint)+'"></div><div class="field"><label>Newsletter timeout (ms)</label><input type="number" data-setting="newsletter.timeoutMs" value="'+safe(config.newsletter.timeoutMs)+'"></div><div class="field"><label>Inquiry timeout (ms)</label><input type="number" data-setting="inquiry.timeoutMs" value="'+safe(config.inquiry.timeoutMs)+'"></div><div class="field full"><label>Inquiry endpoint <span class="field-help">当前部署共享 Newsletter endpoint。</span></label><input value="'+safe(config.newsletter.endpoint)+'" readonly disabled></div></div></section></div>'+
+    '<div data-settings-section="connections">'+connectionSection('cloudflare')+connectionSection('github')+'</div>';
+    $$('[data-settings-section]').forEach(el=>el.hidden=el.dataset.settingsSection!==state.settingsSection);
   }
   function connectionSection(kind) {
     const saved=serverConfig[kind],github=kind==='github';
@@ -367,13 +363,88 @@
       </div><small>${safe(status)}</small></div></section>`;
   }
 
+  function draftDifferences() {
+    const current={config:state.config,locales:state.locales};
+    return window.PublishPreview.differences({originalConfig:state.comparison.config,config:current.config,originalLocales:state.comparison.locales,locales:current.locales});
+  }
+  function publishPreview(snapshot,mediaCount=0) {
+    return window.PublishPreview.create({originalConfig:state.comparison.config,config:snapshot.config,originalLocales:state.comparison.locales,locales:snapshot.locales,mediaCount});
+  }
+  function differenceValue(value,entry,side) {
+    const text=item=>item===undefined?"字段不存在":item===null?"未设置":item===""?"空文字":typeof item==="boolean"?(item?"是":"否"):String(item);
+    const labels={id:"商品 ID",category:"分类",image:"主图引用",detailImages:"详情图",price:"价格",regular:"原价",rating:"评分",reviews:"评价数",features:"特点",specifications:"规格",value:"内容"};
+    const field=key=>labels[key]||fieldLabels[key]||groupLabels[key]||key;
+    const renderValue=item=>{
+      if(Array.isArray(item)){
+        if(!item.length)return "<p>空列表</p>";
+        if(item.every(part=>part===null||typeof part!=="object"))return "<p>"+item.map(part=>safe(text(part))).join(" → ")+"</p>";
+        const list="<ol>"+item.map(part=>"<li>"+renderValue(part)+"</li>").join("")+"</ol>";
+        return item.length>6?"<details><summary>共 "+item.length+" 项，展开查看</summary>"+list+"</details>":list;
+      }
+      if(item&&typeof item==="object"){
+        const fields=Object.entries(item);
+        return fields.length?"<dl>"+fields.map(([key,part])=>"<div><dt>"+safe(field(key))+"</dt><dd>"+renderValue(part)+"</dd></div>").join("")+"</dl>":"<p>空对象</p>";
+      }
+      return "<p>"+safe(text(item))+"</p>";
+    };
+    if(entry.path[0]==="config"&&entry.path[1]==="products"&&Array.isArray(value)){
+      const other=entry[side==="before"?"after":"before"];
+      const peers=new Map((Array.isArray(other)?other:[]).map(item=>[item.id,item]));
+      const changes=value.flatMap(item=>{
+        const peer=peers.get(item.id);
+        const keys=Object.keys(item).filter(key=>key!=="id"&&(!peer||JSON.stringify(item[key])!==JSON.stringify(peer[key])));
+        const missing=peer?Object.keys(peer).filter(key=>key!=="id"&&!Object.hasOwn(item,key)):[];
+        if(peer&&!keys.length&&!missing.length)return [];
+        const locale=side==="before"?originLocales[state.config.defaultLanguage]:state.locales[state.config.defaultLanguage];
+        const name=locale?.productText?.[item.id]?.name||item.id;
+        return ["<li><strong>"+safe(name)+" · "+safe(item.id)+"</strong>"+(!peer?" · "+(side==="before"?"已删除":"新增"):"")+"<dl>"+[...keys,...missing].map(key=>"<div><dt>"+safe(field(key))+"</dt><dd>"+renderValue(item[key])+"</dd></div>").join("")+"</dl></li>"];
+      });
+      const order="<p>"+(value.length?value.map(item=>safe(item.id)).join(" → "):"空商品列表")+"</p>";
+      return "<small>商品顺序 · "+value.length+" 件</small>"+order+(changes.length?"<details open><summary>商品字段 · "+changes.length+" 件</summary><ul>"+changes.join("")+"</ul></details>":"");
+    }
+    if(entry.path[0]==="config"&&entry.path[1]==="media"&&typeof value==="string"){
+      const src=/\.(?:avif|gif|ico|jpe?g|png|svg|webp)(?:[?#]|$)/i.test(value)?imageUrl(value):"";
+      return (src?'<img class="difference-image table-thumb" loading="lazy" src="'+safe(src)+'" alt="'+safe(entry.label)+'">':"")+"<p>"+safe(text(value))+"</p>";
+    }
+    return renderValue(value);
+  }
+  function restoreDifference(path) {
+    if(publishing||mediaEditor.busy())return toast("请等待当前发布或素材处理完成。",true);
+    const entry=draftDifferences().find(item=>JSON.stringify(item.path)===path);
+    if(!entry)return toast("这项差异已不存在，请重新核对草稿。");
+    const candidate=window.PublishPreview.restore({config:state.config,locales:state.locales},entry);
+    if(!validateSnapshot(candidate))return;
+    state.config=candidate.config;
+    state.locales=candidate.locales;
+    dirty({message:"已还原一项草稿修改"});
+    render("publish");
+    toast("已还原："+entry.label+"。");
+  }
+  function draftPreview() {
+    if(!validateSnapshot())return;
+    const config=state.config,language=config.defaultLanguage,locale=state.locales[language];
+    const hero=locale.copy.hero,slide=hero.slides?.[0]||hero;
+    const brand=config.brand.name;
+    const content=value=>safe(String(value??"").replace(/\{brand\}/g,()=>brand).replace(/\{contactEmail\}/g,()=>config.newsletter.contactEmail));
+    const heroImage=imageUrl(config.media.heroLifestyle);
+    const products=featured().map(item=>{
+      const description=locale.productText[item.id]||{},src=imageUrl(config.media[item.image]);
+      const price=item.price==null?"价格未设置":new Intl.NumberFormat(locale.format.locale,{style:"currency",currency:config.format.currency}).format(item.price);
+      return '<article class="product-card">'+(src?'<div class="product-thumb"><img loading="lazy" src="'+safe(src)+'" alt="'+content(description.name||item.id)+'"></div>':"")+'<div class="product-info"><small>'+safe(item.id)+"</small><h3>"+content(description.name||item.id)+"</h3><p>"+content(description.summary||description.description)+"</p><strong>"+safe(price)+"</strong></div></article>";
+    }).join("");
+    modal('<section class="modal draft-preview" role="dialog" aria-modal="true" aria-labelledby="draft-preview-title"><header class="modal-header"><div><h2 id="draft-preview-title">'+safe(brand)+' · 草稿预览</h2><p>仅预览首页首图和推荐商品；完整交互请在发布后核对线上网站。</p></div><button class="modal-close" data-action="close-modal" aria-label="关闭草稿预览">×</button></header><div class="modal-body" lang="'+safe(language)+'"><p class="panel-description">品牌：'+safe(brand)+" · 默认语言："+safe(language==="es"?"Español":"English")+'</p><section class="overview-hero">'+(heroImage?'<img src="'+safe(heroImage)+'" alt="'+content(hero.heroCaption||brand)+'">':"")+"<div><small>"+content(slide.eyebrow)+"</small><h2>"+content([slide.title,slide.title2].filter(Boolean).join(" "))+"</h2><p>"+content(hero.description||slide.description)+'</p></div></section><section class="section-block"><h3>'+content(locale.copy.trending?.title||"首页推荐商品")+'</h3><div class="product-grid">'+(products||"<p>尚未选择推荐商品。</p>")+'</div></section></div><footer class="modal-footer"><a class="button button-secondary" href="https://atohome.cn/" target="_blank" rel="noopener noreferrer">打开线上网站</a><button class="button button-primary" data-action="close-modal">返回编辑</button></footer></section>');
+  }
   function renderPublish() {
     const gh=tokenSettings(),connected=Boolean(!configError&&gh.owner&&gh.repo&&gh.branch&&serverConfig.cloudflare),ready=connected&&Boolean(state.baseline);
-    $('#view-publish').innerHTML=pageHead('CLOUDFLARE PAGES · SITE PUBLISHING','站点发布','提交后在后台跟踪对应生产部署状态。',ready?'<button class="button button-secondary" data-action="export">下载发布包</button><button class="button button-primary" data-action="commit">提交到 GitHub</button>':'<button class="button button-primary" data-action="view" data-view="settings">检查部署连接</button>')+
-    '<div class="publish-grid"><article class="export-card"><h2>配置与上传素材</h2><p>下载 ZIP 发布包，已包含上传的素材与图片适配信息，解压到仓库后即可提交。</p><div class="file-list"><div><span>商品、图像、服务</span><code>site.config.js</code></div><div><span>英文文案</span><code>locales/en.js</code></div><div><span>西班牙文案</span><code>locales/es.js</code></div></div><button class="button button-secondary button-small" data-action="export">下载发布包</button></article><article class="export-card"><h2>本机草稿备份</h2><p>JSON 备份包含草稿和上传素材，可用于跨设备迁移。</p><div class="file-list"><div><span>草稿状态</span><code>'+(state.dirty?'待提交':'与初始配置相同')+'</code></div><div><span>最近保存</span><code>'+safe(state.saved?new Date(state.saved).toLocaleTimeString():'—')+'</code></div><div><span>下载内容</span><code>不含 GitHub Token</code></div></div><button class="button button-secondary button-small" data-action="backup">下载 JSON 备份</button></article><article class="export-card"><h2>发布仓库</h2><p>'+(connected?'配置和素材通过一次提交写入目标仓库。':'请检查 GitHub 与 Cloudflare 连接。')+'</p><div class="file-list"><div><span>目标</span><code>'+safe(gh.owner?gh.owner+'/'+gh.repo:'未连接')+'</code></div><div><span>Branch</span><code>'+safe(gh.branch?gh.branch:'—')+'</code></div><div><span>部署平台</span><code>Cloudflare Pages</code></div></div><button class="button button-secondary button-small" data-action="view" data-view="settings">检查连接设置</button></article></div>'+
-    '<section class="form-section"><div class="form-section-header"><div><h2>提交配置</h2><p>配置、上传素材和图片适配信息通过一次提交一起发布；commit message 将按实际改动自动生成。</p></div></div><div class="warning"><span>!</span><div><strong>部署边界：</strong>提交包含三份配置及本次引用的上传素材、响应式图片和图片适配信息。Pages 单文件上限为 25 MiB。</div></div><div class="heading-actions" style="justify-content:flex-start;margin-top:12px"><button class="button button-secondary" data-action="export">先下载文件</button><button class="button button-primary" data-action="commit" '+(ready?'':'disabled')+'>提交到 GitHub</button><button class="button button-secondary" data-action="reset">恢复初始配置</button></div></section>'+
+    const entries=draftDifferences();
+    const statusText=configError||(!connected?'部署连接未就绪':!state.baseline?'缺少生产基线':serverConfig.activeOperation?'有待核对的发布操作':'连接与基线已就绪');
+    const changes=entries.map(entry=>'<article class="draft-change"><div class="form-section-header"><h3>'+safe(entry.label)+'</h3><button class="button button-secondary button-small" data-action="restore-difference" data-path="'+safe(JSON.stringify(entry.path))+'">还原此项</button></div><div class="diff-pair form-grid"><section><h4>原值</h4>'+differenceValue(entry.before,entry,'before')+'</section><section><h4>草稿值</h4>'+differenceValue(entry.after,entry,'after')+'</section></div></article>').join('');
+    $('#view-publish').innerHTML=pageHead('CLOUDFLARE PAGES · SITE PUBLISHING','站点发布','核对草稿后提交，再跟踪对应的生产部署。')+
+    '<section class="release-summary form-section"><div class="form-section-header"><div><h2>发布目标</h2><p>配置和本次引用的上传素材将合并为一次提交。</p></div><span class="status-pill '+(ready?'':'neutral')+'">'+safe(statusText)+'</span></div><div class="file-list"><div><span>目标仓库</span><code>'+safe(gh.owner&&gh.repo?gh.owner+'/'+gh.repo:'未连接')+'</code></div><div><span>目标分支</span><code>'+safe(gh.branch||'未连接')+'</code></div><div><span>Cloudflare Pages</span><code>'+safe(serverConfig.cloudflare?.project||'未连接')+'</code></div><div><span>草稿基线</span><code>'+safe(state.baseline||'缺失，已阻止提交')+'</code></div></div><div class="heading-actions"><button class="button button-primary" data-action="commit" '+(ready&&!serverConfig.activeOperation?'':'disabled')+'>提交到 GitHub</button><button class="button button-secondary" data-action="draft-preview">预览草稿</button><button class="button button-secondary" data-action="open-connections">检查连接</button></div><p class="panel-description">'+(serverConfig.activeOperation?'请先在下方核对原操作或取消未提交操作。':'提交前仍需核对改动和确认仓库；GitHub 提交成功不代表网站部署完成。')+'</p></section>'+
+    '<section class="form-section"><div class="form-section-header"><div><h2>草稿差异 <span class="status-pill neutral">'+entries.length+' 项</span></h2><p>与最近一次已确认发布的快照比较。数组整组还原；还原前校验商品、素材与双语内容的引用关系。</p></div></div>'+(comparisonNotice?'<p class="warning" role="note">'+safe(comparisonNotice)+'</p>':'')+(changes||'<p class="panel-description">没有内容差异。</p>')+'</section>'+
     '<section class="form-section"><div class="form-section-header"><div><h2>Cloudflare Pages 部署</h2><p>状态仅对应最近一次提交的 commit SHA。</p></div><button class="button button-secondary button-small" data-action="retry-deployment">重新查询</button></div><div id="deployment-status" class="deployment-status" aria-live="polite"><div class="deployment-status-copy"><span class="status-pill neutral" data-deployment-label>尚无提交记录</span><p data-deployment-message>提交配置后，部署进展会显示在这里。</p><small data-deployment-detail></small></div><a class="button button-secondary button-small" data-deployment-link hidden target="_blank" rel="noopener noreferrer">打开部署</a></div></section>'+
-    '<section class="form-section"><div class="form-section-header"><div><h2>发布流程</h2><p>本地草稿保存在当前浏览器；生产部署由 Cloudflare Pages 负责。</p></div></div><div class="publish-steps"><article class="publish-step"><b>01</b><strong>编辑并自动保存</strong><p>所有可配置文案和数据保存在本地浏览器草稿。</p></article><article class="publish-step"><b>02</b><strong>建立单个 Git commit</strong><p>配置和上传素材一起写入目标分支。</p></article><article class="publish-step"><b>03</b><strong>跟踪生产部署</strong><p>后台按提交 SHA 查询 Cloudflare Pages，GitHub 提交成功不代表部署已完成。</p></article></div></section>'+expertTools();
+    '<details class="form-section"><summary>备份与导出</summary><p>JSON 备份包含本机草稿和上传素材；ZIP 发布包包含配置、素材及图片适配信息。Pages 单文件上限为 25 MiB。</p><p>最近保存：'+safe(state.saved?new Date(state.saved).toLocaleString('zh-CN'):'尚未保存')+'</p><div class="heading-actions"><button class="button button-secondary" data-action="backup">下载 JSON 备份</button><button class="button button-secondary" data-action="export">下载发布包</button></div></details>'+
+    expertTools()+'<details class="form-section"><summary>维护操作 · 放弃草稿</summary><p>恢复当前页面加载时的配置，会放弃本机未发布的修改。请先下载备份。</p><button class="button button-secondary" data-action="reset">恢复初始配置</button></details>';
     const status=document.createElement('section');status.className='form-section';
     status.innerHTML='<h2>发布操作核对</h2><p id="publication-result" aria-live="polite">'+safe(serverConfig.activeOperation?'待核对操作 '+serverConfig.activeOperation:state.baseline?'草稿基线 '+state.baseline:'草稿缺少生产基线，发布已阻止。请备份后从最新生产版本恢复编辑。')+'</p><div class="heading-actions"><button class="button button-secondary" data-action="reconcile-publication">核对原操作</button><button class="button button-secondary" data-action="abort-publication">取消未提交操作</button></div>';
     $('#view-publish').append(status);
@@ -419,6 +490,10 @@
     if(retry)retry.disabled=!snapshot.sha||['checking','unauthorized'].includes(snapshot.status);
   }
 
+  function sectionTabs(items,selected,action) {return '<div class="section-tabs">'+Object.entries(items).map(([id,label])=>'<button data-action="'+action+'" data-id="'+id+'" aria-pressed="'+(selected===id)+'">'+label+'</button>').join('')+'</div>'}
+  function navigationModal() {
+    modal('<section class="modal navigation-modal" role="dialog" aria-modal="true" aria-label="后台导航"><header class="modal-header"><h2>atohome</h2><button class="modal-close" data-action="close-modal" aria-label="关闭导航">×</button></header><nav>'+Object.entries(titles).map(([view,label])=>action(view,label)).join('')+'</nav><footer class="modal-footer"><button class="quiet-button" data-action="logout">退出后台</button></footer></section>');
+  }
   function render(name=state.view) {
     if(state.view==='settings'&&name!=='settings') $$('[data-connection][data-key="token"]').forEach(input=>input.value='');
     state.view=name;$$('.view').forEach(el=>el.classList.remove('is-visible'));$('#view-'+name)?.classList.add('is-visible');$$('.nav-item').forEach(el=>{const active=el.dataset.view===name;el.classList.toggle('is-active',active);if(active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});$('#breadcrumb-current').textContent=titles[name]||name;
@@ -559,12 +634,31 @@
     if(!await requestModal({title:'删除分类？',description:'分类 '+id+' 及其英文、西班牙文名称将从草稿中移除。',confirmLabel:'删除分类',danger:true}))return;
     state.config.categoryIds=state.config.categoryIds.filter(item=>item!==id);removePath(state.locales.en,'categories.'+id);removePath(state.locales.es,'categories.'+id);dirty();render('products');
   }
-  async function chooseFeatured() {
-    const readIds=value=>value.split(',').map(id=>id.trim()).filter(Boolean);
-    const value=await requestModal({title:'首页推荐商品',description:'填写商品 ID，以英文逗号分隔；显示顺序与填写顺序一致。',confirmLabel:'保存推荐',field:{label:'商品 ID',value:state.config.featuredProducts.join(', '),multiline:true},validate:value=>{const ids=readIds(value);return !ids.length||new Set(ids).size!==ids.length||ids.some(id=>!product(id))?'推荐列表必须是已存在且不重复的商品 ID。':''}});
-    if(value===null)return;
-    state.config.featuredProducts=readIds(value);
-    saveFeatured();
+  function chooseFeatured() {
+    const selected=[...new Set(state.config.featuredProducts)].filter(id=>product(id));
+    const others=state.config.products.filter(item=>!selected.includes(item.id)).map(item=>item.id);
+    modal('<section class="modal featured-choice-modal" role="dialog" aria-modal="true" aria-labelledby="featured-choice-title" aria-describedby="featured-choice-description"><header class="modal-header"><div><h2 id="featured-choice-title">选择首页推荐商品</h2><p id="featured-choice-description">勾选要展示的商品。现有推荐保留顺序，新选商品追加到末尾；保存后可在首页上移、下移。</p></div><button type="button" class="modal-close" data-action="close-modal" aria-label="关闭">×</button></header><div class="modal-body">'+
+      (selected.length?'<section class="modal-section"><h3>当前推荐 · '+selected.length+' 件</h3>'+featuredChoiceCards(selected,true)+'</section>':'')+
+      (others.length?'<section class="modal-section"><h3>其他商品 · '+others.length+' 件</h3>'+featuredChoiceCards(others,false)+'</section>':'')+
+      '<p id="featured-choice-error" class="field-help" role="alert"></p></div><footer class="modal-footer"><button type="button" class="button button-secondary" data-action="close-modal">取消</button><button type="button" class="button button-primary" data-action="save-featured-choice">保存推荐</button></footer></section>');
+    $('.featured-choice-modal [data-action="save-featured-choice"]').addEventListener('click',saveFeaturedChoice);
+  }
+  function featuredChoiceCards(ids,selected) {
+    return '<div class="featured-choice-grid form-grid">'+ids.map((id,index)=>{
+      const item=product(id);
+      return '<label class="featured-choice asset-choice"><input type="checkbox" data-featured-choice value="'+safe(id)+'" '+(selected?'checked':'')+' aria-describedby="featured-choice-error"><img loading="lazy" src="'+safe(imageUrl(state.config.media[item.image]))+'" alt=""><span><strong>'+safe(featuredName(id))+'</strong><small>'+safe(category(item.category,'en'))+(selected?' · 推荐 '+(index+1):'')+'</small></span></label>';
+    }).join('')+'</div>';
+  }
+  function saveFeaturedChoice(event) {
+    event.stopPropagation();
+    const ids=$$('.featured-choice-modal [data-featured-choice]:checked').map(input=>input.value);
+    if(!ids.length||new Set(ids).size!==ids.length||ids.some(id=>!product(id))) {
+      $('#featured-choice-error').textContent='请至少选择一件已存在且不重复的商品。';
+      $('.featured-choice-modal [data-featured-choice]')?.focus();
+      return;
+    }
+    state.config.featuredProducts=ids;
+    closeModal();saveFeatured();
   }
 
   async function connectionAction(kind,action) {
@@ -595,8 +689,9 @@
       if(result.state==='success'){
         deploymentStatus.start(result.sha);
         if(pending&&state.baseline===pending.baseline){
-          const entries=[...files(),...await window.MediaUploads.publication(state.config.media,uploads.records(),window.ATOHOME_IMAGE_DATA,Object.values(originConfig.media))];
-          if(await publisher.matches(entries,pending.files)){state.baseline=result.sha;clean();remember();}
+          const snapshot=copy({config:state.config,locales:state.locales});
+          const entries=[...window.PublicationContent.files(snapshot),...await window.MediaUploads.publication(snapshot.config.media,uploads.records(),window.ATOHOME_IMAGE_DATA,Object.values(originConfig.media))];
+          if(await publisher.matches(entries,pending.files)){state.baseline=result.sha;state.comparison=snapshot;comparisonNotice='';clean();remember();}
         }
       }
       await refreshConnection();render('publish');
@@ -620,7 +715,7 @@
     if(configError||!settings.owner||!serverConfig.cloudflare)return toast('请先在站点设置中连接 Cloudflare 与 GitHub。',true);
     if(!state.baseline)return toast('草稿缺少生产基线，请先备份，再从最新生产版本恢复编辑。',true);
     const activeUploads=window.MediaUploads.referencedRecords(state.config.media,uploads.records());
-    const preview=window.PublishPreview.create({originalConfig:originConfig,config:state.config,originalLocales:originLocales,locales:state.locales,mediaCount:activeUploads.length});
+    const preview=publishPreview({config:state.config,locales:state.locales},activeUploads.length);
     pendingPublication={settings,preview};
     commitReviewModal();
   }
@@ -632,14 +727,17 @@
     closeModal();
     const {settings,preview}=pending;
     const snapshot=copy({config:state.config,locales:state.locales});
+    const publishedComparison=copy(snapshot);
     const configEntries=window.PublicationContent.files(snapshot), media=snapshot.config.media, baseline=state.baseline;
     publishing=true;toast('正在准备素材并创建 GitHub 提交…');
     try{
       const entries=[...configEntries,...await window.MediaUploads.publication(media,uploads.records(),window.ATOHOME_IMAGE_DATA,Object.values(originConfig.media),snapshot.images={})];
       const result=await publisher.commit(settings,preview.message,entries,baseline,snapshot);
       state.baseline=result.sha;
+      state.comparison=publishedComparison;
+      comparisonNotice='';
       deploymentStatus.start(result.sha);
-      const unchanged=JSON.stringify(configEntries)===JSON.stringify(files());
+      const unchanged=draftDifferences().length===0;
       if(unchanged)clean();
       remember();render('publish');
       toast(unchanged?'GitHub 提交成功，正在查询 Cloudflare 部署。':'GitHub 提交成功；提交期间的新修改仍保留在草稿，正在查询 Cloudflare 部署。');
@@ -666,20 +764,22 @@
     catch{toast('退出失败，未能确认后台会话已结束。请检查网络后重试。',true)}
     finally{loggingOut=false}
   }
-  async function reset() {if(!await requestModal({title:'恢复初始配置？',description:'当前本机草稿会被放弃，并恢复为当前页面版本的初始配置。此操作无法撤销。',confirmLabel:'恢复初始配置',danger:true}))return;localStorage.removeItem(DRAFT);state.config=copy(originConfig);state.locales={en:copy(originLocales.en),es:copy(originLocales.es)};state.baseline=window.PUBLICATION_BASELINE;clean();render(state.view);toast('已恢复初始配置。')}
+  async function reset() {if(!await requestModal({title:'恢复初始配置？',description:'当前本机草稿会被放弃，并恢复为当前页面版本的初始配置。此操作无法撤销。',confirmLabel:'恢复初始配置',danger:true}))return;localStorage.removeItem(DRAFT);state.config=copy(originConfig);state.locales={en:copy(originLocales.en),es:copy(originLocales.es)};state.comparison=copy({config:originConfig,locales:originLocales});comparisonNotice='';state.baseline=window.PUBLICATION_BASELINE;clean();render(state.view);toast('已恢复初始配置。')}
   function expertTools() {
-    return '<details class="expert-tools json-card"><summary>专家工具 · JSON 备份与导入</summary><p>导入会先校验完整内容，再下载当前草稿备份。失败时保留现有草稿。</p><div class="heading-actions"><button class="button button-secondary" data-action="backup">下载当前备份</button><button class="button button-secondary" data-action="recover-draft">下载浏览器原始草稿</button><button class="button button-secondary" data-action="import-backup">选择 JSON 备份</button></div><div class="field"><label for="expert-json">完整备份对象（config、locales.en、locales.es）</label><textarea class="code-editor" id="expert-json">'+safe(stringify(cleanObject({config:state.config,locales:state.locales,baseline:state.baseline})))+'</textarea></div><button class="button button-secondary" data-action="apply-backup">校验、备份并应用</button></details>';
+    return '<details class="expert-tools json-card"><summary>专家工具 · JSON 备份与导入</summary><p>导入会先校验完整内容，再下载当前草稿备份。失败时保留现有草稿。</p><div class="heading-actions"><button class="button button-secondary" data-action="backup">下载当前备份</button><button class="button button-secondary" data-action="recover-draft">下载浏览器原始草稿</button><button class="button button-secondary" data-action="import-backup">选择 JSON 备份</button></div><div class="field"><label for="expert-json">完整备份对象（config、locales.en、locales.es）</label><textarea class="code-editor" id="expert-json">'+safe(stringify(cleanObject({config:state.config,locales:state.locales,comparison:state.comparison,baseline:state.baseline})))+'</textarea></div><button class="button button-secondary" data-action="apply-backup">校验、备份并应用</button></details>';
   }
   async function applyBackup(text) {
     let candidate;
     try{candidate=JSON.parse(text)}catch{toast('JSON 格式错误，现有草稿未改动。',true);return}
     if(!validateSnapshot(candidate))return;
+    const hasComparison=Object.hasOwn(candidate,'comparison');
+    if(hasComparison&&!model.canRestore(candidate.comparison))return toast('比较快照结构无效，现有草稿未改动。',true);
     if(!await backup())return;
     try{
       const mapping=await uploads.restore(candidate.uploads||[]);
       for(const [key,path] of Object.entries(candidate.config.media))if(mapping.has(path))candidate.config.media[key]=mapping.get(path);
       await window.MediaUploads.publication(candidate.config.media,uploads.records(),window.ATOHOME_IMAGE_DATA,Object.values(originConfig.media));
-      featuredTarget=null;state.config=candidate.config;state.locales=candidate.locales;state.baseline=typeof candidate.baseline==='string'?candidate.baseline:null;dirty({message:'已导入本地备份'});render(state.view);toast('校验通过；已备份原草稿并导入。');
+      featuredTarget=null;state.config=candidate.config;state.locales=candidate.locales;if(hasComparison){state.comparison=copy({config:candidate.comparison.config,locales:candidate.comparison.locales});comparisonNotice='';}else comparisonNotice='此备份没有比较快照，已保留此设备当前比较快照；跨设备发布差异未知，不代表备份已发布。';state.baseline=typeof candidate.baseline==='string'?candidate.baseline:null;dirty({message:'已导入本地备份'});render(state.view);toast(hasComparison?'校验通过；已备份原草稿并导入。':comparisonNotice,true);
     }catch(error){toast('导入失败，当前草稿未改动：'+error.message,true)}
   }
   function importBackup(file) {
@@ -701,6 +801,14 @@
   function click(event) {
     const el=event.target.closest('[data-action]');if(!el)return;
     const action=el.dataset.action;
+    if(action==='draft-preview'){draftPreview();return}
+    if(action==='restore-difference'){restoreDifference(el.dataset.path);return}
+    if(action==='open-connections'){state.settingsSection='connections';render('settings');return}
+    if(action==='menu'){navigationModal();return}
+    if(mediaEditor.click?.(el))return;
+    if(action==='content-section'){state.contentSection=el.dataset.id;render('content');document.querySelector('[data-action="content-section"][aria-pressed="true"]')?.focus({preventScroll:true});return}
+    if(action==='settings-section'){state.settingsSection=el.dataset.id;render('settings');document.querySelector('[data-action="settings-section"][aria-pressed="true"]')?.focus({preventScroll:true});return}
+    if(action==='view'&&$('.navigation-modal'))closeModal();
     if(action==='view')render(el.dataset.view);
     else if(action==='product')productModal(el.dataset.id||'');
     else if(action==='close-modal')closeModal();
@@ -752,10 +860,10 @@
     $$('.nav-item').forEach(item=>item.addEventListener('click',()=>render(item.dataset.view)));
     document.addEventListener('click',click);
     document.addEventListener('input',input);
-    document.addEventListener('change',mediaEditor.change);
+    document.addEventListener('change',event=>{if(event.target.id==='catalog-filter'){state.filter=event.target.value;state.page=1;render('products');$('#catalog-filter').focus({preventScroll:true})}else mediaEditor.change(event)});
     document.addEventListener('keydown',editorKeyboard);
     document.addEventListener('submit',submitModalRequest);
-    $('#preview-storefront').addEventListener('click',()=>window.open('../index.html','_blank','noopener'));
+    $('#preview-storefront').addEventListener('click',draftPreview);
     $('#import-file').addEventListener('change',event=>{if(event.target.files?.[0])importBackup(event.target.files[0]);event.target.value=''});
     window.addEventListener('beforeunload',event=>{if(state.dirty&&!leaving){event.preventDefault();event.returnValue=''}});
     if(state.dirty)dirty();

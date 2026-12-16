@@ -10,20 +10,23 @@ const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 async function editor(order, {draft, names={}, fail=false}={}) {
   const listeners = {}, nodes = new Map(), writes = [];
   const ui = {writes, fail};
+  let selectedChoices=[];
   function node(key) {
     if (!nodes.has(key)) nodes.set(key, {
       hasAttribute(name) { return name in this; }, getAttribute(name) { return this[name]; },
       classList: {add(){}, remove(){}, toggle(){}}, querySelectorAll: () => [],
       querySelector: selector => node(key + ' ' + selector),
       setAttribute(name, value) { this[name] = String(value); },
-      focus() { ui.focus = key; }, scrollIntoView() { ui.scrolled = key; }, addEventListener(){},
+      focus() { ui.focus = key; }, scrollIntoView() { ui.scrolled = key; },
+      addEventListener(type, fn) { (this.listeners??={})[type]=fn; },
       append(child) { child.container = key; },
       prepend(child) { this.summary = child; }, remove(){}, innerHTML: '',
     });
     return nodes.get(key);
   }
   const document = {
-    body: node('body'), querySelectorAll: () => [],
+    body: node('body'),
+    querySelectorAll: selector => selector==='.featured-choice-modal [data-featured-choice]:checked' ? selectedChoices.map(value=>({value})) : [],
     querySelector: key => key === '.modal' && !node('#modal-root').innerHTML ? null : node(key),
     addEventListener(type, fn) { listeners[type] = fn; }, createElement: node,
   };
@@ -53,16 +56,27 @@ async function editor(order, {draft, names={}, fail=false}={}) {
   if (order) window.SITE_CONFIG.featuredProducts = order;
   vm.runInContext(read('admin/admin.js'), context);
   await new Promise(resolve => setImmediate(resolve));
-  const click = (action, data) => listeners.click({target:{closest: () => ({dataset:{action, ...data}})}});
+  const click = (action, data) => {
+    if(action==='save-featured-choice'){
+      const save=node('.featured-choice-modal [data-action="save-featured-choice"]');
+      assert.equal(typeof save.listeners?.click,'function','the real save button binds its handler');
+      save.listeners.click({stopPropagation(){}});
+      return;
+    }
+    listeners.click({target:{closest: () => ({dataset:{action, ...data}})}});
+  };
   return Object.assign(ui, {click, view: view => click('view', {view}),
     move: (id, direction) => click('move-featured', {id, direction}),
     escape: () => listeners.keydown({key:'Escape', preventDefault(){}}),
-    async submit(value) {
-      listeners.submit({target: {matches: () => true, elements: {namedItem: () => ({value})}}, preventDefault(){}});
-      await new Promise(resolve => setImmediate(resolve));
+    choose(ids, {tampered=false}={}) {
+      const order=[...node('#modal-root').innerHTML.matchAll(/data-featured-choice value="([^"]+)"/g)].map(match=>match[1]);
+      if(!tampered)assert.ok(ids.every(id=>order.includes(id)),'select only visible product choices');
+      selectedChoices=tampered?ids:order.filter(id=>ids.includes(id));
+      click('save-featured-choice');
     },
     home: node('#view-home'), feedback: node('#featured-feedback'), toast: node('#toast'), recovery: node('#draft-recovery'),
     toggle: node('#featured-toggle'), panel: node('#featured-checklist'), sidebar: node('#sidebar-save-time'),
+    modal: node('#modal-root'), choiceError: node('#featured-choice-error'),
   });
 }
 
@@ -138,7 +152,7 @@ test('a dialog gets Escape first and removing the target requires an explicit re
   assert.equal(ui.panel.hidden, false);
   assert.deepEqual(ui.writes, []);
   ui.click('choose-featured');
-  await ui.submit('jh08, jh05');
+  ui.choose(['jh08','jh05']);
   assert.match(ui.panel.innerHTML, /原商品已移出推荐列表/);
   assert.doesNotMatch(ui.panel.innerHTML, /locate-featured/);
   ui.click('restart-checklist');
@@ -175,20 +189,68 @@ test('replacing recommendations reports its save result beside the control, even
   ui.view('home');
   ui.fail = true;
   ui.click('choose-featured');
-  await ui.submit('jh06, jh08');
+  ui.choose(['jh06','jh08']);
   assert.equal(ui.feedback.textContent, '保存失败，请下载备份');
   assert.equal(ui.focus, '[data-action="choose-featured"]');
   ui.fail = false;
   ui.click('choose-featured');
-  await ui.submit('jh08, jh06');
+  ui.choose(['jh08','jh06']);
   assert.equal(ui.feedback.textContent, '已自动保存在此浏览器');
   assert.doesNotMatch(ui.toast.className || '', /is-visible/);
+});
+
+test('recommendation choices show current selections first with actual products and preserve their order', async () => {
+  const ui=await editor(['jh08','jh02','jh05']);
+  ui.view('home');
+  ui.click('choose-featured');
+  const choices=[...ui.modal.innerHTML.matchAll(/data-featured-choice value="([^"]+)" ([^>]+)>/g)];
+  assert.deepEqual(choices.slice(0,3).map(match=>match[1]),['jh08','jh02','jh05']);
+  assert.ok(choices.slice(0,3).every(match=>match[2].includes('checked')));
+  assert.ok(choices.slice(3).every(match=>!match[2].includes('checked')));
+  assert.equal(choices.length,21);
+  assert.match(ui.modal.innerHTML,/JH08 Air Purifier/);
+  assert.ok(ui.modal.innerHTML.includes('assets/jh08.webp'));
+  assert.doesNotMatch(ui.modal.innerHTML,/request-value|英文逗号/);
+  assert.deepEqual(ui.writes,[]);
+  ui.choose(['jh06','jh05','jh08']);
+  assert.deepEqual(ui.writes.at(-1),['jh08','jh05','jh06']);
+  ui.click('choose-featured');
+  ui.choose(['jh08','jh05','jh06']);
+  assert.deepEqual(ui.writes.at(-1),['jh08','jh05','jh06']);
+});
+
+test('recommendation save rejects empty, duplicate and missing choices before changing the draft', async () => {
+  const ui=await editor(['jh08','jh02']);
+  ui.view('home');
+  ui.click('choose-featured');
+  for(const ids of [[],['jh08','jh08'],['jh08','missing']]){
+    ui.choose(ids,{tampered:true});
+    assert.match(ui.choiceError.textContent,/至少选择一件已存在且不重复/);
+    assert.equal(ui.focus,'.featured-choice-modal [data-featured-choice]');
+    assert.match(ui.modal.innerHTML,/保存推荐/);
+    assert.deepEqual(ui.writes,[]);
+  }
+  ui.choose(['jh02']);
+  assert.deepEqual(ui.writes,[['jh02']]);
+  assert.equal(ui.modal.innerHTML,'');
+});
+
+test('cancelling the recommendation choices leaves the list and stable checklist target untouched', async () => {
+  const ui=await editor(['jh08','jh06','jh02']);
+  ui.view('home');
+  ui.click('toggle-checklist');
+  ui.click('choose-featured');
+  ui.escape();
+  assert.deepEqual(ui.writes,[]);
+  assert.match(ui.panel.innerHTML,/将 JH06 移至首位/);
+  assert.equal(ui.panel.hidden,false);
+  assert.equal(ui.modal.innerHTML,'');
 });
 
 test('a restored draft keeps its own notice while locating and saving the restored second item', async () => {
   const draft = ['jh05','jh02','jh06','jh08'];
   const ui = await editor(undefined, {draft});
-  assert.match(ui.recovery.textContent, /已恢复本机保存的未发布修改/);
+  assert.match(ui.recovery.textContent, /没有比较快照/);
   assert.match(ui.recovery.className, /is-visible/);
   ui.view('home');
   ui.click('toggle-checklist');
