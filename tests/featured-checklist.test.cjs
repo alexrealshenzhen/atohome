@@ -14,9 +14,11 @@ async function editor(order, {draft, names={}, fail=false}={}) {
   function node(key) {
     if (!nodes.has(key)) nodes.set(key, {
       hasAttribute(name) { return name in this; }, getAttribute(name) { return this[name]; },
+      matches() {return true;},
       classList: {add(){}, remove(){}, toggle(){}}, querySelectorAll: () => [],
       querySelector: selector => node(key + ' ' + selector),
       setAttribute(name, value) { this[name] = String(value); },
+      removeAttribute(name) {delete this[name];}, closest:selector=>node(key+' '+selector),
       focus() { ui.focus = key; }, scrollIntoView() { ui.scrolled = key; },
       addEventListener(type, fn) { (this.listeners??={})[type]=fn; },
       append(child) { child.container = key; },
@@ -32,9 +34,10 @@ async function editor(order, {draft, names={}, fail=false}={}) {
   };
   const window = {
     addEventListener(){}, fetch: assert.fail, ConfigEditorModel: require('../admin/config-model.js'),
+    PublishPreview:require('../admin/publish-preview.js'),
     ServerPublisher: {create: () => ({request: async () => ({})})}, AccessSession: {},
-    MediaUploads: {create: () => ({init(){}, preview(){}})}, MediaEditor: {create: () => ({})},
-    DeploymentStatus: {create: () => ({subscribe(){}, restore(){}})},
+    MediaUploads: {create: () => ({init(){}, preview(){}})}, MediaEditor: {create: () => ({render(){}})},
+    DeploymentStatus: {create: () => ({subscribe(){}, restore(){},current:()=>({status:'idle'})})},
   };
   const localStorage = {
     getItem(key) {
@@ -51,7 +54,7 @@ async function editor(order, {draft, names={}, fail=false}={}) {
       writes.push(JSON.parse(data).config.featuredProducts);
     },
   };
-  const context = vm.createContext({window, document, localStorage, setTimeout(){}, clearTimeout(){}, URL});
+  const context = vm.createContext({window, document, localStorage, setTimeout(){}, clearTimeout(){}, URL,structuredClone});
   for (const file of ['site.config.js','locales/en.js','locales/es.js']) vm.runInContext(read(file), context);
   if (order) window.SITE_CONFIG.featuredProducts = order;
   vm.runInContext(read('admin/admin.js'), context);
@@ -76,13 +79,14 @@ async function editor(order, {draft, names={}, fail=false}={}) {
     },
     home: node('#view-home'), feedback: node('#featured-feedback'), toast: node('#toast'), recovery: node('#draft-recovery'),
     toggle: node('#featured-toggle'), panel: node('#featured-checklist'), sidebar: node('#sidebar-save-time'),
+    pageGuide: node('#page-guide'), count: node('#featured-count'),
     modal: node('#modal-root'), choiceError: node('#featured-choice-error'),
   });
 }
 
 test('home checklist opens on demand, locates without editing and returns focus on Escape', async () => {
   const ui = await editor(['jh08','jh06','jh02']);
-  assert.equal(ui.toggle.hidden, true);
+  assert.equal(ui.toggle.hidden, false);
   ui.view('home');
   assert.equal(ui.toggle.hidden, false);
   assert.equal(ui.panel.hidden, true);
@@ -96,10 +100,58 @@ test('home checklist opens on demand, locates without editing and returns focus 
   assert.equal(ui.focus, '#featured-toggle');
   ui.click('toggle-checklist');
   ui.view('dashboard');
-  assert.equal(ui.toggle.hidden, true);
+  assert.equal(ui.toggle.hidden, false);
   ui.view('home');
   assert.equal(ui.panel.hidden, true);
   assert.deepEqual(ui.writes, []);
+});
+
+test('all seven pages share an optional guide without editing the draft or leaking home progress', async () => {
+  const ui=await editor();
+  const labels={dashboard:'从首页开始',products:'找到并编辑商品',content:'先选语言，再选内容',media:'按使用位置管理素材',settings:'按用途检查设置',publish:'核对后再发布'};
+  for(const [view,label] of Object.entries(labels)) {
+    ui.view(view);
+    assert.equal(ui.toggle.hidden,false,view+' guide entry');
+    assert.equal(ui.toggle.getAttribute('aria-controls'),'page-guide');
+    assert.equal(ui.toggle.getAttribute('aria-expanded'),'false');
+    assert.equal(ui.pageGuide.hidden,true);
+    ui.click('toggle-checklist');
+    assert.equal(ui.pageGuide.hidden,false);
+    assert.match(ui.pageGuide.innerHTML,new RegExp(label));
+    assert.equal(ui.count.hidden,true);
+    assert.equal(ui.focus,'#page-guide');
+    ui.escape();
+    assert.equal(ui.pageGuide.hidden,true);
+    assert.equal(ui.focus,'#featured-toggle');
+    ui.click('toggle-checklist');
+    // Repainting the same page (filters and language tabs) keeps its guide open.
+    ui.view(view);
+    assert.equal(ui.pageGuide.hidden,false);
+  }
+  ui.view('home');
+  assert.equal(ui.pageGuide.hidden,true);
+  assert.equal(ui.count.hidden,false);
+  assert.equal(ui.toggle.getAttribute('aria-controls'),'featured-checklist');
+  ui.click('toggle-checklist');
+  assert.equal(ui.panel.hidden,false);
+  ui.view('products');
+  assert.equal(ui.pageGuide.hidden,true);
+  assert.equal(ui.toggle.getAttribute('aria-expanded'),'false');
+  assert.equal(ui.count.textContent,'');
+  assert.deepEqual(ui.writes,[]);
+});
+
+test('page guide locates real controls without clicking or saving them',async()=>{
+  const ui=await editor();
+  const targets={dashboard:'start',products:'search',content:'language',media:'upload',settings:'fields',publish:'review'};
+  for(const [view,id] of Object.entries(targets)) {
+    ui.view(view);
+    ui.click('toggle-checklist');
+    ui.click('locate-guide',{id});
+    assert.ok(ui.focus.startsWith('#view-'+view+' '),view+' scoped target');
+    assert.equal(ui.scrolled,ui.focus);
+  }
+  assert.deepEqual(ui.writes,[]);
 });
 
 test('tracks the same product through moves, collapse, a failed save, retry and undo', async () => {

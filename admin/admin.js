@@ -41,6 +41,36 @@
   const uploads = window.MediaUploads.create();
   const mediaEditor = window.MediaEditor.create({state, uploads, safe, imageUrl, dirty, toast, modal, closeModal, validateSnapshot, render, pageHead});
   const titles = {dashboard:'总览',products:'商品与分类',home:'首页内容',content:'双语文案',media:'媒体与画廊',settings:'站点设置',publish:'导出与发布'};
+  const pageGuides = {
+    dashboard:{title:'从首页开始',steps:[
+      ['start','编辑首页','调整推荐商品顺序和主视觉文案。','.overview [data-view="home"]'],
+      ['drafts','核对草稿','编辑后到草稿页比较差异，再确认发布。','.save-banner [data-view="publish"]'],
+    ]},
+    products:{title:'找到并编辑商品',steps:[
+      ['search','搜索商品','输入型号或名称，配合分类筛选缩小范围。','#product-search'],
+      ['edit','编辑商品','打开商品详情修改双语名称、价格和规格，保存后核对草稿。','tbody [data-action="product"]'],
+      ['categories','管理分类','展开列表下方的分类管理，修改显示名称。','.category-manager > summary'],
+    ]},
+    content:{title:'先选语言，再选内容',steps:[
+      ['language','选择语言','确认当前编辑 English 或 Español，另一种语言独立维护。','.content-tabs .is-active'],
+      ['scope','选择范围','按页面、商品、分类分组，直接找到对应内容。','.section-tabs [aria-pressed="true"]'],
+      ['edit','展开编辑','展开内容区或填写分类名称，输入会自动保存到本机草稿。','[data-content-section]:not([hidden]) summary, [data-content-section]:not([hidden]) input'],
+    ]},
+    media:{title:'按使用位置管理素材',steps:[
+      ['groups','选择分组','首页、商品、工厂和品牌素材分别查找。','.media-tabs [aria-pressed="true"]'],
+      ['upload','上传新素材','上传仅加入当前素材分组；需要再在对应编辑页选择引用。','[data-library-upload]'],
+      ['replace','替换现有素材','替换会更新原引用；图片、视频和封面随发布一起上线。','[data-replace-media]'],
+    ]},
+    settings:{title:'按用途检查设置',steps:[
+      ['groups','选择设置分组','基础信息、订阅与询盘、部署连接分别管理。','.section-tabs [aria-pressed="true"]'],
+      ['fields','检查当前字段','品牌和表单设置自动保存草稿；部署连接需点击验证并保存。','[data-settings-section]:not([hidden]) input:not([disabled])'],
+    ]},
+    publish:{title:'核对后再发布',steps:[
+      ['review','检查发布目标','核对仓库、分支、草稿差异；单项还原会先检查关联内容。','.release-summary'],
+      ['preview','预览草稿','预览当前默认语言的首页主视觉和推荐商品。','[data-action="draft-preview"]'],
+      ['submit','确认发布','提交前还会核对改动和仓库；上线以对应 SHA 的部署成功为准。','[data-action="commit"]'],
+    ]},
+  };
   const DRAFT = 'atohome-admin-draft-v2';
   let featuredTarget, checklistOpen=false, draftSaved=false;
   let toastTimer, activeToast;
@@ -255,8 +285,30 @@
   function toggleChecklist() {
     checklistOpen=!checklistOpen;
     $('#featured-toggle').setAttribute('aria-expanded',checklistOpen);
-    $('#featured-checklist').hidden=!checklistOpen;
-    focusFeatured($(checklistOpen?'#featured-checklist':'#featured-toggle'));
+    const panel=state.view==='home'?'#featured-checklist':'#page-guide';
+    $(panel).hidden=!checklistOpen;
+    focusFeatured($(checklistOpen?panel:'#featured-toggle'));
+  }
+  function renderGuide(errors) {
+    const home=state.view==='home',toggle=$('#featured-toggle'),panel=$('#page-guide');
+    toggle.hidden=false;
+    toggle.setAttribute('aria-controls',home?'featured-checklist':'page-guide');
+    toggle.setAttribute('aria-expanded',String(checklistOpen));
+    $('#featured-count').hidden=!home;
+    panel.hidden=home||!checklistOpen;
+    if(home){panel.innerHTML='';renderChecklist(errors);return}
+    $('#featured-count').textContent='';
+    const guide=pageGuides[state.view];
+    panel.innerHTML='<div class="page-guide-heading"><h2 id="page-guide-title">'+guide.title+'</h2><button type="button" class="button-link" data-action="toggle-checklist">收起</button></div><ol>'+guide.steps.map(([id,label,description])=>'<li><div><strong>'+label+'</strong><p>'+description+'</p></div><button type="button" class="button-link" data-action="locate-guide" data-id="'+id+'" aria-label="定位：'+label+'">定位</button></li>').join('')+'</ol>';
+  }
+  function locateGuide(id) {
+    const step=pageGuides[state.view]?.steps.find(step=>step[0]===id);
+    if(!step)return;
+    const target=$('#view-'+state.view+' '+step[3].split(', ').join(', #view-'+state.view+' '));
+    if(!target)return toast('当前筛选下没有这个操作，请调整筛选或切换分组后重试。');
+    if(target.disabled)return toast('此操作暂不可用，请先完成页面上的检查或等待当前处理结束。');
+    if(!target.matches('button,input,select,textarea,a[href],summary,[tabindex]'))target.setAttribute('tabindex','-1');
+    focusFeatured(target);
   }
   function moveButton(index,direction) {
     return $(`[data-action="move-featured"][data-id="${index}"][data-direction="${direction}"]`);
@@ -495,16 +547,14 @@
     modal('<section class="modal navigation-modal" role="dialog" aria-modal="true" aria-label="后台导航"><header class="modal-header"><h2>atohome</h2><button class="modal-close" data-action="close-modal" aria-label="关闭导航">×</button></header><nav>'+Object.entries(titles).map(([view,label])=>action(view,label)).join('')+'</nav><footer class="modal-footer"><button class="quiet-button" data-action="logout">退出后台</button></footer></section>');
   }
   function render(name=state.view) {
+    if(name!==state.view)checklistOpen=false;
     if(state.view==='settings'&&name!=='settings') $$('[data-connection][data-key="token"]').forEach(input=>input.value='');
     state.view=name;$$('.view').forEach(el=>el.classList.remove('is-visible'));$('#view-'+name)?.classList.add('is-visible');$$('.nav-item').forEach(el=>{const active=el.dataset.view===name;el.classList.toggle('is-active',active);if(active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});$('#breadcrumb-current').textContent=titles[name]||name;
     ({dashboard:renderDashboard,products:renderProducts,home:renderHome,content:renderContent,media:renderMedia,settings:renderSettings,publish:renderPublish}[name]||renderDashboard)();
     $('#nav-product-count').textContent=state.config.products.length;
     const errors=model.validate({config:state.config,locales:state.locales});
     showErrors(errors);
-    const toggle=$('#featured-toggle');
-    toggle.hidden=name!=='home';
-    if(name==='home')renderChecklist(errors);
-    else {checklistOpen=false;toggle.setAttribute('aria-expanded','false')}
+    renderGuide(errors);
   }
 
   function modal(html) {
@@ -801,6 +851,7 @@
   function click(event) {
     const el=event.target.closest('[data-action]');if(!el)return;
     const action=el.dataset.action;
+    if(action==='locate-guide'){locateGuide(el.dataset.id);return}
     if(action==='draft-preview'){draftPreview();return}
     if(action==='restore-difference'){restoreDifference(el.dataset.path);return}
     if(action==='open-connections'){state.settingsSection='connections';render('settings');return}
