@@ -15,11 +15,11 @@ async function editor(order, {draft, names={}, fail=false}={}) {
     if (!nodes.has(key)) nodes.set(key, {
       hasAttribute(name) { return name in this; }, getAttribute(name) { return this[name]; },
       matches() {return true;},
-      classList: {add(){}, remove(){}, toggle(){}}, querySelectorAll: () => [],
+      classList: {add(name){ui.highlight={key,name};}, remove(name){ui.removedHighlight={key,name};}, toggle(){}}, querySelectorAll: () => [],
       querySelector: selector => node(key + ' ' + selector),
       setAttribute(name, value) { this[name] = String(value); },
-      removeAttribute(name) {delete this[name];}, closest:selector=>node(key+' '+selector),
-      focus() { ui.focus = key; }, scrollIntoView() { ui.scrolled = key; },
+      removeAttribute(name) {delete this[name];}, closest:selector=>selector==='.upload-button'?null:node(key+' '+selector),
+      focus() { ui.focus = key; }, scrollIntoView(options) { ui.scrolled = key;ui.scrollOptions=options; },
       addEventListener(type, fn) { (this.listeners??={})[type]=fn; },
       append(child) { child.container = key; },
       prepend(child) { this.summary = child; }, remove(){}, innerHTML: '',
@@ -151,6 +151,25 @@ test('page guide locates real controls without clicking or saving them',async()=
     assert.ok(ui.focus.startsWith('#view-'+view+' '),view+' scoped target');
     assert.equal(ui.scrolled,ui.focus);
   }
+  assert.deepEqual(ui.writes,[]);
+});
+
+test('locating shows pointer-visible feedback, centers the target and clears stale marks',async()=>{
+  const ui=await editor();
+  ui.view('products');ui.click('toggle-checklist');ui.click('locate-guide',{id:'edit'});
+  const target=ui.focus;
+  assert.equal(ui.scrollOptions.block,'center');
+  assert.deepEqual(ui.highlight,{key:target,name:'is-guide-target'});
+  assert.match(ui.toast.textContent,/已定位：编辑商品/);
+  ui.click('locate-guide',{id:'search'});
+  assert.deepEqual(ui.removedHighlight,{key:target,name:'is-guide-target'});
+  const search=ui.focus;
+  ui.view('home');
+  assert.deepEqual(ui.removedHighlight,{key:search,name:'is-guide-target'});
+  ui.click('toggle-checklist');ui.click('locate-featured');
+  assert.equal(ui.scrollOptions.block,'center');
+  assert.match(ui.highlight.key,/move-featured/);
+  assert.match(ui.toast.textContent,/已定位：.*上移/);
   assert.deepEqual(ui.writes,[]);
 });
 
@@ -299,7 +318,7 @@ test('cancelling the recommendation choices leaves the list and stable checklist
   assert.equal(ui.modal.innerHTML,'');
 });
 
-test('a restored draft keeps its own notice while locating and saving the restored second item', async () => {
+test('locating acknowledges the restored target and saving keeps the restored draft', async () => {
   const draft = ['jh05','jh02','jh06','jh08'];
   const ui = await editor(undefined, {draft});
   assert.match(ui.recovery.textContent, /没有比较快照/);
@@ -309,11 +328,12 @@ test('a restored draft keeps its own notice while locating and saving the restor
   assert.match(ui.panel.innerHTML, /将 JH02 移至首位/);
   ui.click('locate-featured');
   assert.match(ui.focus, /data-id="1".*data-direction="-1"/);
+  assert.match(ui.toast.textContent,/已定位：JH02/);
   assert.deepEqual(ui.writes, [draft]);
   ui.move(1, -1);
   assert.deepEqual(ui.writes.at(-1), ['jh02','jh05','jh06','jh08']);
   assert.match(ui.feedback.textContent, /3\/3.*已自动保存在此浏览器/);
-  assert.match(ui.recovery.className, /is-visible/);
+  assert.match(ui.recovery.textContent,/没有比较快照/);
   assert.doesNotMatch(ui.toast.className || '', /is-visible/);
 });
 

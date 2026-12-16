@@ -55,6 +55,8 @@ button:hover:enabled{background:#eef5f3}
 button,a,input,select,textarea{touch-action:manipulation}
 button svg{width:16px;height:16px}
 :focus-visible{outline:3px solid #39978c;outline-offset:3px}
+/* Touch does not reliably show :focus-visible; guide targets need their own mark. */
+.is-guide-target{outline:3px solid var(--teal)!important;outline-offset:4px;box-shadow:0 0 0 7px #d4eae5!important}
 button:active:enabled{filter:brightness(.96)}
 .button-primary{background:var(--teal);color:white;font-weight:600}
 .button-primary:hover:enabled{background:var(--teal-hover)}

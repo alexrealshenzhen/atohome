@@ -74,8 +74,10 @@
   const DRAFT = 'atohome-admin-draft-v2';
   let featuredTarget, checklistOpen=false, draftSaved=false;
   let toastTimer, activeToast;
+  let locateTimer, locatedControl, locatedNotice=false;
   let publishing=false, modalTrigger, modalRequest=null, leaving=false, loggingOut=false, pendingPublication=null;
   function toast(message, error=false, el=$('#toast')) {
+    locatedNotice=false;
     clearTimeout(toastTimer);
     if(activeToast && activeToast!==el)activeToast.className='toast';
     activeToast=el;
@@ -282,6 +284,23 @@
     node.focus({preventScroll:true});
     area.scrollIntoView({block:'nearest',behavior:'instant'});
   }
+  function clearGuideTarget() {
+    clearTimeout(locateTimer);
+    locatedControl?.classList.remove('is-guide-target');
+    locatedControl=null;
+    if(locatedNotice){clearTimeout(toastTimer);$('#toast').className='toast';activeToast=null;locatedNotice=false}
+  }
+  function locateControl(target,label) {
+    clearGuideTarget();
+    // File inputs are transparent overlays; mark the visible upload button instead.
+    locatedControl=target.closest('.upload-button')||target;
+    target.focus({preventScroll:true});
+    locatedControl.classList.add('is-guide-target');
+    locatedControl.scrollIntoView({block:'center',behavior:'instant'});
+    toast('已定位：'+label);
+    locatedNotice=true;
+    locateTimer=setTimeout(clearGuideTarget,2600);
+  }
   function toggleChecklist() {
     checklistOpen=!checklistOpen;
     $('#featured-toggle').setAttribute('aria-expanded',checklistOpen);
@@ -308,7 +327,7 @@
     if(!target)return toast('当前筛选下没有这个操作，请调整筛选或切换分组后重试。');
     if(target.disabled)return toast('此操作暂不可用，请先完成页面上的检查或等待当前处理结束。');
     if(!target.matches('button,input,select,textarea,a[href],summary,[tabindex]'))target.setAttribute('tabindex','-1');
-    focusFeatured(target);
+    locateControl(target,step[1]);
   }
   function moveButton(index,direction) {
     return $(`[data-action="move-featured"][data-id="${index}"][data-direction="${direction}"]`);
@@ -547,6 +566,7 @@
     modal('<section class="modal navigation-modal" role="dialog" aria-modal="true" aria-label="后台导航"><header class="modal-header"><h2>atohome</h2><button class="modal-close" data-action="close-modal" aria-label="关闭导航">×</button></header><nav>'+Object.entries(titles).map(([view,label])=>action(view,label)).join('')+'</nav><footer class="modal-footer"><button class="quiet-button" data-action="logout">退出后台</button></footer></section>');
   }
   function render(name=state.view) {
+    clearGuideTarget();
     if(name!==state.view)checklistOpen=false;
     if(state.view==='settings'&&name!=='settings') $$('[data-connection][data-key="token"]').forEach(input=>input.value='');
     state.view=name;$$('.view').forEach(el=>el.classList.remove('is-visible'));$('#view-'+name)?.classList.add('is-visible');$$('.nav-item').forEach(el=>{const active=el.dataset.view===name;el.classList.toggle('is-active',active);if(active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});$('#breadcrumb-current').textContent=titles[name]||name;
@@ -871,7 +891,7 @@
     else if(action==='delete-category')deleteCategory(el.dataset.id);
     else if(action==='toggle-checklist')toggleChecklist();
     else if(action==='restart-checklist'){featuredTarget=null;render('home');focusFeatured($('#featured-checklist'))}
-    else if(action==='locate-featured')focusFeatured(moveButton(state.config.featuredProducts.indexOf(featuredTarget),-1));
+    else if(action==='locate-featured')locateControl(moveButton(state.config.featuredProducts.indexOf(featuredTarget),-1),featuredName(featuredTarget)+' 的上移按钮');
     else if(action==='move-featured')moveFeatured(el);
     else if(action==='choose-featured')chooseFeatured();
     else if(action==='toggle-lang'){state.language=state.language==='en'?'es':'en';render(state.view)}
