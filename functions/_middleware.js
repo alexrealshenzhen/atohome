@@ -1,5 +1,5 @@
 import {errors} from 'jose';
-import {adminOrigin, AuthenticationError, configuration, cookie, OAUTH_COOKIE, privateResponse, readCookie, reject, SESSION_COOKIE, verifySession} from './_auth-session.js';
+import {adminOrigin, AuthenticationError, canManageGeo, configuration, cookie, GEO_ADMIN_ID, OAUTH_COOKIE, privateResponse, readCookie, reject, SESSION_COOKIE, verifySession} from './_auth-session.js';
 import {createOAuthHandler} from './_github-oauth.js';
 
 function canonicalPath(path) {
@@ -67,6 +67,7 @@ export function createMiddleware({verifyToken = verifySession, fetchImpl = globa
     try {
       const session = await verifyToken(token, config);
       (context.data ??= {}).adminId = session.sub;
+      context.data.canManageGeo = canManageGeo(session.sub);
     }
     catch (error) {
       if (error instanceof errors.JOSEError || error instanceof AuthenticationError) {

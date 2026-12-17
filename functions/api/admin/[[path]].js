@@ -56,9 +56,14 @@ export function createHandler({fetchImpl = globalThis.fetch, storeFactory = crea
       if (!['GET', 'POST', 'PUT', 'DELETE'].includes(request.method)) throw new AdminError(405, 'method_not_allowed');
       if (request.method !== 'GET') requireValue(request.headers.get('Origin') === url.origin && !['cross-site', 'same-site'].includes(request.headers.get('Sec-Fetch-Site')), 'origin_denied', 403);
       requireValue(context.data?.adminId, 'authentication_required', 401);
+      const path = url.pathname.slice('/api/admin/'.length).split('/');
+      if (path[0] === 'geo') {
+        requireValue(context.data.canManageGeo, 'geo_forbidden', 403);
+        if (request.method === 'GET' && path.length === 1) return reply({enabled: true});
+        requireValue(false, 'not_found', 404);
+      }
       const store = storeFactory(env);
       const row = await store.config();
-      const path = url.pathname.slice('/api/admin/'.length).split('/');
       if (path[0] === 'config') {
         if (path.length === 1 && request.method === 'GET') return reply(publicConfig(row));
         const kind = path[1]; requireValue(['github', 'cloudflare'].includes(kind), 'not_found', 404);

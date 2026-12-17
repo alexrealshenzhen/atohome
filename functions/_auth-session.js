@@ -4,6 +4,7 @@ export const SESSION_COOKIE = '__Host-atohome-admin';
 export const OAUTH_COOKIE = '__Host-atohome-oauth';
 export const SESSION_SECONDS = 8 * 60 * 60;
 export const OAUTH_SECONDS = 10 * 60;
+export const GEO_ADMIN_ID = '48919385';
 
 export class AuthenticationError extends Error {}
 
@@ -89,6 +90,10 @@ export async function verifySession(token, config) {
   const payload = await verify(token, config, 'admin-session', SESSION_SECONDS);
   if (!validGithubId(payload.sub) || !config.ids.has(payload.sub)) throw new AuthenticationError('Administrator denied');
   return payload;
+}
+
+export function canManageGeo(adminId) {
+  return adminId === GEO_ADMIN_ID;
 }
 
 export function signOAuth(config, state, verifier) {

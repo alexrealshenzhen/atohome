@@ -3,7 +3,7 @@ const env = Object.freeze({
   ADMIN_SESSION_SECRET: Buffer.from('test-session-key-not-a-real-secret-32-bytes').toString('base64url'),
   GITHUB_OAUTH_CLIENT_ID: 'test-client',
   GITHUB_OAUTH_CLIENT_SECRET: 'test-client-secret',
-  ADMIN_GITHUB_IDS: '123, 456',
+  ADMIN_GITHUB_IDS: '123, 456, 48919385',
 });
 
 async function invoke({path = '/admin/', origin = env.ADMIN_ORIGIN, bindings = env, token, cookie, headers = {}, method = 'GET', handler, body = 'private admin'} = {}) {

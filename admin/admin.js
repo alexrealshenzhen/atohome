@@ -32,7 +32,7 @@
     English:'English',Español:'Español',
   };
   const cleanObject = value => JSON.parse(JSON.stringify(value, (key, item) => key === 'github' || key === 'token' ? undefined : item));
-  const state = {config:copy(originConfig), locales:{en:copy(originLocales.en),es:copy(originLocales.es)}, comparison:copy({config:originConfig,locales:originLocales}), baseline:window.PUBLICATION_BASELINE, language:'en', contentSection:'pages', settingsSection:'basic', view:'dashboard', filter:'all', query:'', page:1, dirty:false, saved:null};
+  const state = {config:copy(originConfig), locales:{en:copy(originLocales.en),es:copy(originLocales.es)}, comparison:copy({config:originConfig,locales:originLocales}), baseline:window.PUBLICATION_BASELINE, language:'en', contentSection:'pages', settingsSection:'basic', view:'dashboard', filter:'all', query:'', page:1, dirty:false, saved:null, canManageGeo:false};
   let comparisonNotice='';
   const model = window.ConfigEditorModel.create({config:originConfig,locales:originLocales});
   const publisher = window.ServerPublisher.create({fetchImpl: window.fetch.bind(window)});
@@ -40,7 +40,8 @@
   const deploymentStatus = window.DeploymentStatus.create();
   const uploads = window.MediaUploads.create();
   const mediaEditor = window.MediaEditor.create({state, uploads, safe, imageUrl, dirty, toast, modal, closeModal, validateSnapshot, render, pageHead});
-  const titles = {dashboard:'总览',products:'商品与分类',home:'首页内容',content:'双语文案',media:'媒体与画廊',settings:'站点设置',publish:'导出与发布'};
+  const titles = {dashboard:'总览',products:'商品与分类',home:'首页内容',content:'双语文案',geo:'GEO 工作台',media:'媒体与画廊',settings:'站点设置',publish:'导出与发布'};
+  const geoAction = () => { if (!state.canManageGeo) { toast('当前账号没有 GEO 菜单权限。', true); return false; } return true; };
   const pageGuides = {
     dashboard:{title:'从首页开始',steps:[
       ['start','编辑首页','调整推荐商品顺序和主视觉文案。','.overview [data-view="home"]'],
@@ -402,6 +403,16 @@
     $$('[data-content-section]').forEach(el=>el.hidden=el.dataset.contentSection!==state.contentSection);
   }
 
+  function renderGeo() {
+    if (!geoAction()) return renderDashboard();
+    $('#view-geo').innerHTML = pageHead('CONTENT DISCOVERY · GEO', 'GEO 内容工作台', '只有指定管理员可以访问。内容、技术规则和发布前检查从这里统一进入。', '<span class="status-pill">专属权限 · 48919385</span>') +
+      '<section class="geo-admin-grid">' +
+        '<article class="panel geo-admin-card"><div class="form-section-header"><div><span class="eyebrow">CONTENT</span><h2>内容优化</h2><p>按页面找到已有内容源，继续使用当前双语文案、商品事实和文章数据。</p></div><span class="status-pill">已接入</span></div><ul><li><strong>首页与 FAQ</strong><small>meta、首页区块、采购问答</small></li><li><strong>商品与分类</strong><small>商品摘要、描述、规格和分类页</small></li><li><strong>品牌页面</strong><small>About、Contact、Support 事实</small></li><li><strong>文章与故事</strong><small>content/stories.json 的文章内容</small></li></ul><div class="heading-actions"><button class="button button-secondary" data-action="view" data-view="content">打开文案</button><button class="button button-secondary" data-action="view" data-view="products">打开商品</button></div></article>' +
+        '<article class="panel geo-admin-card"><div class="form-section-header"><div><span class="eyebrow">RULES</span><h2>技术规则</h2><p>技术输出按构建规则派生，后台显示所有者和影响范围。</p></div><span class="status-pill neutral">规则预览</span></div><ul><li><strong>抓取与索引</strong><small>robots、正式站和测试域名保护</small></li><li><strong>URL 与多语言</strong><small>canonical、hreflang、x-default</small></li><li><strong>结构化数据</strong><small>Organization、Product、Article、BreadcrumbList</small></li><li><strong>站点发现</strong><small>sitemap、公开页面和旧链接迁移</small></li></ul><p class="panel-description">规则配置的正式写入和 Cloudflare 边缘策略将在技术规则接入后开放。</p></article>' +
+        '<article class="panel geo-admin-card"><div class="form-section-header"><div><span class="eyebrow">PREFLIGHT</span><h2>发布前检查</h2><p>把本地规则预检、构建输出和线上核验分开记录。</p></div><span class="status-pill neutral">未运行</span></div><div class="geo-check-list"><div><span class="status-dot"></span><strong>内容与结构化数据同源</strong><small>等待预检</small></div><div><span class="status-dot"></span><strong>canonical、语言链接与 sitemap</strong><small>等待构建检查</small></div><div><span class="status-dot"></span><strong>正式域名、测试域名和后台响应</strong><small>等待部署核验</small></div><div><span class="status-dot"></span><strong>搜索收录与 AI 引用</strong><small>需要外部证据</small></div></div><p class="panel-description">未取得构建或线上证据时，不显示“已通过”。</p></article>' +
+      '</section>';
+  }
+
   function renderMedia() { mediaEditor.render(); }
 
   function renderSettings() {
@@ -563,14 +574,15 @@
 
   function sectionTabs(items,selected,action) {return '<div class="section-tabs">'+Object.entries(items).map(([id,label])=>'<button data-action="'+action+'" data-id="'+id+'" aria-pressed="'+(selected===id)+'">'+label+'</button>').join('')+'</div>'}
   function navigationModal() {
-    modal('<section class="modal navigation-modal" role="dialog" aria-modal="true" aria-label="后台导航"><header class="modal-header"><h2>atohome</h2><button class="modal-close" data-action="close-modal" aria-label="关闭导航">×</button></header><nav>'+Object.entries(titles).map(([view,label])=>action(view,label)).join('')+'</nav><footer class="modal-footer"><button class="quiet-button" data-action="logout">退出后台</button></footer></section>');
+    modal('<section class="modal navigation-modal" role="dialog" aria-modal="true" aria-label="后台导航"><header class="modal-header"><h2>atohome</h2><button class="modal-close" data-action="close-modal" aria-label="关闭导航">×</button></header><nav>'+Object.entries(titles).filter(([view])=>view!=='geo'||state.canManageGeo).map(([view,label])=>action(view,label)).join('')+'</nav><footer class="modal-footer"><button class="quiet-button" data-action="logout">退出后台</button></footer></section>');
   }
   function render(name=state.view) {
+    if (name === 'geo' && !geoAction()) name = 'dashboard';
     clearGuideTarget();
     if(name!==state.view)checklistOpen=false;
     if(state.view==='settings'&&name!=='settings') $$('[data-connection][data-key="token"]').forEach(input=>input.value='');
     state.view=name;$$('.view').forEach(el=>el.classList.remove('is-visible'));$('#view-'+name)?.classList.add('is-visible');$$('.nav-item').forEach(el=>{const active=el.dataset.view===name;el.classList.toggle('is-active',active);if(active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});$('#breadcrumb-current').textContent=titles[name]||name;
-    ({dashboard:renderDashboard,products:renderProducts,home:renderHome,content:renderContent,media:renderMedia,settings:renderSettings,publish:renderPublish}[name]||renderDashboard)();
+    ({dashboard:renderDashboard,products:renderProducts,home:renderHome,content:renderContent,geo:renderGeo,media:renderMedia,settings:renderSettings,publish:renderPublish}[name]||renderDashboard)();
     $('#nav-product-count').textContent=state.config.products.length;
     const errors=model.validate({config:state.config,locales:state.locales});
     showErrors(errors);
@@ -939,6 +951,9 @@
     window.addEventListener('beforeunload',event=>{if(state.dirty&&!leaving){event.preventDefault();event.returnValue=''}});
     if(state.dirty)dirty();
     render('dashboard');
+    try { const permission = await publisher.request('geo'); state.canManageGeo = permission.enabled === true; } catch { state.canManageGeo = false; }
+    const geoMenu = document.querySelector('[data-geo-only]');
+    if (geoMenu) geoMenu.hidden = !state.canManageGeo;
     await refreshConnection();
     if(['settings','publish'].includes(state.view))render();
     deploymentStatus.restore();
