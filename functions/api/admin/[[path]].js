@@ -59,7 +59,7 @@ export function createHandler({fetchImpl = globalThis.fetch, storeFactory = crea
       const path = url.pathname.slice('/api/admin/'.length).split('/');
       if (path[0] === 'geo') {
         requireValue(context.data.canManageGeo, 'geo_forbidden', 403);
-        if (request.method === 'GET' && path.length === 1) return reply({enabled: true});
+        if (request.method === 'GET' && path.length === 1) return reply({enabled: true, githubId: context.data.adminId});
         requireValue(false, 'not_found', 404);
       }
       const store = storeFactory(env);

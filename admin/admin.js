@@ -32,7 +32,7 @@
     English:'English',Español:'Español',
   };
   const cleanObject = value => JSON.parse(JSON.stringify(value, (key, item) => key === 'github' || key === 'token' ? undefined : item));
-  const state = {config:copy(originConfig), locales:{en:copy(originLocales.en),es:copy(originLocales.es)}, comparison:copy({config:originConfig,locales:originLocales}), baseline:window.PUBLICATION_BASELINE, language:'en', contentSection:'pages', settingsSection:'basic', view:'dashboard', filter:'all', query:'', page:1, dirty:false, saved:null, canManageGeo:false};
+  const state = {config:copy(originConfig), locales:{en:copy(originLocales.en),es:copy(originLocales.es)}, comparison:copy({config:originConfig,locales:originLocales}), baseline:window.PUBLICATION_BASELINE, language:'en', contentSection:'pages', settingsSection:'basic', view:'dashboard', filter:'all', query:'', page:1, dirty:false, saved:null, canManageGeo:false, geoGithubId:''};
   let comparisonNotice='';
   const model = window.ConfigEditorModel.create({config:originConfig,locales:originLocales});
   const publisher = window.ServerPublisher.create({fetchImpl: window.fetch.bind(window)});
@@ -403,10 +403,22 @@
     $$('[data-content-section]').forEach(el=>el.hidden=el.dataset.contentSection!==state.contentSection);
   }
 
+  function geoMetaEditor(lang) {
+    const locale = state.locales[lang];
+    const language = lang === 'en' ? 'English · 英语' : 'Español · 西班牙语';
+    return '<section class="geo-meta-language" aria-labelledby="geo-meta-'+lang+'-title">' +
+      '<div class="geo-meta-language-head"><h3 id="geo-meta-'+lang+'-title">'+language+'</h3><span class="status-pill neutral">'+lang.toUpperCase()+'</span></div>' +
+      '<div class="form-grid">' +
+        '<div class="field full"><label for="geo-meta-title-'+lang+'">首页 Meta Title</label><input id="geo-meta-title-'+lang+'" data-locale-path="meta.title" data-source-lang="'+lang+'" value="'+safe(locale.meta.title)+'" aria-describedby="geo-meta-title-help-'+lang+'"><small id="geo-meta-title-help-'+lang+'" class="field-help">请保留 {brand} 占位符，构建时会替换为品牌名。</small></div>' +
+        '<div class="field full"><label for="geo-meta-description-'+lang+'">首页 Meta Description</label><textarea id="geo-meta-description-'+lang+'" rows="4" data-locale-path="meta.description" data-source-lang="'+lang+'" aria-describedby="geo-meta-description-help-'+lang+'">'+safe(locale.meta.description)+'</textarea><small id="geo-meta-description-help-'+lang+'" class="field-help">对应语言首页的搜索摘要；输入后自动保存到当前浏览器草稿。</small></div>' +
+      '</div></section>';
+  }
+
   function renderGeo() {
     if (!geoAction()) return renderDashboard();
-    $('#view-geo').innerHTML = pageHead('CONTENT DISCOVERY · GEO', 'GEO 内容工作台', '只有指定管理员可以访问。内容、技术规则和发布前检查从这里统一进入。', '<span class="status-pill">专属权限 · 48919385</span>') +
+    $('#view-geo').innerHTML = pageHead('CONTENT DISCOVERY · GEO', 'GEO 内容工作台', '只有指定管理员可以访问。内容、技术规则和发布前检查从这里统一进入。', '<span class="status-pill">当前登录 · GitHub ID '+safe(state.geoGithubId||'未知')+'</span>') +
       '<section class="geo-admin-grid">' +
+        '<article class="panel geo-admin-card geo-meta-card"><div class="form-section-header"><div><span class="eyebrow">PAGE METADATA</span><h2>首页搜索内容</h2><p>直接编辑首页英文和西班牙文的搜索标题与摘要。</p></div><span class="status-pill neutral">本地草稿</span></div><div class="geo-meta-languages">'+geoMetaEditor('en')+geoMetaEditor('es')+'</div><p class="panel-description">修改会自动保存在此浏览器的草稿中；确认后仍需通过“导出与发布”提交正式站点。</p></article>' +
         '<article class="panel geo-admin-card"><div class="form-section-header"><div><span class="eyebrow">CONTENT</span><h2>内容优化</h2><p>按页面找到已有内容源，继续使用当前双语文案、商品事实和文章数据。</p></div><span class="status-pill">已接入</span></div><ul><li><strong>首页与 FAQ</strong><small>meta、首页区块、采购问答</small></li><li><strong>商品与分类</strong><small>商品摘要、描述、规格和分类页</small></li><li><strong>品牌页面</strong><small>About、Contact、Support 事实</small></li><li><strong>文章与故事</strong><small>content/stories.json 的文章内容</small></li></ul><div class="heading-actions"><button class="button button-secondary" data-action="view" data-view="content">打开文案</button><button class="button button-secondary" data-action="view" data-view="products">打开商品</button></div></article>' +
         '<article class="panel geo-admin-card"><div class="form-section-header"><div><span class="eyebrow">RULES</span><h2>技术规则</h2><p>技术输出按构建规则派生，后台显示所有者和影响范围。</p></div><span class="status-pill neutral">规则预览</span></div><ul><li><strong>抓取与索引</strong><small>robots、正式站和测试域名保护</small></li><li><strong>URL 与多语言</strong><small>canonical、hreflang、x-default</small></li><li><strong>结构化数据</strong><small>Organization、Product、Article、BreadcrumbList</small></li><li><strong>站点发现</strong><small>sitemap、公开页面和旧链接迁移</small></li></ul><p class="panel-description">规则配置的正式写入和 Cloudflare 边缘策略将在技术规则接入后开放。</p></article>' +
         '<article class="panel geo-admin-card"><div class="form-section-header"><div><span class="eyebrow">PREFLIGHT</span><h2>发布前检查</h2><p>把本地规则预检、构建输出和线上核验分开记录。</p></div><span class="status-pill neutral">未运行</span></div><div class="geo-check-list"><div><span class="status-dot"></span><strong>内容与结构化数据同源</strong><small>等待预检</small></div><div><span class="status-dot"></span><strong>canonical、语言链接与 sitemap</strong><small>等待构建检查</small></div><div><span class="status-dot"></span><strong>正式域名、测试域名和后台响应</strong><small>等待部署核验</small></div><div><span class="status-dot"></span><strong>搜索收录与 AI 引用</strong><small>需要外部证据</small></div></div><p class="panel-description">未取得构建或线上证据时，不显示“已通过”。</p></article>' +
@@ -951,7 +963,7 @@
     window.addEventListener('beforeunload',event=>{if(state.dirty&&!leaving){event.preventDefault();event.returnValue=''}});
     if(state.dirty)dirty();
     render('dashboard');
-    try { const permission = await publisher.request('geo'); state.canManageGeo = permission.enabled === true; } catch { state.canManageGeo = false; }
+    try { const permission = await publisher.request('geo'); state.canManageGeo = permission.enabled === true; state.geoGithubId = permission.githubId || ''; } catch { state.canManageGeo = false; state.geoGithubId = ''; }
     const geoMenu = document.querySelector('[data-geo-only]');
     if (geoMenu) geoMenu.hidden = !state.canManageGeo;
     await refreshConnection();

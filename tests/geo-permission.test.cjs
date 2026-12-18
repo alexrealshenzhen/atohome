@@ -15,6 +15,10 @@ test('GEO permission has one fixed owner and the admin shell hides the menu by d
   assert.match(js, /publisher\.request\('geo'\)/);
   assert.match(js, /state\.canManageGeo/);
   assert.match(js, /view!=='geo'\|\|state\.canManageGeo/);
+  assert.match(js, /geoGithubId/);
+  assert.match(js, /function geoMetaEditor\(lang\)/);
+  assert.match(js, /data-locale-path="meta\.title"/);
+  assert.match(js, /data-locale-path="meta\.description"/);
 });
 
 test('GEO API gate consumes server session capability and denies ordinary admins', async () => {
@@ -25,5 +29,5 @@ test('GEO API gate consumes server session capability and denies ordinary admins
   assert.equal(denied.status, 403);
   const allowed = await createHandler({storeFactory: () => { throw new Error('store must not be opened'); }} )({...base, data:{adminId:'48919385', canManageGeo:true}});
   assert.equal(allowed.status, 200);
-  assert.deepEqual(await allowed.json(), {enabled:true});
+  assert.deepEqual(await allowed.json(), {enabled:true, githubId:'48919385'});
 });
