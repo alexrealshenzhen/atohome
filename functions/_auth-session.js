@@ -81,9 +81,10 @@ async function verify(token, config, purpose, seconds) {
   return payload;
 }
 
-export function signSession(config, githubId) {
+export function signSession(config, githubId, githubLogin = '') {
   if (!validGithubId(githubId) || !config.ids.has(githubId)) throw new AuthenticationError('Administrator denied');
-  return sign(config, 'admin-session', SESSION_SECONDS, {sub: githubId});
+  const login = typeof githubLogin === 'string' && /^[A-Za-z0-9-]{1,39}$/.test(githubLogin) ? githubLogin : '';
+  return sign(config, 'admin-session', SESSION_SECONDS, {sub: githubId, login});
 }
 
 export async function verifySession(token, config) {

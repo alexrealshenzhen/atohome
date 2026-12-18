@@ -144,6 +144,26 @@
     toast(comparisonNotice||'已恢复本机保存的未发布修改。',Boolean(comparisonNotice),$('#draft-recovery'));
   }
   function tokenSettings() {return {...(serverConfig.github||{}),revision:serverConfig.revision};}
+  function renderAdminIdentity(identity) {
+    const login = typeof identity?.githubLogin === 'string' && identity.githubLogin ? identity.githubLogin : '账号名暂不可用';
+    const githubId = typeof identity?.githubId === 'string' && /^\d+$/.test(identity.githubId) ? identity.githubId : '—';
+    const avatar = login === '账号名暂不可用' ? '?' : login.slice(0, 1).toUpperCase();
+    const loginEl = $('#admin-github-login');
+    const idEl = $('#admin-github-id');
+    const avatarEl = $('#admin-avatar');
+    if (loginEl) loginEl.textContent = login;
+    if (idEl) idEl.textContent = githubId;
+    if (avatarEl) avatarEl.textContent = avatar;
+  }
+  async function loadAdminIdentity() {
+    try {
+      const response = await fetch('/api/admin/session', {headers:{Accept:'application/json'}});
+      if (!response.ok) throw new Error('session_request_failed');
+      renderAdminIdentity(await response.json());
+    } catch {
+      renderAdminIdentity({githubId:'', githubLogin:''});
+    }
+  }
   async function refreshConnection() {
     try {serverConfig=await publisher.request('config');configError='';}
     catch(error){configError=error.message;}
@@ -992,6 +1012,7 @@
     window.addEventListener('beforeunload',event=>{if(state.dirty&&!leaving){event.preventDefault();event.returnValue=''}});
     if(state.dirty)dirty();
     render('dashboard');
+    await loadAdminIdentity();
     try { const permission = await publisher.request('geo'); state.canManageGeo = permission.enabled === true; state.geoGithubId = permission.githubId || ''; } catch { state.canManageGeo = false; state.geoGithubId = ''; }
     const geoMenu = document.querySelector('[data-geo-only]');
     if (geoMenu) geoMenu.hidden = !state.canManageGeo;

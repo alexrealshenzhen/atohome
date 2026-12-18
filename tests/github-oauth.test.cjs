@@ -25,7 +25,7 @@ function callback({state, transient, handler, iss = 'https://github.com/login/oa
     cookie: sessions.OAUTH_COOKIE + '=' + transient, handler, ...options});
 }
 
-function provider({token = {access_token: 'github-private-token', token_type: 'bearer', scope: ''}, user = {id: 123},
+function provider({token = {access_token: 'github-private-token', token_type: 'bearer', scope: 'read:user,user:email'}, user = {id: 123, login: 'allowed-admin'},
   tokenStatus = 200, userStatus = 200, userHeaders = {}, tokenError, userError, tokenResponse, userResponse} = {}) {
   const calls = [];
   const fetchImpl = async (url, options) => {

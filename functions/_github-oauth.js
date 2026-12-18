@@ -120,10 +120,10 @@ async function githubIdentity(config, code, verifier, fetchImpl) {
   if (identityScopes.some(scope => !['read:user', 'user:email'].includes(scope))) throw new OAuthDenied('github_scope_rejected');
   try {payload = await response.json();}
   catch {throw new ProviderUnavailable('github_identity_response_invalid', response.status);}
-  if (!Number.isSafeInteger(payload?.id) || payload.id <= 0) {
+  if (!Number.isSafeInteger(payload?.id) || payload.id <= 0 || typeof payload.login !== 'string' || !/^[A-Za-z0-9-]{1,39}$/.test(payload.login)) {
     throw new ProviderUnavailable('github_identity_response_invalid', response.status);
   }
-  return String(payload.id);
+  return {id: String(payload.id), login: payload.login};
 }
 
 export function createOAuthHandler({fetchImpl = globalThis.fetch, signSessionImpl = signSession} = {}) {
@@ -145,10 +145,10 @@ export function createOAuthHandler({fetchImpl = globalThis.fetch, signSessionImp
       try {transient = await verifyOAuth(token, config);}
       catch {throw new OAuthDenied('oauth_state_invalid');}
       if (state !== transient.state) throw new OAuthDenied('oauth_state_mismatch');
-      const id = await githubIdentity(config, code, transient.verifier, fetchImpl);
+      const identity = await githubIdentity(config, code, transient.verifier, fetchImpl);
       const response = redirect('/admin/');
       let session;
-      try {session = await signSessionImpl(config, id);}
+      try {session = await signSessionImpl(config, identity.id, identity.login);}
       catch (error) {
         if (error instanceof AuthenticationError) throw new OAuthDenied('github_account_not_allowed');
         throw new ProviderUnavailable('oauth_session_signing_failed');

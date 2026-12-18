@@ -67,6 +67,7 @@ export function createMiddleware({verifyToken = verifySession, fetchImpl = globa
     try {
       const session = await verifyToken(token, config);
       (context.data ??= {}).adminId = session.sub;
+      context.data.githubLogin = typeof session.login === 'string' ? session.login : '';
       context.data.canManageGeo = canManageGeo(session.sub);
     }
     catch (error) {

@@ -57,6 +57,10 @@ export function createHandler({fetchImpl = globalThis.fetch, storeFactory = crea
       if (request.method !== 'GET') requireValue(request.headers.get('Origin') === url.origin && !['cross-site', 'same-site'].includes(request.headers.get('Sec-Fetch-Site')), 'origin_denied', 403);
       requireValue(context.data?.adminId, 'authentication_required', 401);
       const path = url.pathname.slice('/api/admin/'.length).split('/');
+      if (path[0] === 'session') {
+        if (request.method === 'GET' && path.length === 1) return reply({githubId: context.data.adminId, githubLogin: context.data.githubLogin || ''});
+        requireValue(false, 'not_found', 404);
+      }
       if (path[0] === 'geo') {
         requireValue(context.data.canManageGeo, 'geo_forbidden', 403);
         if (request.method === 'GET' && path.length === 1) return reply({enabled: true, githubId: context.data.adminId});
