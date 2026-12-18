@@ -20,12 +20,19 @@ function metadata(html, {language, pathname, title, description, image, type = '
     .replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${escape(description)}"${isHome ? ' data-config-content="meta.description"' : ''}>`)
     .replace(/\s*<link\b[^>]*rel="(?:canonical|alternate)"[^>]*>/g, '')
     .replace(/\s*<meta\b[^>]*property="og:[^"]*"[^>]*>/g, '');
+  const rules = config.geo || {};
+  const metadataRules = rules.metadata || {};
+  const structuredRules = rules.structuredData || {};
+  const graphRules = new Map([
+    ['Organization', 'organization'], ['Product', 'product'], ['Article', 'article'], ['BreadcrumbList', 'breadcrumbs'],
+  ]);
+  const filteredGraph = graph.filter(item => structuredRules[graphRules.get(item['@type'])] !== false);
   const tags = [
-    `<link rel="canonical" href="${escape(canonical)}">`,
-    ...alternates.map(([code, href]) => `<link rel="alternate" hreflang="${code}" href="${escape(absolute(href))}">`),
+    metadataRules.canonical === false ? '' : `<link rel="canonical" href="${escape(canonical)}">`,
+    metadataRules.alternates === false ? '' : alternates.map(([code, href]) => `<link rel="alternate" hreflang="${code}" href="${escape(absolute(href))}">`),
     ...Object.entries({type, title, description, url: canonical, ...(image ? {image: absolute(image)} : {})}).map(([key, value]) => `<meta property="og:${key}" content="${escape(value)}">`),
-    `<script type="application/ld+json">${json({'@context': 'https://schema.org', '@graph': [organization(config), ...graph]})}</script>`,
-  ];
+    `<script type="application/ld+json">${json({'@context': 'https://schema.org', '@graph': [structuredRules.organization === false ? null : organization(config), ...filteredGraph].filter(Boolean)})}</script>`,
+  ].flat().filter(Boolean);
   return html.replace('</head>', '  ' + tags.join('\n  ') + '\n</head>');
 }
 

@@ -87,7 +87,7 @@
       for (const lang of languages) {
         for (const key of ['categories', 'productText']) if (!object(locales[lang][key])) add('locales.' + lang + '.' + key, '此项必须为对象。', true);
       }
-      const dynamic = new Set(['config.products', 'config.media', 'config.categoryIds', 'config.featuredProducts', 'config.factoryGallery', ...languages.flatMap(lang => ['categories', 'productText', 'copy.factoryGallery.photos', 'copy.factoryGallery.videos'].map(path => 'locales.' + lang + '.' + path))]);
+      const dynamic = new Set(['config.products', 'config.media', 'config.categoryIds', 'config.featuredProducts', 'config.factoryGallery', 'config.geo.robots.disallowPaths', ...languages.flatMap(lang => ['categories', 'productText', 'copy.factoryGallery.photos', 'copy.factoryGallery.videos'].map(path => 'locales.' + lang + '.' + path))]);
       function shape(value, template, path) {
         if (dynamic.has(path)) return;
         if (Array.isArray(template)) {
@@ -107,6 +107,18 @@
         if (nonempty && !value.length) add(path, '至少保留一项。');
         return value;
       };
+      const geoRobots = object(config.geo?.robots) ? config.geo.robots : {};
+      list(geoRobots.disallowPaths, 'config.geo.robots.disallowPaths').forEach((path, index) => {
+        if (typeof path !== 'string' || !path.trim() || !path.startsWith('/') || /[\r\n]/.test(path)) add('config.geo.robots.disallowPaths.' + index, '路径必须以 / 开头，且每行只能填写一条路径。');
+      });
+      if (typeof geoRobots.sitemapUrl === 'string') {
+        try {
+          const url = new URL(geoRobots.sitemapUrl);
+          if (!['http:', 'https:'].includes(url.protocol)) add('config.geo.robots.sitemapUrl', 'sitemap 地址必须使用 HTTP 或 HTTPS。');
+        } catch {
+          add('config.geo.robots.sitemapUrl', '请输入有效的 sitemap 地址。');
+        }
+      }
       const ids = (value, path) => {
         const items = list(value, path, true);
         items.forEach((id, i) => { if (!stableId(id) || items.indexOf(id) !== i) add(path + '.' + i, 'ID 必须有效且不重复。'); });

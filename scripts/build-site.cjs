@@ -113,6 +113,7 @@ function build({outDir = path.join(root, '_site'), data = JSON.parse(fs.readFile
     for (const image of images) if (!fs.existsSync(path.join(root, image))) throw new Error(`Missing story image: ${image}`);
   }
   const {config, locales} = loadConfiguration();
+  const geoRules = config.geo || {};
   const referencedImages = new Set([
     ...Object.values(config.media).filter(value => value.startsWith('assets/') && /\.(?:svg|webp|png|jpe?g)$/.test(value)),
     ...articles.flatMap(item => [item.image, ...journal.languages.flatMap(code => item.locales[code].blocks.filter(block => block.type === 'image').map(block => block.src))]),
@@ -140,6 +141,9 @@ function build({outDir = path.join(root, '_site'), data = JSON.parse(fs.readFile
     .replace('src="../site.config.js"', 'src="/admin/site.config.js"')
     .replace(/(src|href)="([^"?#]+\.(?:js|css))"/g, (_, attribute, asset) => `${attribute}="${path.posix.resolve('/admin/', asset)}"`);
   fs.writeFileSync(path.join(target, 'admin', 'index.html'), adminHtml);
+  const robots = geoRules.robots || {};
+  const disallow = [...(robots.disallowAdmin === false ? [] : ['/admin']), ...(robots.disallowPaths || [])];
+  fs.writeFileSync(path.join(target, 'robots.txt'), ['User-agent: *', ...disallow.map(pathname => `Disallow: ${pathname}`), '', `Sitemap: ${robots.sitemapUrl || origin + '/sitemap.xml'}`, ''].join('\n'));
   config.media = Object.fromEntries(Object.entries(config.media).map(([key, value]) => [key, value.startsWith('assets/') ? '/' + value : value]));
   fs.writeFileSync(path.join(target, 'site.config.js'), `'use strict';\nwindow.SITE_CONFIG = ${JSON.stringify(config, null, 2)};\n`);
   fs.writeFileSync(path.join(target, 'journal-data.js'), `'use strict';\nwindow.JOURNAL_ARTICLES = ${JSON.stringify(articles).replace(/</g, '\\u003c')};\n`);
@@ -217,7 +221,16 @@ function build({outDir = path.join(root, '_site'), data = JSON.parse(fs.readFile
   }
   const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
   if ((sitemap.match(/<\/urlset>/g) || []).length !== 1) throw new Error('Source sitemap requires one closing urlset tag');
-  const entries = urls.filter(url => ![origin + '/', origin + '/es/'].includes(url)).map(url => {
+  const sitemapRules = geoRules.sitemap || {};
+  const sitemapUrls = urls.filter(url => {
+    if ([origin + '/', origin + '/es/'].includes(url)) return true;
+    const pathname = new URL(url).pathname;
+    if (/\/products\//.test(pathname)) return sitemapRules.includeProducts !== false;
+    if (/\/collections\//.test(pathname)) return sitemapRules.includeCollections !== false;
+    if (/\/stories\//.test(pathname)) return sitemapRules.includeStories !== false;
+    return true;
+  });
+  const entries = sitemapUrls.filter(url => ![origin + '/', origin + '/es/'].includes(url)).map(url => {
     const english = new URL(url).pathname.replace(/^\/es/, '');
     return `  <url><loc>${journal.escape(url)}</loc><xhtml:link rel="alternate" hreflang="en" href="${origin + english}" /><xhtml:link rel="alternate" hreflang="es" href="${origin + '/es' + english}" /></url>`;
   }).join('\n');

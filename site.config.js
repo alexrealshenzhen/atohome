@@ -12,6 +12,34 @@ window.SITE_CONFIG = {
   "format": {
     "currency": "USD"
   },
+  "geo": {
+    "robots": {
+      "disallowAdmin": true,
+      "disallowPaths": [
+        "/google-apps-script/",
+        "/tests/",
+        "/artifacts/",
+        "/.birdview/",
+        "/.github/"
+      ],
+      "sitemapUrl": "https://atohome.cn/sitemap.xml"
+    },
+    "metadata": {
+      "canonical": true,
+      "alternates": true
+    },
+    "structuredData": {
+      "organization": true,
+      "product": true,
+      "article": true,
+      "breadcrumbs": true
+    },
+    "sitemap": {
+      "includeCollections": true,
+      "includeProducts": true,
+      "includeStories": true
+    }
+  },
   "media": {
     "airHero": "assets/air-hero.webp",
     "allergySolution": "assets/allergy-solution.webp",
