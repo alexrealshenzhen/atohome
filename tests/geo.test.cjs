@@ -27,7 +27,8 @@ test('static category paths lead from each homepage to every product without Jav
       assert.equal((html.match(/<h1\b/g) || []).length, 1);
       assert.ok(html.includes(`rel="canonical" href="${search.origin + pathname}"`));
       assert.ok(schemas(html).some(item => item['@type'] === 'CollectionPage'));
-      const ids = [...html.matchAll(/class="catalog-product"[^>]*href="[^"]*\/products\/([^/]+)\/(?:\?from=[^"\s]+)?"/g)].map(match => match[1]);
+      const ids = [...html.matchAll(/class="catalog-product"[^>]*href="[^"]*\/products\/([^/]+)\/"/g)].map(match => match[1]);
+      assert.doesNotMatch(html, /\?from=/);
       assert.deepEqual(ids.sort(), Array.from(config.products.filter(p => category === 'all' || p.category === category), p => p.id).sort());
       ids.forEach(id => reachable.add(id));
     }
@@ -78,6 +79,7 @@ test('both homepages contain readable translated body copy and crawlable links w
       assert.ok(html.includes(`href="/${prefix}products/${id}/"`));
     }
     for (const kind of ['about', 'contact']) assert.ok(html.includes(`href="/${prefix}${kind}/"`));
+    assert.ok(html.includes(`href="${language === 'es' ? '/' : '/es/'}"`));
   }
 });
 
@@ -89,6 +91,7 @@ test('every product has consistent bilingual static content, metadata and truthf
       const html = read(pathname);
       const local = locales[language].productText[product.id];
       assert.ok(html.includes('data-product-id="' + product.id + '"'));
+      assert.equal((html.match(/<main\b/g) || []).length, 1);
       assert.equal((html.match(/<h1\b/g) || []).length, 1);
       assert.ok(text(html).includes(journal.escape(local.summary)));
       for (const row of local.specifications) assert.ok(html.includes(`<th scope="row">${journal.escape(row.label)}</th><td>${journal.escape(row.value)}</td>`));
@@ -126,6 +129,10 @@ test('company pages use the shared contact and preserve existing company facts w
       assert.ok(schemas(html).some(item => item['@type'] === 'Organization' && item.email === config.newsletter.contactEmail && item.logo === search.absolute(config.media.appleTouchIcon)));
     }
     assert.ok(text(read(prefix + 'about/')).includes('Shenzhen XTS Technology Co.,Ltd.'));
+    const contactHtml = read(prefix + 'contact/');
+    assert.ok(text(contactHtml).includes('Shenzhen XTS Technology Co.,Ltd.'));
+    assert.ok(contactHtml.includes(`href="${catalog.href(language)}"`));
+    assert.ok(contactHtml.includes(`href="${language === 'es' ? '/contact/' : '/es/contact/'}"`));
   }
 });
 
@@ -137,6 +144,13 @@ test('every sitemap entry resolves to a static page and no language-query or has
     assert.equal(url.search, '');
     assert.equal(url.hash, '');
     assert.ok(fs.existsSync(path.join(output, url.pathname, 'index.html')), url.href);
+  }
+  const entries = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(match => match[1]);
+  assert.equal(entries.length, urls.length);
+  for (const entry of entries) {
+    assert.match(entry, /hreflang="en"/);
+    assert.match(entry, /hreflang="es"/);
+    assert.match(entry, /hreflang="x-default"/);
   }
   for (const product of config.products) {
     assert.ok(urls.some(url => url.pathname === '/products/' + product.id + '/'));

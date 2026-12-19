@@ -65,6 +65,10 @@ function localizedShell(html, language, config, locales) {
   return result.replace(`<option value="${language}"`, `<option selected value="${language}"`);
 }
 
+function footerLanguages(html, language, pathname) {
+  return html.replace(/<a\b[^>]*data-footer-lang="(en|es)"[^>]*>/g, (_, code) => `<a href="${catalog.alternate(pathname, code)}" data-footer-lang="${code}"${code === language ? ' aria-current="page"' : ''}>`);
+}
+
 function documentPage(template, main, language, metadata, config, locales) {
   let html = template.replace(/<main id="main">[\s\S]*?<\/main>/, `<main id="main">${main}</main>`);
   html = html.replace('<body>', `<body class="${metadata.bodyClass || 'journal-page'}">`);
@@ -74,7 +78,9 @@ function documentPage(template, main, language, metadata, config, locales) {
   html = html.replace(/href="#"/g, `href="/?lang=${language}"`);
   html = absoluteAssets(html);
   html = localizedShell(html, language, config, locales);
-  return search.metadata(html, {...metadata, language, pathname: metadata.pathname || journal.href(language, metadata.slug), type: metadata.slug ? 'article' : 'website', config});
+  const pathname = metadata.pathname || journal.href(language, metadata.slug);
+  html = footerLanguages(html, language, pathname);
+  return search.metadata(html, {...metadata, language, pathname, type: metadata.slug ? 'article' : 'website', config});
 }
 
 function absoluteAssets(html) {
@@ -164,7 +170,7 @@ function build({outDir = path.join(root, '_site'), data = JSON.parse(fs.readFile
       if (!product) throw new Error('Unknown featured product: ' + id);
       return `<article class="product-card"><a class="product-image-button" href="${productView.href(language, id)}"><img src="${journal.escape(config.media[product.image])}" alt="" ${images.attributes(config.media[product.image], '(max-width: 700px) 45vw, 300px')} loading="lazy"></a><div class="product-card-copy"><a class="product-title" href="${productView.href(language, id)}">${journal.escape(product.name)}</a><p class="product-summary">${journal.escape(product.summary)}</p></div></article>`;
     }).join('')}</div>`);
-    homepage = search.metadata(localizedShell(absoluteAssets(homepage), language, config, locales), {language, pathname: home, title: locales[language].meta.title.replaceAll('{brand}', config.brand.name), description: locales[language].meta.description, image: config.media.heroLifestyle, config});
+    homepage = search.metadata(footerLanguages(localizedShell(absoluteAssets(homepage), language, config, locales), language, home), {language, pathname: home, title: locales[language].meta.title.replaceAll('{brand}', config.brand.name), description: locales[language].meta.description, image: config.media.heroLifestyle, config});
     writePage(home, homepage);
 
     for (const category of ['all', ...config.categoryIds]) {
@@ -189,7 +195,7 @@ function build({outDir = path.join(root, '_site'), data = JSON.parse(fs.readFile
       const pathname = productView.href(language, product.id);
       const categoryCrumb = {name: locales[language].categories[product.category], path: catalog.href(language, product.category)};
       let html = documentPage(template, '', language, {bodyClass: 'is-product-page', pathname, title: product.name + ' | ' + config.brand.name, description: product.description, image: config.media[product.image], graph: search.productGraph(product, language, config, pathname, categoryCrumb)}, config, locales);
-      html = html.replace('<main id="main"></main>', '<main id="main" inert></main>')
+      html = html.replace('<main id="main"></main>', '')
         .replace(/<footer class="footer">[\s\S]*?<\/footer>/, '')
         .replace(/\s*<script src="\/inquiry\.js"[^>]*><\/script>/, '')
         .replace('<div id="product-page" class="pd-page" hidden></div>', `<div id="product-page" class="pd-page" data-product-id="${product.id}">${renderer.render(product)}</div>`)
@@ -203,8 +209,11 @@ function build({outDir = path.join(root, '_site'), data = JSON.parse(fs.readFile
       const pathname = (language === 'es' ? '/es' : '') + '/' + kind + '/';
       const title = format(kind === 'about' ? locales[language].info.about.title : copy.contactTitle);
       const description = format(kind === 'about' ? locales[language].info.about.copy.split('\n\n')[0] : locales[language].info.support.copy);
-      const paragraphs = format(locales[language].info[kind === 'about' ? 'about' : 'support'].copy).split('\n\n').map(value => `<p>${journal.escape(value).replaceAll('\n', '<br>')}</p>`).join('');
-      const content = `<article class="company-page page-width"><h1>${journal.escape(title)}</h1><div class="company-page-copy">${paragraphs}<p><a href="mailto:${journal.escape(config.newsletter.contactEmail)}">${journal.escape(config.newsletter.contactEmail)}</a></p><p><a href="#inquiry">${journal.escape(copy.inquiry)}</a></p></div></article>`;
+      const aboutParts = format(locales[language].info.about.copy).split('\n\n');
+      const sourceParagraphs = kind === 'about' ? aboutParts : [format(locales[language].info.support.copy), ...aboutParts];
+      const paragraphs = sourceParagraphs.map(value => `<p>${journal.escape(value).replaceAll('\n', '<br>')}</p>`).join('');
+      const categoryLinks = kind === 'contact' ? `<nav class="company-page-categories" aria-label="${journal.escape(copy.products)}"><a href="${catalog.href(language)}">${journal.escape(locales[language].categories.all)}</a>${config.categoryIds.map(id => `<a href="${catalog.href(language, id)}">${journal.escape(locales[language].categories[id])}</a>`).join('')}<a href="${journal.escape(copy.aboutHref)}">${journal.escape(format(locales[language].info.about.title))}</a></nav>` : '';
+      const content = `<article class="company-page page-width"><h1>${journal.escape(title)}</h1><div class="company-page-copy">${paragraphs}${categoryLinks}<p><a href="mailto:${journal.escape(config.newsletter.contactEmail)}">${journal.escape(config.newsletter.contactEmail)}</a></p><p><a href="#inquiry">${journal.escape(copy.inquiry)}</a></p></div></article>`;
       writePage(pathname, documentPage(template, content, language, {bodyClass: 'company-document', pathname, title: title + ' | ' + config.brand.name, description, graph: [search.breadcrumbs(language, [{name: title, path: pathname}])]}, config, locales));
     }
 
@@ -234,7 +243,7 @@ function build({outDir = path.join(root, '_site'), data = JSON.parse(fs.readFile
   });
   const entries = sitemapUrls.filter(url => ![origin + '/', origin + '/es/'].includes(url)).map(url => {
     const english = new URL(url).pathname.replace(/^\/es/, '');
-    return `  <url><loc>${journal.escape(url)}</loc><xhtml:link rel="alternate" hreflang="en" href="${origin + english}" /><xhtml:link rel="alternate" hreflang="es" href="${origin + '/es' + english}" /></url>`;
+    return `  <url><loc>${journal.escape(url)}</loc><xhtml:link rel="alternate" hreflang="en" href="${origin + english}" /><xhtml:link rel="alternate" hreflang="es" href="${origin + '/es' + english}" /><xhtml:link rel="alternate" hreflang="x-default" href="${origin + english}" /></url>`;
   }).join('\n');
   fs.writeFileSync(path.join(target, 'sitemap.xml'), sitemap.replaceAll(origin + '/?lang=es', origin + '/es/').replace('</urlset>', entries + '\n</urlset>'));
   // Returning visitors must not combine a new page with cached runtime files.

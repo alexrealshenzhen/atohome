@@ -113,6 +113,10 @@
       else element.setAttribute(name === 'image' ? 'src' : name === 'mailto' ? 'href' : name, name === 'mailto' ? `mailto:${value}` : value);
     }
     document.querySelectorAll('[data-language]').forEach(select => {select.value = language;});
+    document.querySelectorAll('a[data-footer-lang]').forEach(link => {
+      if (link.dataset.footerLang === language) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
     document.querySelectorAll('a[data-shop]').forEach(link => {link.href = window.AtohomeCatalogView.href(language, link.dataset.shop);});
     const url = new URL(window.location.href);
     if (['/', '/es/'].includes(url.pathname) && !url.hash.startsWith('#product/')) {
@@ -166,6 +170,12 @@
     bind();
     render();
     document.querySelectorAll('[data-language]').forEach(select => select.addEventListener('change', () => selectLanguage(select.value)));
+    document.querySelectorAll('a[data-footer-lang]').forEach(link => link.addEventListener('click', () => {
+      const code = link.dataset.footerLang;
+      if (languages.includes(code)) {
+        try { window.localStorage.setItem(preferenceKey, code); } catch {}
+      }
+    }));
   }
   window.StoreI18n = {configuration, format, read, render, selectLanguage, validate, get language() {return language;}};
 })();

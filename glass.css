@@ -8,8 +8,8 @@
 .footer>.glass-panel{padding-top:70px}.inner-footer .inner-width{width:calc(100% - 72px)}
 .footer-newsletter,.footer-bottom,.inner-footer-bottom{border-color:#738b9626}
 .footer-newsletter p,.footer-newsletter small,.footer-brand p,.footer-column a,.footer-column>button,.footer-bottom,.inquiry-counter,.footer .inquiry-privacy,.inner-footer-products a,.inner-footer-bottom{color:var(--glass-muted)}
-.footer-column a:hover,.footer-column>button:hover,.footer-bottom button:hover{color:#254e5d}
-.inner-footer-language{border-color:#738b9633}.inner-footer-language a[aria-current=page]{color:#223c49}
+.footer-column a:hover,.footer-column>button:hover,.footer-bottom button:hover,.footer-language a:hover,.footer-language a[aria-current=page]{color:#254e5d}
+.inner-footer-language,.footer-language{border-color:#738b9633}.inner-footer-language a[aria-current=page]{color:#223c49}
 .footer .inquiry-option{border-color:#708d9c33;background:#ffffff38;color:#344e5b;box-shadow:inset 0 1px 0 #ffffff80}
 .footer .inquiry-option:has(input:checked){border-color:#6f9eaf;background:#d0e6eea3}.footer .inquiry-option input{accent-color:#477587}
 .footer .inquiry-form input[type=email],.footer .inquiry-form input[type=text],.footer .inquiry-form input[type=tel],.footer .inquiry-form textarea{background:#ffffff9c;border-color:#ffffffeb;box-shadow:inset 0 1px 0 #fff,0 2px 8px #355c6905;color:var(--glass-ink)}

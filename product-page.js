@@ -28,7 +28,7 @@ window.AtohomeProductPage = {
       const product = store.products().find(item => item.id === currentId);
       document.body.classList.add('is-product-page');
       root.hidden = false;
-      main.inert = true;
+      if (main) main.inert = true;
       document.querySelector('.skip-link').href = '#product-main';
       document.querySelector('.pd-header-contact').textContent = copy('contact');
       document.querySelector('.pd-announcement').textContent = config().brand.name + ' · ' + copy('detailNote');
@@ -50,7 +50,7 @@ window.AtohomeProductPage = {
       root.hidden = true;
       root.replaceChildren();
       document.body.classList.remove('is-product-page');
-      main.inert = false;
+      if (main) main.inert = false;
       document.querySelector('.skip-link').href = '#main';
       currentId = '';
       if (!pageId) {
@@ -89,7 +89,25 @@ window.AtohomeProductPage = {
       }
       const params = new URLSearchParams(pageId ? location.search : match[2]);
       if (!returnTo) {
-        const category = params.get('from');
+        let category = params.get('from');
+        if (!category && pageId) {
+          try {
+            const stored = JSON.parse(sessionStorage.getItem('atohome-catalog-from') || 'null');
+            if (stored && stored.path === location.pathname) {
+              category = stored.category;
+              sessionStorage.removeItem('atohome-catalog-from');
+            }
+          } catch {}
+        }
+        if (!category && pageId && document.referrer) {
+          try {
+            const ref = new URL(document.referrer);
+            if (ref.origin === location.origin) {
+              const refMatch = ref.pathname.match(/^\/(?:es\/)?(products|collections\/([^/]+))\/$/);
+              if (refMatch) category = refMatch[1] === 'products' ? 'all' : decodeURIComponent(refMatch[2]);
+            }
+          } catch {}
+        }
         const defaultCategory = pageId ? store.products().find(product => product.id === pageId)?.category : 'all';
         returnTo = {category: ['all', 'favorites', ...config().categoryIds].includes(category) ? category : defaultCategory, query: params.get('q') || '', scroll: 0, focusId: match[1], hash: '#products'};
       }

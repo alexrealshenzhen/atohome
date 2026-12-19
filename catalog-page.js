@@ -17,6 +17,11 @@ if (search) {
 }
 const policy = document.querySelector('.catalog-policy');
 document.addEventListener('click', event => {
+  const card = event.target.closest('a[data-catalog-from]');
+  if (card) {
+    try { sessionStorage.setItem('atohome-catalog-from', JSON.stringify({category: card.dataset.catalogFrom, path: new URL(card.href, location.origin).pathname})); } catch {}
+    return;
+  }
   const link = event.target.closest('[data-info]');
   if (!link) return;
   const template = document.getElementById('catalog-policy-' + link.dataset.info);

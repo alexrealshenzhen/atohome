@@ -36,7 +36,7 @@
       <div class="catalog-products">${products.map(product => {
         const text = local.productText[product.id];
         const image = config.media[product.image];
-        return `<a class="catalog-product" data-catalog-search="${escape(product.id + ' ' + text.name + ' ' + text.summary)}" href="${home(language)}products/${encodeURIComponent(product.id)}/?from=${encodeURIComponent(category)}"><div class="catalog-product-image"><img src="${escape(image)}" alt="${escape(text.name)}" ${images.attributes(image, '(max-width: 600px) 45vw, 320px')} loading="lazy"></div><div class="catalog-product-copy"><h2>${escape(text.name)}</h2><p>${escape(text.summary)}</p><span class="catalog-detail">${escape(copy.view)}${arrow}</span></div></a>`;
+        return `<a class="catalog-product" data-catalog-search="${escape(product.id + ' ' + text.name + ' ' + text.summary)}" data-catalog-from="${escape(category)}" href="${home(language)}products/${encodeURIComponent(product.id)}/"><div class="catalog-product-image"><img src="${escape(image)}" alt="${escape(text.name)}" ${images.attributes(image, '(max-width: 600px) 45vw, 320px')} loading="lazy"></div><div class="catalog-product-copy"><h2>${escape(text.name)}</h2><p>${escape(text.summary)}</p><span class="catalog-detail">${escape(copy.view)}${arrow}</span></div></a>`;
       }).join('')}</div><p class="catalog-empty" hidden>${escape(copy.empty)}</p></main>`;
   }
 
