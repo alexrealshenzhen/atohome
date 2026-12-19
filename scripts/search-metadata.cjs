@@ -24,7 +24,7 @@ function metadata(html, {language, pathname, title, description, image, type = '
   const metadataRules = rules.metadata || {};
   const structuredRules = rules.structuredData || {};
   const graphRules = new Map([
-    ['Organization', 'organization'], ['Product', 'product'], ['Article', 'article'], ['BreadcrumbList', 'breadcrumbs'],
+    ['Organization', 'organization'], ['Product', 'product'], ['ItemPage', 'product'], ['Article', 'article'], ['BreadcrumbList', 'breadcrumbs'],
   ]);
   const filteredGraph = graph.filter(item => structuredRules[graphRules.get(item['@type'])] !== false);
   const tags = [
@@ -41,10 +41,37 @@ function breadcrumbs(language, items) {
 }
 
 function productGraph(product, language, config, pathname) {
+  const url = absolute(pathname);
   const image = absolute(config.media[product.image]);
+  const currency = typeof config.format?.currency === 'string' ? config.format.currency.trim() : '';
+  const hasOffer = typeof product.price === 'number' && Number.isFinite(product.price) && product.price > 0 && currency !== '';
+  const hasRating = typeof product.rating === 'number' && Number.isFinite(product.rating) && product.rating > 0 && product.rating <= 5 && Number.isInteger(product.reviews) && product.reviews > 0;
   // Price, reviews, stock and legal manufacturer ownership are deliberately not inferred.
+  // Without genuine offers or ratings, emit ItemPage instead of an invalid Google Product snippet.
+  const entity = (hasOffer || hasRating)
+    ? {
+        '@type': 'Product',
+        '@id': url + '#product',
+        url,
+        name: product.name,
+        description: product.summary,
+        image: [image],
+        additionalProperty: product.specifications.map(row => ({'@type': 'PropertyValue', name: row.label, value: row.value})),
+        ...(hasOffer ? {offers: {'@type': 'Offer', url, priceCurrency: currency, price: product.price}} : {}),
+        ...(hasRating ? {aggregateRating: {'@type': 'AggregateRating', ratingValue: product.rating, reviewCount: product.reviews}} : {}),
+      }
+    : {
+        '@type': 'ItemPage',
+        '@id': url + '#webpage',
+        url,
+        name: product.name,
+        description: product.summary,
+        inLanguage: language,
+        image: [image],
+        publisher: {'@id': origin + '/#organization'},
+      };
   return [
-    {'@type': 'Product', '@id': absolute(pathname) + '#product', url: absolute(pathname), name: product.name, description: product.summary, image: [image], additionalProperty: product.specifications.map(row => ({'@type': 'PropertyValue', name: row.label, value: row.value}))},
+    entity,
     breadcrumbs(language, [{name: product.name, path: pathname}]),
   ];
 }

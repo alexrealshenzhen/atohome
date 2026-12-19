@@ -97,11 +97,13 @@ test('every product has consistent bilingual static content, metadata and truthf
       assert.ok(html.includes(`hreflang="es" href="https://atohome.cn/es/products/${product.id}/"`));
       assert.equal((html.match(/rel="canonical"/g) || []).length, 1);
       const graph = schemas(html);
-      const schema = graph.find(item => item['@type'] === 'Product');
+      assert.equal(graph.some(item => item['@type'] === 'Product'), false);
+      const schema = graph.find(item => item['@type'] === 'ItemPage');
       assert.equal(schema.name, local.name);
       assert.equal(schema.description, local.summary);
-      assert.deepEqual(schema.additionalProperty.map(({name, value}) => ({label: name, value})), JSON.parse(JSON.stringify(local.specifications)));
-      for (const key of ['offers', 'aggregateRating', 'review', 'manufacturer']) assert.equal(schema[key], undefined);
+      assert.equal(schema.inLanguage, language);
+      assert.deepEqual(schema.image, [search.absolute(config.media[product.image])]);
+      for (const key of ['offers', 'aggregateRating', 'review', 'manufacturer', 'additionalProperty']) assert.equal(schema[key], undefined);
       assert.ok(graph.some(item => item['@type'] === 'BreadcrumbList'));
       assert.doesNotMatch(html, /src="assets\//);
     }
@@ -167,4 +169,31 @@ test('structured metadata escapes script terminators and rendered titles', () =>
   assert.equal((html.match(/<script\b/g) || []).length, 1);
   assert.equal(schemas(html).find(node => node['@type'] === 'Product').name, title);
   assert.match(html, /&lt;script&gt;/);
+});
+
+test('productGraph emits Product only with real offers or aggregateRating and respects geo toggle', () => {
+  const baseProduct = {...config.products[0], ...locales.en.productText[config.products[0].id]};
+  const pathname = '/products/' + baseProduct.id + '/';
+
+  const quoteOnly = search.productGraph(baseProduct, 'en', config, pathname);
+  assert.equal(quoteOnly[0]['@type'], 'ItemPage');
+  assert.equal(quoteOnly.some(node => node['@type'] === 'Product'), false);
+
+  const priced = search.productGraph({...baseProduct, price: 129}, 'en', config, pathname);
+  assert.equal(priced[0]['@type'], 'Product');
+  assert.deepEqual(priced[0].offers, {'@type': 'Offer', url: search.absolute(pathname), priceCurrency: config.format.currency, price: 129});
+  assert.equal(priced[0].aggregateRating, undefined);
+  assert.deepEqual(Array.from(priced[0].additionalProperty, ({name, value}) => ({label: name, value})), JSON.parse(JSON.stringify(baseProduct.specifications)));
+
+  const rated = search.productGraph({...baseProduct, rating: 4.8, reviews: 12}, 'en', config, pathname);
+  assert.equal(rated[0]['@type'], 'Product');
+  assert.equal(rated[0].offers, undefined);
+  assert.deepEqual(rated[0].aggregateRating, {'@type': 'AggregateRating', ratingValue: 4.8, reviewCount: 12});
+
+  const disabledConfig = {...config, geo: {...config.geo, structuredData: {...config.geo.structuredData, product: false}}};
+  const disabledHtml = search.metadata('<html><head><title>x</title><meta name="description" content="x"></head></html>', {language: 'en', pathname, title: baseProduct.name, description: baseProduct.summary, graph: quoteOnly, config: disabledConfig});
+  const disabledGraph = schemas(disabledHtml);
+  assert.equal(disabledGraph.some(node => node['@type'] === 'ItemPage' || node['@type'] === 'Product'), false);
+  assert.ok(disabledGraph.some(node => node['@type'] === 'Organization'));
+  assert.ok(disabledGraph.some(node => node['@type'] === 'BreadcrumbList'));
 });
