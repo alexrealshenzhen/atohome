@@ -160,7 +160,7 @@
     } else if (llms.enabled === false) {
       checks.push({id: 'llms-stories', level: 'warn', title: 'llms.txt 已停用', detail: `当前有 ${storyStats.published} 篇已发布文章；启用 llms.txt 可帮助 AI 搜索引擎准确引用站点事实。`, jump: {section: 'rules'}});
     } else {
-      checks.push({id: 'llms-stories', level: 'ok', title: 'llms.txt 与文章索引就绪', detail: `将生成 /llms.txt（摘要 ${String(llms.summary || '').trim().length} 字符），已发布文章 ${storyStats.published} 篇（后台自定义 ${storyStats.custom} 篇）。`});
+      checks.push({id: 'llms-stories', level: 'ok', title: 'llms.txt 与文章索引就绪', detail: `将生成 /llms.txt 与 /llms-full.txt（摘要 ${String(llms.summary || '').trim().length} 字符），已发布文章 ${storyStats.published} 篇（后台自定义 ${storyStats.custom} 篇）。`});
     }
 
     const counts = {
@@ -272,7 +272,7 @@
       <section class="geo-rule-group"><h3>URL 与多语言</h3><p>控制页面 head 中的 canonical 与双语 hreflang。</p><div class="form-grid">${ruleSelect('geo.metadata.canonical', '生成 canonical', metadata.canonical !== false)}${ruleSelect('geo.metadata.alternates', '生成 hreflang', metadata.alternates !== false)}</div></section>
       <section class="geo-rule-group"><h3>结构化数据</h3><p>按真实数据源生成 JSON-LD；无价格与评价的商品页输出 ItemPage，不输出无效 Product。</p><div class="form-grid">${ruleSelect('geo.structuredData.organization', 'Organization', structured.organization !== false)}${ruleSelect('geo.structuredData.organizationDetails', '企业实体详情（地址/电话/社媒）', structured.organizationDetails !== false)}${ruleSelect('geo.structuredData.product', 'Product / ItemPage', structured.product !== false)}${ruleSelect('geo.structuredData.faq', '首页 FAQPage', structured.faq !== false)}${ruleSelect('geo.structuredData.article', 'Article', structured.article !== false)}${ruleSelect('geo.structuredData.breadcrumbs', 'BreadcrumbList', structured.breadcrumbs !== false)}</div></section>
       <section class="geo-rule-group"><h3>站点发现（Sitemap）</h3><p>选择哪些静态页面进入 sitemap.xml（首页与公司页默认包含）。</p><div class="form-grid">${ruleSelect('geo.sitemap.includeCollections', '分类页', sitemap.includeCollections !== false)}${ruleSelect('geo.sitemap.includeProducts', '商品页', sitemap.includeProducts !== false)}${ruleSelect('geo.sitemap.includeStories', '文章页', sitemap.includeStories !== false)}</div></section>
-      <section class="geo-rule-group geo-rule-group-wide"><h3>AI 检索索引（llms.txt）</h3><p>构建时在根目录生成 /llms.txt，向 ChatGPT、Perplexity 和 Google AI 提供结构化品牌、分类、商品与文章索引。</p><div class="form-grid">${ruleSelect('geo.llms.enabled', '生成 /llms.txt', llms.enabled !== false)}<div class="field full"><label>品牌核心摘要（llms.txt 导语）</label><textarea rows="3" data-setting="geo.llms.summary">${safe(llms.summary || '')}</textarea><small class="field-help">建议使用客观英文事实描述品牌主体、工厂所在地与核心 OEM/ODM 品类。</small></div></div></section>
+      <section class="geo-rule-group geo-rule-group-wide"><h3>AI 检索索引（llms.txt &amp; llms-full.txt）</h3><p>构建时在根目录生成精简版 /llms.txt 与全参数完整版 /llms-full.txt，向 ChatGPT、Perplexity 和 Google AI 提供结构化品牌、分类、商品规格、FAQ 与文章参考。</p><div class="form-grid">${ruleSelect('geo.llms.enabled', '生成 /llms.txt 与 /llms-full.txt', llms.enabled !== false)}<div class="field full"><label>品牌核心摘要（llms.txt 导语）</label><textarea rows="3" data-setting="geo.llms.summary">${safe(llms.summary || '')}</textarea><small class="field-help">建议使用客观英文事实描述品牌主体、工厂所在地与核心 OEM/ODM 品类。</small></div></div></section>
     </div><p class="panel-description">正式站点只使用构建产物；修改完成后可先到「发布前检查」实时体检，再到「导出与发布」提交。</p></article>`;
   }
 

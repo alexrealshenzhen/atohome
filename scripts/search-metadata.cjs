@@ -37,6 +37,17 @@ function organization(config) {
   };
 }
 
+function website(config) {
+  return {
+    '@type': 'WebSite',
+    '@id': origin + '/#website',
+    url: origin + '/',
+    name: config.brand.name,
+    inLanguage: ['en', 'es'],
+    publisher: {'@id': origin + '/#organization'},
+  };
+}
+
 function metadata(html, {language, pathname, title, description, image, type = 'website', graph = [], config}) {
   const canonical = absolute(pathname);
   const isHome = pathname === home(language);
@@ -46,19 +57,40 @@ function metadata(html, {language, pathname, title, description, image, type = '
     .replace(/<title[^>]*>[\s\S]*?<\/title>/, `<title${isHome ? ' data-config-text="meta.title"' : ''}>${escape(title)}</title>`)
     .replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${escape(description)}"${isHome ? ' data-config-content="meta.description"' : ''}>`)
     .replace(/\s*<link\b[^>]*rel="(?:canonical|alternate)"[^>]*>/g, '')
-    .replace(/\s*<meta\b[^>]*property="og:[^"]*"[^>]*>/g, '');
+    .replace(/\s*<meta\b[^>]*property="og:[^"]*"[^>]*>/g, '')
+    .replace(/\s*<meta\b[^>]*name="twitter:[^"]*"[^>]*>/g, '');
   const rules = config.geo || {};
   const metadataRules = rules.metadata || {};
   const structuredRules = rules.structuredData || {};
   const graphRules = new Map([
-    ['Organization', 'organization'], ['Product', 'product'], ['ItemPage', 'product'], ['Article', 'article'], ['FAQPage', 'faq'], ['BreadcrumbList', 'breadcrumbs'],
+    ['Organization', 'organization'], ['WebSite', 'organization'], ['Product', 'product'], ['ItemPage', 'product'], ['Article', 'article'], ['FAQPage', 'faq'], ['BreadcrumbList', 'breadcrumbs'],
   ]);
   const filteredGraph = graph.filter(item => structuredRules[graphRules.get(item['@type'])] !== false);
+  const ogTags = [
+    ['site_name', config.brand.name],
+    ['type', type],
+    ['title', title],
+    ['description', description],
+    ['url', canonical],
+    ['locale', language === 'es' ? 'es_ES' : 'en_US'],
+    ['locale:alternate', language === 'es' ? 'en_US' : 'es_ES'],
+    ...(image ? [['image', absolute(image)]] : []),
+  ].map(([key, value]) => `<meta property="og:${key}" content="${escape(value)}">`);
+  const twitterTags = [
+    ['card', image ? 'summary_large_image' : 'summary'],
+    ['title', title],
+    ['description', description],
+    ...(image ? [['image', absolute(image)]] : []),
+  ].map(([key, value]) => `<meta name="twitter:${key}" content="${escape(value)}">`);
+  const baseNodes = structuredRules.organization === false
+    ? []
+    : (isHome ? [organization(config), website(config)] : [organization(config)]);
   const tags = [
     metadataRules.canonical === false ? '' : `<link rel="canonical" href="${escape(canonical)}">`,
     metadataRules.alternates === false ? '' : alternates.map(([code, href]) => `<link rel="alternate" hreflang="${code}" href="${escape(absolute(href))}">`),
-    ...Object.entries({type, title, description, url: canonical, ...(image ? {image: absolute(image)} : {})}).map(([key, value]) => `<meta property="og:${key}" content="${escape(value)}">`),
-    `<script type="application/ld+json">${json({'@context': 'https://schema.org', '@graph': [structuredRules.organization === false ? null : organization(config), ...filteredGraph].filter(Boolean)})}</script>`,
+    ...ogTags,
+    ...twitterTags,
+    `<script type="application/ld+json">${json({'@context': 'https://schema.org', '@graph': [...baseNodes, ...filteredGraph].filter(Boolean)})}</script>`,
   ].flat().filter(Boolean);
   return html.replace('</head>', '  ' + tags.join('\n  ') + '\n</head>');
 }

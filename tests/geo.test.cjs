@@ -89,6 +89,14 @@ test('both homepages contain readable translated body copy and crawlable links w
     assert.equal(org.telephone, '+86-13637463575');
     assert.equal(org.address?.addressLocality, 'Shenzhen');
     assert.equal(org.sameAs?.length, 4);
+    const site = homeGraph.find(item => item['@type'] === 'WebSite');
+    assert.equal(site.name, config.brand.name);
+    assert.equal(site.url, 'https://atohome.cn/');
+    assert.deepEqual(site.inLanguage, ['en', 'es']);
+    assert.ok(html.includes(`property="og:site_name" content="${config.brand.name}"`));
+    assert.ok(html.includes(`property="og:locale" content="${language === 'es' ? 'es_ES' : 'en_US'}"`));
+    assert.ok(html.includes(`property="og:locale:alternate" content="${language === 'es' ? 'en_US' : 'es_ES'}"`));
+    assert.ok(html.includes('name="twitter:card" content="summary_large_image"'));
     const faq = homeGraph.find(item => item['@type'] === 'FAQPage');
     assert.equal(faq.mainEntity.length, local.copy.faq.questions.length);
     assert.equal(faq.mainEntity[0].name, local.copy.faq.questions[0].title);
@@ -160,10 +168,13 @@ test('every sitemap entry resolves to a static page and no language-query or has
   const entries = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(match => match[1]);
   assert.equal(entries.length, urls.length);
   for (const entry of entries) {
+    assert.match(entry, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
     assert.match(entry, /hreflang="en"/);
     assert.match(entry, /hreflang="es"/);
     assert.match(entry, /hreflang="x-default"/);
   }
+  const storyEntry = entries.find(entry => entry.includes('/stories/meet-atohome-products-factories-contact/'));
+  assert.match(storyEntry, /<lastmod>2026-12-01<\/lastmod>/);
   for (const product of config.products) {
     assert.ok(urls.some(url => url.pathname === '/products/' + product.id + '/'));
     assert.ok(urls.some(url => url.pathname === '/es/products/' + product.id + '/'));
@@ -241,8 +252,18 @@ test('build emits truthful llms.txt and GeoWorkbench preflight detects real risk
   const llms = fs.readFileSync(path.join(output, 'llms.txt'), 'utf8');
   assert.match(llms, /^# atohome/m);
   assert.match(llms, /Shenzhen XTS Technology Co\.,Ltd\./);
+  assert.match(llms, /https:\/\/atohome\.cn\/llms-full\.txt/);
   assert.match(llms, /https:\/\/atohome\.cn\/products\/jh05\//);
   assert.match(llms, /https:\/\/atohome\.cn\/stories\/meet-atohome-products-factories-contact\//);
+
+  const llmsFull = fs.readFileSync(path.join(output, 'llms-full.txt'), 'utf8');
+  assert.match(llmsFull, /^# atohome — Full Product & Manufacturing Reference/m);
+  assert.match(llmsFull, /## Products \(Complete Specifications\)/);
+  assert.match(llmsFull, /## Partner FAQ/);
+  assert.match(llmsFull, /## Published Stories/);
+  assert.match(llmsFull, /Key features:/);
+  assert.match(llmsFull, /Specifications:/);
+  assert.match(llmsFull, /22 injection molding machines/);
 
   const GeoWorkbench = require('../admin/geo-workbench.js');
   const ConfigEditorModel = require('../admin/config-model.js');

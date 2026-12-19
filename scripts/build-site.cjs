@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const {createHash} = require('node:crypto');
+const {execFileSync} = require('node:child_process');
 const images = require('../image-assets.js');
 const journal = require('../journal-core.js');
 const productView = require('../product-view.js');
@@ -157,6 +158,7 @@ function llmsManifest(config, locales, articles) {
     `- About: ${origin}/about/ ([ES](${origin}/es/about/))`,
     `- Contact: ${origin}/contact/ ([ES](${origin}/es/contact/))`,
     `- Sitemap: ${config.geo?.robots?.sitemapUrl || origin + '/sitemap.xml'}`,
+    `- Full reference: ${origin}/llms-full.txt`,
     '',
     '## Product Categories',
     `- [All Products](${origin}/products/) ([ES](${origin}/es/products/))`,
@@ -169,6 +171,88 @@ function llmsManifest(config, locales, articles) {
     ...stories,
     '',
   ].join('\n');
+}
+
+function llmsFullManifest(config, locales, articles) {
+  const en = locales.en;
+  const summary = (config.geo?.llms?.summary || en.meta.description).replaceAll('{brand}', config.brand.name).trim();
+  const format = value => String(value || '').replaceAll('{brand}', config.brand.name).replaceAll('{contactEmail}', config.newsletter.contactEmail);
+  const categories = config.categoryIds.map(id => {
+    const desc = en.copy.catalog.categoryDescriptions?.[id] || en.copy.catalog.description;
+    return `- **${en.categories[id]}** — EN: ${origin}${catalog.href('en', id)} | ES: ${origin}${catalog.href('es', id)}\n  ${desc}`;
+  });
+  const products = config.products.map(product => {
+    const text = en.productText[product.id];
+    const lines = [
+      `### ${text.name} (\`${product.id}\`)`,
+      `- Category: ${en.categories[product.category]}`,
+      `- URLs: ${origin}${productView.href('en', product.id)} (EN) | ${origin}${productView.href('es', product.id)} (ES)`,
+      `- Summary: ${text.summary}`,
+      `- Description: ${text.description}`,
+    ];
+    if (Array.isArray(text.features) && text.features.length) {
+      lines.push('- Key features:');
+      for (const feat of text.features) lines.push(`  - ${feat}`);
+    }
+    if (Array.isArray(text.specifications) && text.specifications.length) {
+      lines.push('- Specifications:');
+      for (const row of text.specifications) lines.push(`  - ${row.label}: ${row.value}`);
+    }
+    return lines.join('\n');
+  });
+  const faqs = (en.copy.faq?.questions || []).map(q => `### ${q.title}\n${q.answer}`);
+  const storySections = articles.map(item => {
+    const local = item.locales.en;
+    const body = local.blocks.map(block => {
+      if (block.type === 'heading') return `#### ${block.text}`;
+      if (block.type === 'list') return block.items.map(entry => `- ${entry}`).join('\n');
+      if (block.type === 'image') return '';
+      return block.text;
+    }).filter(Boolean).join('\n\n');
+    return `### ${local.title}\n- Date: ${item.date}\n- URLs: ${origin}${journal.href('en', item.slug)} (EN) | ${origin}${journal.href('es', item.slug)} (ES)\n- Summary: ${local.description}\n\n${body}`;
+  });
+  return [
+    `# ${config.brand.name} — Full Product & Manufacturing Reference`,
+    '',
+    `> ${summary}`,
+    '',
+    '## Company & Factory',
+    format(en.info.about.copy),
+    '',
+    `- About: ${origin}/about/ (EN) | ${origin}/es/about/ (ES)`,
+    `- Contact: ${origin}/contact/ (EN) | ${origin}/es/contact/ (ES)`,
+    `- Sitemap: ${config.geo?.robots?.sitemapUrl || origin + '/sitemap.xml'}`,
+    `- Concise index: ${origin}/llms.txt`,
+    '',
+    '## Product Categories',
+    `- **All Products** — EN: ${origin}/products/ | ES: ${origin}/es/products/\n  ${en.copy.catalog.categoryDescriptions?.all || en.copy.catalog.description}`,
+    ...categories,
+    '',
+    '## Products (Complete Specifications)',
+    '',
+    products.join('\n\n'),
+    '',
+    '## Partner FAQ',
+    '',
+    faqs.join('\n\n'),
+    '',
+    '## Published Stories',
+    '',
+    storySections.join('\n\n'),
+    '',
+  ].join('\n');
+}
+
+function sourceLastMod(files) {
+  const safeDir = root.replace(/\\/g, '/');
+  try {
+    const out = execFileSync('git', ['-c', `safe.directory=${safeDir}`, 'log', '-1', '--format=%cs', '--', ...files], {cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']}).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(out)) return out;
+    const head = execFileSync('git', ['-c', `safe.directory=${safeDir}`, 'log', '-1', '--format=%cs'], {cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']}).trim();
+    return /^\d{4}-\d{2}-\d{2}$/.test(head) ? head : '';
+  } catch {
+    return '';
+  }
 }
 
 function build({outDir = path.join(root, '_site'), data} = {}) {
@@ -213,7 +297,10 @@ function build({outDir = path.join(root, '_site'), data} = {}) {
   const robots = geoRules.robots || {};
   const disallow = [...(robots.disallowAdmin === false ? [] : ['/admin']), ...(robots.disallowPaths || [])];
   fs.writeFileSync(path.join(target, 'robots.txt'), ['User-agent: *', ...disallow.map(pathname => `Disallow: ${pathname}`), '', `Sitemap: ${robots.sitemapUrl || origin + '/sitemap.xml'}`, ''].join('\n'));
-  if (geoRules.llms?.enabled !== false) fs.writeFileSync(path.join(target, 'llms.txt'), llmsManifest(config, locales, articles));
+  if (geoRules.llms?.enabled !== false) {
+    fs.writeFileSync(path.join(target, 'llms.txt'), llmsManifest(config, locales, articles));
+    fs.writeFileSync(path.join(target, 'llms-full.txt'), llmsFullManifest(config, locales, articles));
+  }
   config.media = Object.fromEntries(Object.entries(config.media).map(([key, value]) => [key, value.startsWith('assets/') ? '/' + value : value]));
   fs.writeFileSync(path.join(target, 'site.config.js'), `'use strict';\nwindow.SITE_CONFIG = ${JSON.stringify(config, null, 2)};\n`);
   fs.writeFileSync(path.join(target, 'journal-data.js'), `'use strict';\nwindow.JOURNAL_ARTICLES = ${JSON.stringify(articles).replace(/</g, '\\u003c')};\n`);
@@ -306,11 +393,28 @@ function build({outDir = path.join(root, '_site'), data} = {}) {
     if (/\/stories\//.test(pathname)) return sitemapRules.includeStories !== false;
     return true;
   });
+  const siteLastMod = {
+    en: sourceLastMod(['site.config.js', 'locales/en.js', 'index.html']),
+    es: sourceLastMod(['site.config.js', 'locales/es.js', 'index.html']),
+  };
+  const articleDateBySlug = new Map(articles.map(item => [item.slug, item.date]));
+  const archiveLastMod = articles.length ? articles.map(item => item.date).sort().at(-1) : sourceLastMod(['content/stories.json']);
+  const pageLastMod = url => {
+    const pathname = new URL(url).pathname;
+    const storyMatch = pathname.match(/^\/(?:es\/)?stories\/([^/]+)\/$/);
+    if (storyMatch && articleDateBySlug.has(storyMatch[1])) return articleDateBySlug.get(storyMatch[1]);
+    if (/^\/(?:es\/)?stories\/$/.test(pathname)) return archiveLastMod || '';
+    return pathname.startsWith('/es/') ? (siteLastMod.es || siteLastMod.en) : siteLastMod.en;
+  };
   const entries = sitemapUrls.filter(url => ![origin + '/', origin + '/es/'].includes(url)).map(url => {
     const english = new URL(url).pathname.replace(/^\/es/, '');
-    return `  <url><loc>${journal.escape(url)}</loc><xhtml:link rel="alternate" hreflang="en" href="${origin + english}" /><xhtml:link rel="alternate" hreflang="es" href="${origin + '/es' + english}" /><xhtml:link rel="alternate" hreflang="x-default" href="${origin + english}" /></url>`;
+    const lastmod = pageLastMod(url);
+    return `  <url><loc>${journal.escape(url)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}<xhtml:link rel="alternate" hreflang="en" href="${origin + english}" /><xhtml:link rel="alternate" hreflang="es" href="${origin + '/es' + english}" /><xhtml:link rel="alternate" hreflang="x-default" href="${origin + english}" /></url>`;
   }).join('\n');
-  fs.writeFileSync(path.join(target, 'sitemap.xml'), sitemap.replaceAll(origin + '/?lang=es', origin + '/es/').replace('</urlset>', entries + '\n</urlset>'));
+  let builtSitemap = sitemap.replaceAll(origin + '/?lang=es', origin + '/es/');
+  if (siteLastMod.en) builtSitemap = builtSitemap.replace(`<loc>${origin}/</loc>`, `<loc>${origin}/</loc>\n    <lastmod>${siteLastMod.en}</lastmod>`);
+  if (siteLastMod.es || siteLastMod.en) builtSitemap = builtSitemap.replace(`<loc>${origin}/es/</loc>`, `<loc>${origin}/es/</loc>\n    <lastmod>${siteLastMod.es || siteLastMod.en}</lastmod>`);
+  fs.writeFileSync(path.join(target, 'sitemap.xml'), builtSitemap.replace('</urlset>', entries + '\n</urlset>'));
   // Returning visitors must not combine a new page with cached runtime files.
   // Hash emitted bytes after configuration and journal data have been generated.
   const versions = new Map();
