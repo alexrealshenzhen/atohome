@@ -104,7 +104,12 @@ test('every product has consistent bilingual static content, metadata and truthf
       assert.equal(schema.inLanguage, language);
       assert.deepEqual(schema.image, [search.absolute(config.media[product.image])]);
       for (const key of ['offers', 'aggregateRating', 'review', 'manufacturer', 'additionalProperty']) assert.equal(schema[key], undefined);
-      assert.ok(graph.some(item => item['@type'] === 'BreadcrumbList'));
+      const trail = graph.find(item => item['@type'] === 'BreadcrumbList');
+      assert.deepEqual(trail.itemListElement.map(({position, name, item}) => ({position, name, item})), [
+        {position: 1, name: language === 'es' ? 'Inicio' : 'Home', item: search.absolute(search.home(language))},
+        {position: 2, name: locales[language].categories[product.category], item: search.absolute(catalog.href(language, product.category))},
+        {position: 3, name: local.name, item: search.absolute('/' + pathname)},
+      ]);
       assert.doesNotMatch(html, /src="assets\//);
     }
   }
@@ -118,7 +123,7 @@ test('company pages use the shared contact and preserve existing company facts w
       assert.ok(html.includes(`mailto:${config.newsletter.contactEmail}`));
       assert.doesNotMatch(html, /info\.xts\.tech@gmail\.com/);
       assert.doesNotMatch(html.match(/<main id="main">([\s\S]*?)<\/main>/)[1], /storefront preview|tienda de demostración/);
-      assert.ok(schemas(html).some(item => item['@type'] === 'Organization' && item.email === config.newsletter.contactEmail));
+      assert.ok(schemas(html).some(item => item['@type'] === 'Organization' && item.email === config.newsletter.contactEmail && item.logo === search.absolute(config.media.appleTouchIcon)));
     }
     assert.ok(text(read(prefix + 'about/')).includes('Shenzhen XTS Technology Co.,Ltd.'));
   }
@@ -153,11 +158,19 @@ test('preview indexing rules ship without applying noindex to the production dom
 
 test('articles carry real published author, dates and publisher without invented modification dates', () => {
   const data = JSON.parse(fs.readFileSync(path.join(root, 'content/stories.json'), 'utf8'));
+  for (const language of ['en', 'es']) {
+    const archiveTrail = schemas(read((language === 'es' ? 'es/' : '') + 'stories/')).find(node => node['@type'] === 'BreadcrumbList');
+    assert.deepEqual(archiveTrail.itemListElement.map(({position, name, item}) => ({position, name, item})), [
+      {position: 1, name: language === 'es' ? 'Inicio' : 'Home', item: search.absolute(search.home(language))},
+      {position: 2, name: language === 'es' ? 'Artículos' : 'Stories', item: search.absolute(journal.href(language))},
+    ]);
+  }
   for (const item of journal.published(data)) for (const language of ['en', 'es']) {
     const html = read((language === 'es' ? 'es/' : '') + 'stories/' + item.slug + '/');
     const schema = schemas(html).find(node => node['@type'] === 'Article');
     assert.equal(schema.headline, item.locales[language].title);
     assert.equal(schema.author.name, item.locales[language].author);
+    assert.equal(schema.author.url, search.absolute((language === 'es' ? '/es' : '') + '/about/'));
     assert.equal(schema.datePublished, item.date);
     assert.equal(schema.dateModified, undefined);
   }

@@ -187,7 +187,8 @@ function build({outDir = path.join(root, '_site'), data = JSON.parse(fs.readFile
 
     for (const product of products) {
       const pathname = productView.href(language, product.id);
-      let html = documentPage(template, '', language, {bodyClass: 'is-product-page', pathname, title: product.name + ' | ' + config.brand.name, description: product.description, image: config.media[product.image], graph: search.productGraph(product, language, config, pathname)}, config, locales);
+      const categoryCrumb = {name: locales[language].categories[product.category], path: catalog.href(language, product.category)};
+      let html = documentPage(template, '', language, {bodyClass: 'is-product-page', pathname, title: product.name + ' | ' + config.brand.name, description: product.description, image: config.media[product.image], graph: search.productGraph(product, language, config, pathname, categoryCrumb)}, config, locales);
       html = html.replace('<main id="main"></main>', '<main id="main" inert></main>')
         .replace(/<footer class="footer">[\s\S]*?<\/footer>/, '')
         .replace(/\s*<script src="\/inquiry\.js"[^>]*><\/script>/, '')
@@ -210,7 +211,8 @@ function build({outDir = path.join(root, '_site'), data = JSON.parse(fs.readFile
     const copy = locales[language].copy.journal;
     const directory = path.join(target, language === 'es' ? 'es/stories' : 'stories');
     fs.mkdirSync(directory, {recursive: true});
-    fs.writeFileSync(path.join(directory, 'index.html'), documentPage(template, journal.archive(articles, language, copy), language, {title: `${copy.archiveTitle} | ${config.brand.name}`, description: copy.archiveDescription}, config, locales));
+    const archiveCrumb = {name: language === 'es' ? 'Artículos' : 'Stories', path: journal.href(language)};
+    fs.writeFileSync(path.join(directory, 'index.html'), documentPage(template, journal.archive(articles, language, copy), language, {title: `${copy.archiveTitle} | ${config.brand.name}`, description: copy.archiveDescription, graph: [search.breadcrumbs(language, [archiveCrumb])]}, config, locales));
     urls.push(origin + journal.href(language));
     for (const item of articles) {
       const local = item.locales[language];

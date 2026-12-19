@@ -7,7 +7,7 @@ const absolute = value => new URL(value, origin + '/').href;
 const json = value => JSON.stringify(value).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 
 function organization(config) {
-  return {'@type': 'Organization', '@id': origin + '/#organization', name: config.brand.name, url: origin + '/', logo: absolute(config.media.atohomeLogo), email: config.newsletter.contactEmail};
+  return {'@type': 'Organization', '@id': origin + '/#organization', name: config.brand.name, url: origin + '/', logo: absolute(config.media.appleTouchIcon || config.media.atohomeLogo), email: config.newsletter.contactEmail};
 }
 
 function metadata(html, {language, pathname, title, description, image, type = 'website', graph = [], config}) {
@@ -40,7 +40,7 @@ function breadcrumbs(language, items) {
   return {'@type': 'BreadcrumbList', itemListElement: [{name: language === 'es' ? 'Inicio' : 'Home', path: home(language)}, ...items].map((item, index) => ({'@type': 'ListItem', position: index + 1, name: item.name, item: absolute(item.path)}))};
 }
 
-function productGraph(product, language, config, pathname) {
+function productGraph(product, language, config, pathname, categoryCrumb) {
   const url = absolute(pathname);
   const image = absolute(config.media[product.image]);
   const currency = typeof config.format?.currency === 'string' ? config.format.currency.trim() : '';
@@ -72,15 +72,16 @@ function productGraph(product, language, config, pathname) {
       };
   return [
     entity,
-    breadcrumbs(language, [{name: product.name, path: pathname}]),
+    breadcrumbs(language, [...(categoryCrumb ? [categoryCrumb] : []), {name: product.name, path: pathname}]),
   ];
 }
 
 function articleGraph(item, language, pathname) {
   const local = item.locales[language];
+  const prefix = language === 'es' ? '/es' : '';
   return [
-    {'@type': 'Article', headline: local.title, description: local.description, image: absolute(item.image), datePublished: item.date, inLanguage: language, author: {'@type': 'Organization', name: local.author}, publisher: {'@id': origin + '/#organization'}, mainEntityOfPage: absolute(pathname)},
-    breadcrumbs(language, [{name: language === 'es' ? 'Artículos' : 'Stories', path: (language === 'es' ? '/es' : '') + '/stories/'}, {name: local.title, path: pathname}]),
+    {'@type': 'Article', headline: local.title, description: local.description, image: absolute(item.image), datePublished: item.date, inLanguage: language, author: {'@type': 'Organization', name: local.author, url: absolute(prefix + '/about/')}, publisher: {'@id': origin + '/#organization'}, mainEntityOfPage: absolute(pathname)},
+    breadcrumbs(language, [{name: language === 'es' ? 'Artículos' : 'Stories', path: prefix + '/stories/'}, {name: local.title, path: pathname}]),
   ];
 }
 
