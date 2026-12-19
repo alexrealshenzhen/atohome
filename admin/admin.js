@@ -32,7 +32,7 @@
     English:'English',Español:'Español',
   };
   const cleanObject = value => JSON.parse(JSON.stringify(value, (key, item) => key === 'github' || key === 'token' ? undefined : item));
-  const state = {config:copy(originConfig), locales:{en:copy(originLocales.en),es:copy(originLocales.es)}, comparison:copy({config:originConfig,locales:originLocales}), baseline:window.PUBLICATION_BASELINE, language:'en', contentSection:'pages', geoSection:'content', settingsSection:'basic', view:'dashboard', filter:'all', query:'', page:1, dirty:false, saved:null, canManageGeo:false, geoGithubId:''};
+  const state = {config:copy(originConfig), locales:{en:copy(originLocales.en),es:copy(originLocales.es)}, comparison:copy({config:originConfig,locales:originLocales}), baseline:window.PUBLICATION_BASELINE, language:'en', contentSection:'pages', geoSection:'content', geoContentTab:'home', geoOnlyThin:false, settingsSection:'basic', view:'dashboard', filter:'all', query:'', page:1, dirty:false, saved:null, canManageGeo:false, geoGithubId:''};
   let comparisonNotice='';
   const model = window.ConfigEditorModel.create({config:originConfig,locales:originLocales});
   const publisher = window.ServerPublisher.create({fetchImpl: window.fetch.bind(window)});
@@ -424,52 +424,15 @@
     $$('[data-content-section]').forEach(el=>el.hidden=el.dataset.contentSection!==state.contentSection);
   }
 
-  function geoMetaEditor(lang) {
-    const locale = state.locales[lang];
-    const language = lang === 'en' ? 'English · 英语' : 'Español · 西班牙语';
-    return '<section class="geo-meta-language" aria-labelledby="geo-meta-'+lang+'-title">' +
-      '<div class="geo-meta-language-head"><h3 id="geo-meta-'+lang+'-title">'+language+'</h3><span class="status-pill neutral">'+lang.toUpperCase()+'</span></div>' +
-      '<div class="form-grid">' +
-        '<div class="field full"><label for="geo-meta-title-'+lang+'">首页 Meta Title</label><input id="geo-meta-title-'+lang+'" data-locale-path="meta.title" data-source-lang="'+lang+'" value="'+safe(locale.meta.title)+'" aria-describedby="geo-meta-title-help-'+lang+'"><small id="geo-meta-title-help-'+lang+'" class="field-help">请保留 {brand} 占位符，构建时会替换为品牌名。</small></div>' +
-        '<div class="field full"><label for="geo-meta-description-'+lang+'">首页 Meta Description</label><textarea id="geo-meta-description-'+lang+'" rows="4" data-locale-path="meta.description" data-source-lang="'+lang+'" aria-describedby="geo-meta-description-help-'+lang+'">'+safe(locale.meta.description)+'</textarea><small id="geo-meta-description-help-'+lang+'" class="field-help">对应语言首页的搜索摘要；输入后自动保存到当前浏览器草稿。</small></div>' +
-      '</div></section>';
-  }
-
-  function geoTextField(lang,path,label,help='') {
-    const value=pathValue(state.locales[lang],path)||'';
-    const multi=value.length>90||/description|answer/i.test(path);
-    return '<div class="field '+(multi?'full':'')+'"><label>'+label+'</label>'+(multi?'<textarea rows="3" data-locale-path="'+path+'" data-source-lang="'+lang+'">'+safe(value)+'</textarea>':'<input data-locale-path="'+path+'" data-source-lang="'+lang+'" value="'+safe(value)+'">')+(help?'<small class="field-help">'+help+'</small>':'')+'</div>';
-  }
-  function geoContentLanguage(lang) {
-    const title=lang==='en'?'English · 英语':'Español · 西班牙语';
-    return '<details class="geo-language-panel" '+(lang===state.language?'open':'')+'><summary><strong>'+title+'</strong><span class="status-pill neutral">'+lang.toUpperCase()+'</span></summary><div class="geo-language-body">'+
-      '<div class="geo-editor-group"><div class="geo-editor-group-head"><h3>首页 Meta</h3><small>构建时生成 title、description、canonical 和语言链接</small></div><div class="form-grid">'+geoTextField(lang,'meta.title','Meta Title','必须保留 {brand} 占位符。')+geoTextField(lang,'meta.description','Meta Description')+'</div></div>'+
-      '<div class="geo-editor-group"><div class="geo-editor-group-head"><h3>首页事实与问答</h3><small>这些字段会进入可抓取的首页正文</small></div><div class="form-grid">'+geoTextField(lang,'copy.introduction.title','介绍标题')+geoTextField(lang,'copy.introduction.title2','介绍副标题')+geoTextField(lang,'copy.introduction.description','介绍说明')+geoTextField(lang,'copy.faq.title1','FAQ 标题')+geoTextField(lang,'copy.faq.title2','FAQ 副标题')+geoTextField(lang,'copy.faq.description','FAQ 说明')+'</div><div class="geo-question-list">'+(state.locales[lang].copy.faq.questions||[]).map((q,index)=>'<details class="geo-question"><summary>问题 '+(index+1)+'</summary><div class="form-grid">'+geoTextField(lang,'copy.faq.questions.'+index+'.title','问题')+geoTextField(lang,'copy.faq.questions.'+index+'.answer','回答')+'</div></details>').join('')+'</div></div>'+
-      '</div></details>';
-  }
-  function geoRuleSelect(path,label,value) {
-    return '<div class="field"><label>'+label+'</label><select data-setting="'+path+'"><option value="true" '+(value?'selected':'')+'>启用</option><option value="false" '+(!value?'selected':'')+'>停用</option></select></div>';
-  }
-  function geoRulesEditor() {
-    const rules=state.config.geo||{},robots=rules.robots||{},metadata=rules.metadata||{},structured=rules.structuredData||{},sitemap=rules.sitemap||{};
-    return '<article class="panel geo-rule-editor"><div class="form-section-header"><div><span class="eyebrow">RULES · DRAFT CONFIG</span><h2>技术规则配置</h2><p>这里修改的是构建规则草稿。保存后由构建器生成 robots、页面 metadata、JSON-LD 和 sitemap。</p></div><span class="status-pill neutral">自动保存</span></div><div class="geo-rule-grid">'+
-      '<section class="geo-rule-group"><h3>抓取与索引</h3><p>控制 robots.txt 的后台和内部路径保护。</p><div class="form-grid">'+geoRuleSelect('geo.robots.disallowAdmin','禁止抓取 /admin',robots.disallowAdmin)+'</div><div class="field full"><label>禁止抓取路径</label><textarea rows="5" data-geo-list="geo.robots.disallowPaths">'+safe((robots.disallowPaths||[]).join('\n'))+'</textarea><small class="field-help">每行一条；修改后自动保存到草稿。</small></div><div class="field full"><label>sitemap 地址</label><input data-setting="geo.robots.sitemapUrl" value="'+safe(robots.sitemapUrl||'')+'"></div></section>'+
-      '<section class="geo-rule-group"><h3>URL 与多语言</h3><p>这些开关控制页面 head 中的 canonical 和 hreflang。</p><div class="form-grid">'+geoRuleSelect('geo.metadata.canonical','生成 canonical',metadata.canonical)+geoRuleSelect('geo.metadata.alternates','生成 hreflang',metadata.alternates)+'</div></section>'+
-      '<section class="geo-rule-group"><h3>结构化数据</h3><p>按页面类型保留真实数据源生成 JSON-LD；无价格与评价的商品页输出 ItemPage，不输出无效 Product。</p><div class="form-grid">'+geoRuleSelect('geo.structuredData.organization','Organization',structured.organization)+geoRuleSelect('geo.structuredData.product','Product / ItemPage',structured.product)+geoRuleSelect('geo.structuredData.article','Article',structured.article)+geoRuleSelect('geo.structuredData.breadcrumbs','BreadcrumbList',structured.breadcrumbs)+'</div></section>'+
-      '<section class="geo-rule-group"><h3>站点发现</h3><p>选择哪些构建页面进入 sitemap。</p><div class="form-grid">'+geoRuleSelect('geo.sitemap.includeCollections','分类页',sitemap.includeCollections)+geoRuleSelect('geo.sitemap.includeProducts','商品页',sitemap.includeProducts)+geoRuleSelect('geo.sitemap.includeStories','文章页',sitemap.includeStories)+'</div></section>'+
-      '</div><p class="panel-description">正式站点只会使用构建产物；修改完成后到“导出与发布”检查差异并提交。</p></article>';
-  }
-  function geoPreflight() {
-    return '<article class="panel geo-preflight-editor"><div class="form-section-header"><div><span class="eyebrow">PREFLIGHT</span><h2>发布前检查</h2><p>先检查规则草稿是否会影响构建，再进入发布页。</p></div><span class="status-pill neutral">手动核对</span></div><div class="geo-check-list"><div><span class="status-dot"></span><strong>内容与规则来自同一份草稿</strong><small>当前编辑器状态</small></div><div><span class="status-dot"></span><strong>canonical 与 hreflang</strong><small>由构建器生成</small></div><div><span class="status-dot"></span><strong>Organization、Product、Article、BreadcrumbList</strong><small>由现有数据源生成</small></div><div><span class="status-dot"></span><strong>robots 与 sitemap</strong><small>由技术规则草稿生成</small></div></div><div class="heading-actions"><button class="button button-primary" data-action="view" data-view="publish">去导出与发布</button></div></article>';
-  }
   function renderGeo() {
     if (!geoAction()) return renderDashboard();
-    const tabs={content:'内容优化',rules:'技术规则',preflight:'发布前检查'};
-    $('#view-geo').innerHTML = pageHead('CONTENT DISCOVERY · GEO', 'GEO 内容工作台', '内容、技术规则和发布前检查在同一个草稿里完成。', '<span class="status-pill">当前登录 · GitHub ID '+safe(state.geoGithubId||'未知')+'</span>')+
-      sectionTabs(tabs,state.geoSection,'geo-section')+
-      '<section class="geo-section-panel" data-geo-section="content" '+(state.geoSection==='content'?'':'hidden')+'><div class="panel geo-content-editor"><div class="form-section-header"><div><span class="eyebrow">CONTENT</span><h2>直接编辑 GEO 内容</h2><p>按语言展开首页 Meta、介绍和 FAQ；每次输入都会自动保存到本地草稿。</p></div><span class="status-pill neutral">'+(state.dirty?'有未发布改动':'已同步')+'</span></div><div class="geo-language-list">'+geoContentLanguage('en')+geoContentLanguage('es')+'</div></div></section>'+
-      '<section class="geo-section-panel" data-geo-section="rules" '+(state.geoSection==='rules'?'':'hidden')+'>'+geoRulesEditor()+'</section>'+
-      '<section class="geo-section-panel" data-geo-section="preflight" '+(state.geoSection==='preflight'?'':'hidden')+'>'+geoPreflight()+'</section>';
+    const errors = model.validate({config: state.config, locales: state.locales});
+    const builtInStories = Array.isArray(window.JOURNAL_ARTICLES) ? window.JOURNAL_ARTICLES : [];
+    if (window.GeoWorkbench) {
+      $('#view-geo').innerHTML = window.GeoWorkbench.render({state, validationErrors: errors, builtInStories, pageHead, sectionTabs});
+      return;
+    }
+    $('#view-geo').innerHTML = pageHead('CONTENT DISCOVERY · GEO', 'GEO 工作台', 'GEO 工作台模块未加载。', '');
   }
 
   function renderMedia() { mediaEditor.render(); }
@@ -931,7 +894,8 @@
     const el=event.target;
     if(el.id==='request-value'){if(el.hasAttribute('aria-invalid'))fieldError(el,'');return}
     if(el.id==='product-search'){const position=el.selectionStart;state.query=el.value;state.page=1;render('products');const search=$('#product-search');search.focus();search.setSelectionRange(position,position);return}
-    if(el.dataset.localePath){setPath(state.locales[el.dataset.sourceLang],el.dataset.localePath,el.value);inlineSaved(el);return}
+    if(el.dataset.localePath){setPath(state.locales[el.dataset.sourceLang],el.dataset.localePath,el.value);const counter=el.closest('.field')?.querySelector('.geo-char-count');if(counter)counter.textContent=el.value.length+' 字符';inlineSaved(el);return}
+    if(el.dataset.geoStory!==undefined){const list=(state.config.geo.stories||=[]),story=list[Number(el.dataset.geoStory)];if(!story)return;if(el.dataset.lang){story.locales=story.locales||{en:{},es:{}};story.locales[el.dataset.lang]=story.locales[el.dataset.lang]||{};story.locales[el.dataset.lang][el.dataset.field]=el.value;}else story[el.dataset.field]=el.value;inlineSaved(el);return}
     if(el.dataset.specField){const list=el.closest('[data-spec-list]');state.locales[list.dataset.specLang].productText[list.dataset.specList].specifications[Number(el.dataset.index)][el.dataset.specField]=el.value;inlineSaved(el);return}
     if(el.dataset.category){state.locales[el.dataset.lang].categories[el.dataset.category]=el.value;inlineSaved(el);return}
 
@@ -951,6 +915,11 @@
     if(mediaEditor.click?.(el))return;
     if(action==='content-section'){state.contentSection=el.dataset.id;render('content');document.querySelector('[data-action="content-section"][aria-pressed="true"]')?.focus({preventScroll:true});return}
     if(action==='geo-section'){state.geoSection=el.dataset.id;render('geo');return}
+    if(action==='geo-content-tab'){state.geoContentTab=el.dataset.id;render('geo');return}
+    if(action==='geo-thin-filter'){state.geoOnlyThin=el.dataset.id==='thin';render('geo');return}
+    if(action==='geo-jump'){state.geoSection=el.dataset.section||'content';if(el.dataset.tab)state.geoContentTab=el.dataset.tab;state.geoOnlyThin=el.dataset.thin==='1';render('geo');return}
+    if(action==='geo-add-story'){state.config.geo=state.config.geo||{};state.config.geo.stories=Array.isArray(state.config.geo.stories)?state.config.geo.stories:[];const n=state.config.geo.stories.length+1,today=new Date().toISOString().slice(0,10);state.config.geo.stories.push({slug:'oem-story-'+n,status:'draft',topic:'craft',date:today,image:'factoryPhoto01',locales:{en:{title:'',description:'',imageAlt:'',author:state.config.brand.name||'atohome',body:''},es:{title:'',description:'',imageAlt:'',author:state.config.brand.name||'atohome',body:''}}});dirty({message:'已新增文章草稿'});render('geo');return}
+    if(action==='geo-delete-story'){if(Array.isArray(state.config.geo?.stories)){state.config.geo.stories.splice(Number(el.dataset.id),1);dirty({message:'已删除自定义文章'});render('geo')}return}
     if(action==='settings-section'){state.settingsSection=el.dataset.id;render('settings');document.querySelector('[data-action="settings-section"][aria-pressed="true"]')?.focus({preventScroll:true});return}
     if(action==='view'&&$('.navigation-modal'))closeModal();
     if(action==='view')render(el.dataset.view);

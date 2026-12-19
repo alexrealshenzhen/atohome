@@ -87,7 +87,7 @@
       for (const lang of languages) {
         for (const key of ['categories', 'productText']) if (!object(locales[lang][key])) add('locales.' + lang + '.' + key, '此项必须为对象。', true);
       }
-      const dynamic = new Set(['config.products', 'config.media', 'config.categoryIds', 'config.featuredProducts', 'config.factoryGallery', 'config.geo.robots.disallowPaths', ...languages.flatMap(lang => ['categories', 'productText', 'copy.factoryGallery.photos', 'copy.factoryGallery.videos'].map(path => 'locales.' + lang + '.' + path))]);
+      const dynamic = new Set(['config.products', 'config.media', 'config.categoryIds', 'config.featuredProducts', 'config.factoryGallery', 'config.geo.robots.disallowPaths', 'config.geo.stories', ...languages.flatMap(lang => ['categories', 'productText', 'copy.catalog.categoryDescriptions', 'copy.factoryGallery.photos', 'copy.factoryGallery.videos'].map(path => 'locales.' + lang + '.' + path))]);
       function shape(value, template, path) {
         if (dynamic.has(path)) return;
         if (Array.isArray(template)) {
@@ -119,6 +119,35 @@
           add('config.geo.robots.sitemapUrl', '请输入有效的 sitemap 地址。');
         }
       }
+      if (config.geo?.llms !== undefined) {
+        if (!object(config.geo.llms)) add('config.geo.llms', 'llms.txt 配置必须为对象。', true);
+        else {
+          if (typeof config.geo.llms.enabled !== 'boolean') add('config.geo.llms.enabled', '请选择启用或停用 llms.txt。', true);
+          if (typeof config.geo.llms.summary !== 'string' || !config.geo.llms.summary.trim()) add('config.geo.llms.summary', '请填写 llms.txt 品牌摘要。');
+        }
+      }
+      const geoStories = config.geo?.stories === undefined ? [] : list(config.geo.stories, 'config.geo.stories');
+      const storySlugs = new Set();
+      geoStories.forEach((story, index) => {
+        const prefix = 'config.geo.stories.' + index;
+        if (!object(story)) return add(prefix, '文章必须为对象。', true);
+        if (!stableId(story.slug) || storySlugs.has(story.slug)) add(prefix + '.slug', '文章 slug 必须为小写字母、数字和短横线，且不能重复。');
+        storySlugs.add(story.slug);
+        if (!['draft', 'published'].includes(story.status)) add(prefix + '.status', '文章状态必须为 draft 或 published。');
+        if (!['craft', 'air', 'design'].includes(story.topic)) add(prefix + '.topic', '请选择有效文章主题（craft / air / design）。');
+        if (story.status === 'published') {
+          if (typeof story.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(story.date) || !Number.isFinite(Date.parse(story.date)) || new Date(story.date).toISOString().slice(0, 10) !== story.date) add(prefix + '.date', '发布日期格式应为 YYYY-MM-DD。');
+          const img = typeof story.image === 'string' && Object.hasOwn(config.media || {}, story.image) ? config.media[story.image] : story.image;
+          if (typeof img !== 'string' || !/^assets\/[a-zA-Z0-9/_-]+\.(?:webp|png|jpe?g|svg)$/.test(img)) add(prefix + '.image', '请选择有效的封面图片素材。');
+          for (const lang of languages) {
+            const local = story.locales?.[lang];
+            if (!object(local)) { add(prefix + '.locales.' + lang, '请补全双语文章内容。', true); continue; }
+            for (const key of ['title', 'description', 'imageAlt', 'author', 'body']) {
+              if (typeof local[key] !== 'string' || !local[key].trim()) add(prefix + '.locales.' + lang + '.' + key, '已发布文章的此项不能为空。');
+            }
+          }
+        }
+      });
       const ids = (value, path) => {
         const items = list(value, path, true);
         items.forEach((id, i) => { if (!stableId(id) || items.indexOf(id) !== i) add(path + '.' + i, 'ID 必须有效且不重复。'); });
@@ -169,6 +198,11 @@
       featured.forEach((id, i) => { if (!productIds.includes(id) || featured.indexOf(id) !== i) add('config.featuredProducts.' + i, '推荐商品必须存在且不重复。'); });
       for (const lang of languages) {
         for (const id of ['all', 'favorites', ...categories]) if (typeof locales[lang].categories?.[id] !== 'string' || !locales[lang].categories[id].trim()) add('locales.' + lang + '.categories.' + id, '请填写分类名称。');
+        const catDescs = locales[lang].copy?.catalog?.categoryDescriptions;
+        if (catDescs !== undefined) {
+          if (!object(catDescs)) add('locales.' + lang + '.copy.catalog.categoryDescriptions', '分类页描述必须为对象。', true);
+          else for (const id of ['all', ...categories]) if (typeof catDescs[id] !== 'string' || !catDescs[id].trim()) add('locales.' + lang + '.copy.catalog.categoryDescriptions.' + id, '请填写分类页描述。');
+        }
         for (const id of Object.keys(locales[lang].categories || {})) if (!['all', 'favorites', ...categories].includes(id)) add('locales.' + lang + '.categories.' + id, '分类已不存在，请同步删除旧名称。');
         for (const id of Object.keys(locales[lang].productText || {})) if (!productIds.includes(id)) add('locales.' + lang + '.productText.' + id, '商品已不存在，请同步删除旧文案。');
         if (locales[lang].meta?.language !== lang) add('locales.' + lang + '.meta.language', '语言标识必须保持为 ' + lang + '。');

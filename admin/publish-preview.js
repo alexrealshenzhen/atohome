@@ -9,7 +9,7 @@
   const configLabels = {
     brand:'品牌资料', newsletter:'订阅设置', format:'货币与格式', media:'媒体引用',
     featuredProducts:'首页推荐商品', factoryGallery:'工厂画廊', products:'商品目录',
-    categoryIds:'商品分类', defaultLanguage:'默认语言', inquiry:'询盘设置',
+    categoryIds:'商品分类', defaultLanguage:'默认语言', inquiry:'询盘设置', geo:'GEO 规则与文章',
   };
   const localeLabels = {
     meta:'页面标题与 SEO', format:'语言格式', categories:'分类文案', copy:'页面文案',
@@ -23,6 +23,7 @@
     endpoint:'服务地址', timeoutMs:'超时（毫秒）', contactEmail:'联系邮箱', currency:'币种', locale:'地区格式',
     hero:'首页主视觉', slides:'轮播列表', photos:'图片列表', videos:'视频列表',
     image:'图片', imageAlt:'图片说明文字', poster:'视频封面', specs:'规格', features:'功能特点',
+    llms:'llms.txt 索引', stories:'文章', categoryDescriptions:'分类页描述',
   };
   const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
   const ownValue = (value, key) => value != null && Object.hasOwn(value, key) ? value[key] : undefined;

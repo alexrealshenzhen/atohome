@@ -25,6 +25,14 @@ window.SITE_LOCALES.es = {
       "airTitle": "Purificadores de aire",
       "eyebrow": "CUIDADO DEL AIRE Y BIENESTAR DIARIO",
       "description": "Explora nuestros productos y consulta los detalles para tu próximo proyecto.",
+      "categoryDescriptions": {
+        "all": "Explora los 21 modelos OEM y ODM de purificadores de aire, purificadores para mascotas y coche, secadores de pelo y filtros HEPA fabricados en Shenzhen.",
+        "air": "Purificadores de aire y esterilizadores UV de 100 a 822 m³/h CADR con filtración HEPA H11/H13, control de PM2.5 y opción de aplicación Tuya.",
+        "pet-air": "Purificadores de aire HEPA diseñados para hogares con mascotas, con filtración multietapa, control de olores, opciones UVC y funcionamiento silencioso.",
+        "car-air": "Purificadores de aire compactos con alimentación USB para coche y escritorio, filtración HEPA y entrada de aire de 360° para proyectos OEM y ODM.",
+        "hair-dryer": "Secadores de pelo de 800 W a 1800 W con varios niveles de velocidad y temperatura, diseño ligero y personalización OEM/ODM para socios internacionales.",
+        "filters": "Filtros de recambio HEPA OEM y ODM compatibles con modelos populares de Xiaomi y Levoit, disponibles en distintos colores y dimensiones."
+      },
       "project": "Cuéntanos sobre tu proyecto.",
       "browse": "Explorar productos",
       "search": "Buscar modelos…",

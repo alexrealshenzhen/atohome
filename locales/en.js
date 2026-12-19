@@ -25,6 +25,14 @@ window.SITE_LOCALES = { en: {
       "airTitle": "Air Purifiers",
       "eyebrow": "AIR CARE & EVERYDAY ESSENTIALS",
       "description": "Explore our product range and find the details for your next project.",
+      "categoryDescriptions": {
+        "all": "Browse all 21 OEM & ODM air purifiers, pet air purifiers, car air purifiers, hair dryers, and HEPA replacement filters manufactured in Shenzhen.",
+        "air": "Room air purifiers and UV air sterilizers from 100 to 822 m³/h CADR with H11/H13 HEPA filtration, PM2.5 monitoring, and optional Tuya app control.",
+        "pet-air": "Pet-focused HEPA air purifiers engineered for homes with pets, featuring multi-stage filtration, odor reduction, UVC options, and low-noise operation.",
+        "car-air": "Compact USB-powered car and desktop air purifiers with HEPA filtration, 360-degree air intake, and portable housing for OEM & ODM programs.",
+        "hair-dryer": "800 W to 1800 W hair dryers with multi-speed and multi-temperature settings, lightweight housing, and custom branding options for global partners.",
+        "filters": "OEM & ODM HEPA replacement filters compatible with popular Xiaomi and Levoit air purifier models, available in custom colors and specifications."
+      },
       "project": "Talk to us about your project.",
       "browse": "Browse products",
       "search": "Search models…",

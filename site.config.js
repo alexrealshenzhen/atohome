@@ -30,15 +30,22 @@ window.SITE_CONFIG = {
     },
     "structuredData": {
       "organization": true,
+      "organizationDetails": true,
       "product": true,
       "article": true,
+      "faq": true,
       "breadcrumbs": true
     },
     "sitemap": {
       "includeCollections": true,
       "includeProducts": true,
       "includeStories": true
-    }
+    },
+    "llms": {
+      "enabled": true,
+      "summary": "atohome (Shenzhen XTS Technology Co.,Ltd.) is an OEM & ODM manufacturer in Shenzhen, China producing room air purifiers, pet air purifiers, car air purifiers, hair dryers, and HEPA replacement filters."
+    },
+    "stories": []
   },
   "media": {
     "airHero": "assets/air-hero.webp",

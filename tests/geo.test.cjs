@@ -24,6 +24,9 @@ test('static category paths lead from each homepage to every product without Jav
       const pathname = catalog.href(language, category);
       assert.ok(homepage.includes(`href="${pathname}"`), pathname);
       const html = read(pathname);
+      const expectedDesc = locales[language].copy.catalog.categoryDescriptions[category];
+      assert.ok(html.includes(`name="description" content="${journal.escape(expectedDesc)}"`), pathname);
+      assert.ok(text(html).includes(journal.escape(expectedDesc)), pathname);
       assert.equal((html.match(/<h1\b/g) || []).length, 1);
       assert.ok(html.includes(`rel="canonical" href="${search.origin + pathname}"`));
       assert.ok(schemas(html).some(item => item['@type'] === 'CollectionPage'));
@@ -80,6 +83,15 @@ test('both homepages contain readable translated body copy and crawlable links w
     }
     for (const kind of ['about', 'contact']) assert.ok(html.includes(`href="/${prefix}${kind}/"`));
     assert.ok(html.includes(`href="${language === 'es' ? '/' : '/es/'}"`));
+    const homeGraph = schemas(html);
+    const org = homeGraph.find(item => item['@type'] === 'Organization');
+    assert.equal(org.legalName, 'Shenzhen XTS Technology Co.,Ltd.');
+    assert.equal(org.telephone, '+86-13637463575');
+    assert.equal(org.address?.addressLocality, 'Shenzhen');
+    assert.equal(org.sameAs?.length, 4);
+    const faq = homeGraph.find(item => item['@type'] === 'FAQPage');
+    assert.equal(faq.mainEntity.length, local.copy.faq.questions.length);
+    assert.equal(faq.mainEntity[0].name, local.copy.faq.questions[0].title);
   }
 });
 
@@ -223,4 +235,37 @@ test('productGraph emits Product only with real offers or aggregateRating and re
   assert.equal(disabledGraph.some(node => node['@type'] === 'ItemPage' || node['@type'] === 'Product'), false);
   assert.ok(disabledGraph.some(node => node['@type'] === 'Organization'));
   assert.ok(disabledGraph.some(node => node['@type'] === 'BreadcrumbList'));
+});
+
+test('build emits truthful llms.txt and GeoWorkbench preflight detects real risks and thin products', () => {
+  const llms = fs.readFileSync(path.join(output, 'llms.txt'), 'utf8');
+  assert.match(llms, /^# atohome/m);
+  assert.match(llms, /Shenzhen XTS Technology Co\.,Ltd\./);
+  assert.match(llms, /https:\/\/atohome\.cn\/products\/jh05\//);
+  assert.match(llms, /https:\/\/atohome\.cn\/stories\/meet-atohome-products-factories-contact\//);
+
+  const GeoWorkbench = require('../admin/geo-workbench.js');
+  const ConfigEditorModel = require('../admin/config-model.js');
+  const model = ConfigEditorModel.create({config, locales});
+  const baseline = structuredClone({config, locales});
+  assert.deepEqual(model.validate(baseline), []);
+
+  const diag = GeoWorkbench.diagnose(baseline, [], [{slug: 'meet-atohome-products-factories-contact', status: 'published'}]);
+  assert.equal(diag.counts.error, 0);
+  assert.equal(diag.sitemapCounts.total, 64);
+  assert.ok(diag.thinProducts.some(item => item.id === 'filter-h13'));
+  assert.ok(diag.thinProducts.some(item => item.id === 'filter-levoit'));
+  assert.match(diag.robotsText, /Disallow: \/admin/);
+
+  const risky = structuredClone(baseline);
+  risky.config.geo.robots.disallowPaths.push('/');
+  risky.config.geo.sitemap.includeProducts = false;
+  const riskyDiag = GeoWorkbench.diagnose(risky, model.validate(risky), [{slug: 'meet-atohome-products-factories-contact', status: 'published'}]);
+  assert.ok(riskyDiag.checks.some(item => item.id === 'robots' && item.level === 'error'));
+  assert.equal(riskyDiag.sitemapCounts.products, 0);
+  assert.equal(riskyDiag.sitemapCounts.total, 22);
+
+  const badStory = structuredClone(baseline);
+  badStory.config.geo.stories.push({slug: 'Bad Slug!', status: 'published', topic: 'craft', date: '2026-12-19', image: 'factoryPhoto01', locales: {en: {title: '', description: '', imageAlt: '', author: '', body: ''}, es: {title: '', description: '', imageAlt: '', author: '', body: ''}}});
+  assert.ok(model.validate(badStory).some(err => err.path === 'config.geo.stories.0.slug'));
 });

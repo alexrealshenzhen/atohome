@@ -6,8 +6,35 @@ const home = language => language === 'es' ? '/es/' : '/';
 const absolute = value => new URL(value, origin + '/').href;
 const json = value => JSON.stringify(value).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 
+const socialProfiles = [
+  'https://www.facebook.com/share/1CcTJXUDcK/?mibextid=wwXIfr',
+  'https://www.instagram.com/atohome_shenzhen_china?knvt=MXM4MWNlODQ1ZG8zYw%3D%3D&utm_source=qr',
+  'https://x.com/paul177494?s=11',
+  'https://www.tiktok.com/@smithansonl?_r=1&_t=ZP-9BsxfVCQVWI',
+];
+
 function organization(config) {
-  return {'@type': 'Organization', '@id': origin + '/#organization', name: config.brand.name, url: origin + '/', logo: absolute(config.media.appleTouchIcon || config.media.atohomeLogo), email: config.newsletter.contactEmail};
+  const details = config.geo?.structuredData?.organizationDetails !== false;
+  return {
+    '@type': 'Organization',
+    '@id': origin + '/#organization',
+    name: config.brand.name,
+    url: origin + '/',
+    logo: absolute(config.media.appleTouchIcon || config.media.atohomeLogo),
+    email: config.newsletter.contactEmail,
+    ...(details ? {
+      legalName: 'Shenzhen XTS Technology Co.,Ltd.',
+      telephone: '+86-13637463575',
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: '1-3/F, No.350 Jinlian Road, Tianxin Community, Pingshan Sub-district Office, Pingshan District',
+        addressLocality: 'Shenzhen',
+        addressRegion: 'Guangdong',
+        addressCountry: 'CN',
+      },
+      sameAs: socialProfiles,
+    } : {}),
+  };
 }
 
 function metadata(html, {language, pathname, title, description, image, type = 'website', graph = [], config}) {
@@ -24,7 +51,7 @@ function metadata(html, {language, pathname, title, description, image, type = '
   const metadataRules = rules.metadata || {};
   const structuredRules = rules.structuredData || {};
   const graphRules = new Map([
-    ['Organization', 'organization'], ['Product', 'product'], ['ItemPage', 'product'], ['Article', 'article'], ['BreadcrumbList', 'breadcrumbs'],
+    ['Organization', 'organization'], ['Product', 'product'], ['ItemPage', 'product'], ['Article', 'article'], ['FAQPage', 'faq'], ['BreadcrumbList', 'breadcrumbs'],
   ]);
   const filteredGraph = graph.filter(item => structuredRules[graphRules.get(item['@type'])] !== false);
   const tags = [
@@ -85,4 +112,15 @@ function articleGraph(item, language, pathname) {
   ];
 }
 
-module.exports = {origin, home, absolute, metadata, breadcrumbs, productGraph, articleGraph};
+function faqGraph(questions = []) {
+  const mainEntity = questions
+    .filter(item => item && typeof item.title === 'string' && item.title.trim() && typeof item.answer === 'string' && item.answer.trim())
+    .map(item => ({
+      '@type': 'Question',
+      name: item.title.trim(),
+      acceptedAnswer: {'@type': 'Answer', text: item.answer.trim()},
+    }));
+  return mainEntity.length ? [{'@type': 'FAQPage', mainEntity}] : [];
+}
+
+module.exports = {origin, home, absolute, metadata, breadcrumbs, productGraph, articleGraph, faqGraph};

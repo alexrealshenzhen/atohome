@@ -29,8 +29,9 @@
     const copy = local.copy.catalog;
     const products = config.products.filter(product => category === 'all' || product.category === category);
     const title = category === 'air' ? copy.airTitle : local.categories[category];
+    const description = copy.categoryDescriptions?.[category] || copy.description;
     return `<main id="main" class="catalog-main inner-width"><nav class="catalog-breadcrumb" aria-label="${escape(local.copy.productPage.breadcrumb)}"><a href="${home(language)}">${escape(copy.home)}</a><span>/</span><a href="${href(language)}">${escape(copy.products)}</a>${category !== 'all' ? `<span>/</span><span aria-current="page">${escape(local.categories[category])}</span>` : ''}</nav>
-      <div class="catalog-heading"><div><p class="catalog-eyebrow">${escape(copy.eyebrow)}</p><h1>${escape(title)}</h1><p>${escape(copy.description)}</p></div><p class="catalog-heading-note"><strong>OEM &amp; ODM</strong>${escape(copy.project)}</p></div>
+      <div class="catalog-heading"><div><p class="catalog-eyebrow">${escape(copy.eyebrow)}</p><h1>${escape(title)}</h1><p>${escape(description)}</p></div><p class="catalog-heading-note"><strong>OEM &amp; ODM</strong>${escape(copy.project)}</p></div>
       <nav class="catalog-categories" aria-label="${escape(copy.browse)}">${['all', ...config.categoryIds].map(id => `<a href="${href(language, id)}" ${id === category ? 'aria-current="page"' : ''}>${escape(local.categories[id])}<span>${config.products.filter(product => id === 'all' || product.category === id).length}</span></a>`).join('')}</nav>
       <div class="catalog-toolbar"><p role="status" aria-live="polite"><strong id="catalog-count">${products.length}</strong> ${escape(copy.products.toLowerCase())}</p><label class="catalog-search" hidden><span class="catalog-sr-only">${escape(copy.search)}</span><input id="catalog-search" type="search" placeholder="${escape(copy.search)}" autocomplete="off"></label></div>
       <div class="catalog-products">${products.map(product => {

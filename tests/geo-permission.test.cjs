@@ -11,14 +11,15 @@ test('GEO permission has one fixed owner and the admin shell hides the menu by d
 
   const html = fs.readFileSync('admin/index.html', 'utf8');
   const js = fs.readFileSync('admin/admin.js', 'utf8');
+  const geoJs = fs.readFileSync('admin/geo-workbench.js', 'utf8');
   assert.match(html, /data-view="geo" data-geo-only hidden/);
+  assert.match(html, /src="geo-workbench\.js"/);
   assert.match(js, /publisher\.request\('geo'\)/);
   assert.match(js, /state\.canManageGeo/);
   assert.match(js, /view!=='geo'\|\|state\.canManageGeo/);
-  assert.match(js, /geoGithubId/);
-  assert.match(js, /function geoMetaEditor\(lang\)/);
-  assert.match(js, /data-locale-path="meta\.title"/);
-  assert.match(js, /data-locale-path="meta\.description"/);
+  assert.match(js, /window\.GeoWorkbench/);
+  assert.match(geoJs, /meta\.title/);
+  assert.match(geoJs, /meta\.description/);
 });
 
 test('GEO API gate consumes server session capability and denies ordinary admins', async () => {

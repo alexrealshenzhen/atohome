@@ -11,7 +11,7 @@ const catalog = require('../catalog-view.js');
 const search = require('./search-metadata.cjs');
 const root = path.resolve(__dirname, '..');
 const publicFiles = ['catalog-view.js', 'catalog-page.js', 'catalog.css', 'glass.css', 'index.html', 'styles.css', 'product-page.css', 'product-page.js', 'product-view.js', 'image-data.js', 'image-assets.js', 'app.js', 'slideshow.js', 'i18n.js', 'google-form.js', 'inquiry.js', 'factory-gallery.js', 'site.config.js', 'journal-core.js', 'journal.js', 'journal.css', 'robots.txt', 'sitemap.xml', '_headers', '_routes.json'];
-const adminFiles = ['index.html', 'admin.css', 'config-model.js', 'publication-content.js', 'server-publisher.js', 'publication-baseline.js', 'media-uploads.js', 'publish-preview.js', 'media-editor.js', 'download-archive.js', 'access-session.js', 'deployment-status.js', 'admin.js'];
+const adminFiles = ['index.html', 'admin.css', 'config-model.js', 'publication-content.js', 'server-publisher.js', 'publication-baseline.js', 'media-uploads.js', 'publish-preview.js', 'media-editor.js', 'geo-workbench.js', 'download-archive.js', 'access-session.js', 'deployment-status.js', 'admin.js'];
 const {origin} = search;
 
 function imageFingerprint(source, content) {
@@ -109,16 +109,79 @@ function productRenderer(config, locales, language) {
   });
 }
 
-function build({outDir = path.join(root, '_site'), data = JSON.parse(fs.readFileSync(path.join(root, 'content/stories.json'), 'utf8'))} = {}) {
+function storyBlocks(body) {
+  return String(body || '').split(/\r?\n\s*\r?\n|\r?\n/).map(line => line.trim()).filter(Boolean).map(line => (
+    line.startsWith('## ') ? {type: 'heading', text: line.slice(3).trim()} : {type: 'paragraph', text: line}
+  ));
+}
+
+function mergeStories(baseData, config) {
+  const custom = Array.isArray(config.geo?.stories) ? config.geo.stories : [];
+  if (!custom.length) return baseData;
+  const bySlug = new Map((baseData.articles || []).map(item => [item.slug, item]));
+  for (const item of custom) {
+    const rawImage = config.media[item.image] || item.image;
+    const image = typeof rawImage === 'string' ? rawImage.replace(/^\/+/, '') : rawImage;
+    const locales = Object.fromEntries(journal.languages.map(code => {
+      const local = item.locales?.[code] || {};
+      const blocks = Array.isArray(local.blocks) && local.blocks.length ? local.blocks : storyBlocks(local.body);
+      return [code, {title: local.title, description: local.description, imageAlt: local.imageAlt, author: local.author, blocks}];
+    }));
+    bySlug.set(item.slug, {slug: item.slug, status: item.status, topic: item.topic, date: item.date, image, locales});
+  }
+  return {articles: [...bySlug.values()]};
+}
+
+function llmsManifest(config, locales, articles) {
+  const en = locales.en;
+  const summary = (config.geo?.llms?.summary || en.meta.description).replaceAll('{brand}', config.brand.name).trim();
+  const categories = config.categoryIds.map(id => {
+    const desc = en.copy.catalog.categoryDescriptions?.[id] || en.copy.catalog.description;
+    return `- [${en.categories[id]}](${origin}${catalog.href('en', id)}) ([ES](${origin}${catalog.href('es', id)})): ${desc}`;
+  });
+  const products = config.products.map(product => {
+    const text = en.productText[product.id];
+    const specs = (text.specifications || []).slice(0, 3).map(row => `${row.label}: ${row.value}`).join(' · ');
+    return `- [${text.name}](${origin}${productView.href('en', product.id)}): ${text.summary}${specs ? ` (${specs})` : ''}`;
+  });
+  const stories = articles.map(item => `- [${item.locales.en.title}](${origin}${journal.href('en', item.slug)}) (${item.date}): ${item.locales.en.description}`);
+  return [
+    `# ${config.brand.name}`,
+    '',
+    `> ${summary}`,
+    '',
+    '## Company',
+    '- Legal name: Shenzhen XTS Technology Co.,Ltd.',
+    '- Factory address: 1-3/F, No.350 Jinlian Road, Tianxin Community, Pingshan Sub-district Office, Pingshan District, Shenzhen City, Guangdong Province, P.R.China',
+    `- Contact: ${config.newsletter.contactEmail} · Tel/WeChat/WhatsApp: +86-13637463575`,
+    `- About: ${origin}/about/ ([ES](${origin}/es/about/))`,
+    `- Contact: ${origin}/contact/ ([ES](${origin}/es/contact/))`,
+    `- Sitemap: ${config.geo?.robots?.sitemapUrl || origin + '/sitemap.xml'}`,
+    '',
+    '## Product Categories',
+    `- [All Products](${origin}/products/) ([ES](${origin}/es/products/))`,
+    ...categories,
+    '',
+    '## Products',
+    ...products,
+    '',
+    '## Stories',
+    ...stories,
+    '',
+  ].join('\n');
+}
+
+function build({outDir = path.join(root, '_site'), data} = {}) {
   const target = path.resolve(outDir);
   const testRoot = path.join(root, 'artifacts') + path.sep;
   if (target !== path.join(root, '_site') && !target.startsWith(testRoot)) throw new Error('Build destination must be _site or a directory inside artifacts');
-  const articles = journal.published(data);
+  const {config, locales} = loadConfiguration();
+  const storySource = data ? data : mergeStories(JSON.parse(fs.readFileSync(path.join(root, 'content/stories.json'), 'utf8')), config);
+  const articles = journal.published(storySource);
   for (const item of articles) {
     const images = [item.image, ...journal.languages.flatMap(code => item.locales[code].blocks.filter(block => block.type === 'image').map(block => block.src))];
     for (const image of images) if (!fs.existsSync(path.join(root, image))) throw new Error(`Missing story image: ${image}`);
   }
-  const {config, locales} = loadConfiguration();
   const geoRules = config.geo || {};
   const referencedImages = new Set([
     ...Object.values(config.media).filter(value => value.startsWith('assets/') && /\.(?:svg|webp|png|jpe?g)$/.test(value)),
@@ -150,6 +213,7 @@ function build({outDir = path.join(root, '_site'), data = JSON.parse(fs.readFile
   const robots = geoRules.robots || {};
   const disallow = [...(robots.disallowAdmin === false ? [] : ['/admin']), ...(robots.disallowPaths || [])];
   fs.writeFileSync(path.join(target, 'robots.txt'), ['User-agent: *', ...disallow.map(pathname => `Disallow: ${pathname}`), '', `Sitemap: ${robots.sitemapUrl || origin + '/sitemap.xml'}`, ''].join('\n'));
+  if (geoRules.llms?.enabled !== false) fs.writeFileSync(path.join(target, 'llms.txt'), llmsManifest(config, locales, articles));
   config.media = Object.fromEntries(Object.entries(config.media).map(([key, value]) => [key, value.startsWith('assets/') ? '/' + value : value]));
   fs.writeFileSync(path.join(target, 'site.config.js'), `'use strict';\nwindow.SITE_CONFIG = ${JSON.stringify(config, null, 2)};\n`);
   fs.writeFileSync(path.join(target, 'journal-data.js'), `'use strict';\nwindow.JOURNAL_ARTICLES = ${JSON.stringify(articles).replace(/</g, '\\u003c')};\n`);
@@ -170,7 +234,7 @@ function build({outDir = path.join(root, '_site'), data = JSON.parse(fs.readFile
       if (!product) throw new Error('Unknown featured product: ' + id);
       return `<article class="product-card"><a class="product-image-button" href="${productView.href(language, id)}"><img src="${journal.escape(config.media[product.image])}" alt="" ${images.attributes(config.media[product.image], '(max-width: 700px) 45vw, 300px')} loading="lazy"></a><div class="product-card-copy"><a class="product-title" href="${productView.href(language, id)}">${journal.escape(product.name)}</a><p class="product-summary">${journal.escape(product.summary)}</p></div></article>`;
     }).join('')}</div>`);
-    homepage = search.metadata(footerLanguages(localizedShell(absoluteAssets(homepage), language, config, locales), language, home), {language, pathname: home, title: locales[language].meta.title.replaceAll('{brand}', config.brand.name), description: locales[language].meta.description, image: config.media.heroLifestyle, config});
+    homepage = search.metadata(footerLanguages(localizedShell(absoluteAssets(homepage), language, config, locales), language, home), {language, pathname: home, title: locales[language].meta.title.replaceAll('{brand}', config.brand.name), description: locales[language].meta.description, image: config.media.heroLifestyle, graph: search.faqGraph(locales[language].copy.faq.questions), config});
     writePage(home, homepage);
 
     for (const category of ['all', ...config.categoryIds]) {
@@ -184,7 +248,8 @@ function build({outDir = path.join(root, '_site'), data = JSON.parse(fs.readFile
         search.breadcrumbs(language, [{name: title, path: pathname}]),
       ];
       const html = catalog.page(config, local, language, pathname, catalog.collection(config, local, language, category, images));
-      writePage(pathname, search.metadata(html, {language, pathname, title: title + ' | ' + config.brand.name, description: local.copy.catalog.description, graph, config}));
+      const categoryDescription = local.copy.catalog.categoryDescriptions?.[category] || local.copy.catalog.description;
+      writePage(pathname, search.metadata(html, {language, pathname, title: title + ' | ' + config.brand.name, description: categoryDescription, graph, config}));
     }
     const errorPath = (language === 'es' ? '/es' : '') + '/404.html';
     const errorHTML = catalog.page(config, locales[language], language, errorPath, catalog.error(locales[language], language), true)
