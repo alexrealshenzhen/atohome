@@ -111,9 +111,19 @@ function productRenderer(config, locales, language) {
 }
 
 function storyBlocks(body) {
-  return String(body || '').split(/\r?\n\s*\r?\n|\r?\n/).map(line => line.trim()).filter(Boolean).map(line => (
-    line.startsWith('## ') ? {type: 'heading', text: line.slice(3).trim()} : {type: 'paragraph', text: line}
-  ));
+  const blocks = [];
+  let items = [];
+  const flushList = () => { if (items.length) { blocks.push({type: 'list', items}); items = []; } };
+  for (const raw of String(body || '').split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) { flushList(); continue; }
+    if (line.startsWith('- ')) { items.push(line.slice(2).trim()); continue; }
+    flushList();
+    if (line.startsWith('## ')) blocks.push({type: 'heading', text: line.slice(3).trim()});
+    else blocks.push({type: 'paragraph', text: line});
+  }
+  flushList();
+  return blocks;
 }
 
 function mergeStories(baseData, config) {

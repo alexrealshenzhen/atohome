@@ -62,3 +62,37 @@ test('categoryDescriptions stays in sync when categories are added or removed', 
   delete orphanDesc.locales.es.copy.catalog.categoryDescriptions.humidifier;
   assert.deepEqual(model.validate(orphanDesc), []);
 });
+
+test('detailImages validation enforces matching bilingual alts and GeoWorkbench converts story lists', () => {
+  const {loadConfiguration} = require('../scripts/build-site.cjs');
+  const ConfigEditorModel = require('../admin/config-model.js');
+  const GeoWorkbench = require('../admin/geo-workbench.js');
+  const baseline = loadConfiguration();
+  const model = ConfigEditorModel.create(baseline);
+
+  const missingAlt = structuredClone(baseline);
+  missingAlt.config.products[0].detailImages = ['jh01'];
+  missingAlt.locales.en.productText[missingAlt.config.products[0].id].detailImageAlts = ['Front view'];
+  missingAlt.locales.es.productText[missingAlt.config.products[0].id].detailImageAlts = [''];
+  assert.ok(model.validate(missingAlt).some(e => e.path.includes('detailImageAlts')));
+
+  missingAlt.locales.es.productText[missingAlt.config.products[0].id].detailImageAlts = ['Vista frontal'];
+  assert.deepEqual(model.validate(missingAlt), []);
+
+  delete missingAlt.config.products[0].detailImages;
+  delete missingAlt.locales.en.productText[missingAlt.config.products[0].id].detailImageAlts;
+  delete missingAlt.locales.es.productText[missingAlt.config.products[0].id].detailImageAlts;
+  assert.deepEqual(model.validate(missingAlt), []);
+
+  const body = GeoWorkbench.blocksToBody([
+    {type: 'paragraph', text: 'Intro paragraph.'},
+    {type: 'heading', text: 'Models'},
+    {type: 'list', items: ['JH01: 100 m3/h', 'JH02: 120 m3/h']},
+  ]);
+  assert.equal(body, 'Intro paragraph.\n\n## Models\n\n- JH01: 100 m3/h\n- JH02: 120 m3/h');
+
+  const js = fs.readFileSync('admin/admin.js', 'utf8');
+  for (const token of ['move-product', 'duplicate-product', 'modal-add-detail', 'check-baseline', 'reload-latest', 'geo-load-story']) {
+    assert.ok(js.includes(token), token);
+  }
+});

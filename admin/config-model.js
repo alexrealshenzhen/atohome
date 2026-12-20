@@ -177,6 +177,8 @@
         if (!stableId(item.id) || productIds.indexOf(item.id) !== i) add(path + '.id', '商品 ID 必须有效且不重复。');
         if (!categories.includes(item.category)) add(path + '.category', '请选择已存在的分类。');
         reference(item.image, path + '.image');
+        const detailImages = item.detailImages === undefined ? null : list(item.detailImages, path + '.detailImages');
+        if (detailImages) detailImages.forEach((key, index) => reference(key, path + '.detailImages.' + index, 'image'));
         for (const key of ['price', 'regular', 'rating', 'reviews']) {
           const value = item[key];
           if (value !== null && (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || key === 'rating' && value > 5 || key === 'reviews' && !Number.isInteger(value))) add(path + '.' + key, key === 'rating' ? '评分应为 0–5 或留空。' : '请填写非负数或留空；评价数需为整数。');
@@ -186,6 +188,13 @@
           if (!object(text)) { add(prefix, '请补全商品双语内容。', true); continue; }
           for (const key of ['name', 'badge', 'summary', 'description']) {
             if (typeof text[key] !== 'string' || key === 'name' && !text[key].trim()) add(prefix + '.' + key, '请填写商品文字；商品名不能为空。');
+          }
+          if (detailImages && detailImages.length) {
+            const alts = list(text.detailImageAlts, prefix + '.detailImageAlts');
+            if (alts.length !== detailImages.length) add(prefix + '.detailImageAlts', '详情图说明数量必须与详情图一致。');
+            alts.forEach((alt, index) => { if (typeof alt !== 'string' || !alt.trim()) add(prefix + '.detailImageAlts.' + index, '请填写详情图说明文字。'); });
+          } else if (text.detailImageAlts !== undefined && (!Array.isArray(text.detailImageAlts) || text.detailImageAlts.length)) {
+            add(prefix + '.detailImageAlts', '未设置详情图时不应保留多余的详情图说明。');
           }
           list(text.features, prefix + '.features').forEach((feature, index) => { if (typeof feature !== 'string' || !feature.trim()) add(prefix + '.features.' + index, '产品特点不能为空。'); });
           list(text.specifications, prefix + '.specifications').forEach((spec, index) => {

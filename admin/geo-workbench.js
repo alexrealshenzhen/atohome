@@ -233,19 +233,32 @@
       }).join('') + '</div>' : '<p class="field-help">当前筛选条件下没有内容偏薄的商品。</p>');
   }
 
+  function blocksToBody(blocks = []) {
+    return (blocks || []).map(block => {
+      if (!block) return '';
+      if (block.type === 'heading') return '## ' + String(block.text || '').trim();
+      if (block.type === 'list') return (block.items || []).map(item => '- ' + String(item || '').trim()).join('\n');
+      if (block.type === 'image') return '';
+      return String(block.text || '').trim();
+    }).filter(Boolean).join('\n\n');
+  }
+
   function renderStoriesManager(state, builtInStories) {
     const custom = Array.isArray(state.config.geo?.stories) ? state.config.geo.stories : [];
+    const customSlugs = new Set(custom.map(item => item?.slug));
     const mediaKeys = Object.entries(state.config.media || {}).filter(([, value]) => /\.(?:webp|png|jpe?g|svg)$/i.test(String(value))).map(([key]) => key);
     const builtInList = (builtInStories || []).length
-      ? '<div class="geo-builtin-stories"><h3>仓库内置文章（只读基线）</h3><ul>' + builtInStories.map(item => `<li><strong>${safe(item.locales?.en?.title || item.slug)}</strong><small>${safe(item.slug)} · ${safe(item.date)} · ${safe(item.topic)} · 可在下方用同 slug 新建覆盖，或新建独立文章</small></li>`).join('') + '</ul></div>'
+      ? '<div class="geo-builtin-stories"><h3>仓库内置文章（只读基线）</h3><ul>' + builtInStories.map(item => `<li class="geo-builtin-row"><div><strong>${safe(item.locales?.en?.title || item.slug)}</strong><small>${safe(item.slug)} · ${safe(item.date)} · ${safe(item.topic)}</small></div>${customSlugs.has(item.slug) ? '<span class="status-pill neutral">已在草稿中编辑</span>' : `<button type="button" class="button button-secondary button-small" data-action="geo-load-story" data-id="${safe(item.slug)}">载入到草稿编辑</button>`}</li>`).join('') + '</ul></div>'
       : '';
     const customCards = custom.length
-      ? custom.map((story, index) => `<details class="geo-story-card" open><summary><div><strong>${safe(story.locales?.en?.title || story.slug || '未命名文章')}</strong><small>/${safe(story.slug || 'slug')}/ · ${story.status === 'published' ? '已发布' : '草稿'}</small></div><button type="button" class="button button-secondary button-small" data-action="geo-delete-story" data-id="${index}">删除</button></summary><div class="geo-story-body"><div class="form-grid">
+      ? custom.map((story, index) => {
+        const extraImage = story.image && !mediaKeys.includes(story.image) ? `<option value="${safe(story.image)}" selected>${safe(story.image)}</option>` : '';
+        return `<details class="geo-story-card" open><summary><div><strong>${safe(story.locales?.en?.title || story.slug || '未命名文章')}</strong><small>/${safe(story.slug || 'slug')}/ · ${story.status === 'published' ? '已发布' : '草稿'}</small></div><button type="button" class="button button-secondary button-small" data-action="geo-delete-story" data-id="${index}">删除</button></summary><div class="geo-story-body"><div class="form-grid">
           <div class="field"><label>文章 Slug</label><input data-geo-story="${index}" data-field="slug" value="${safe(story.slug || '')}" placeholder="例如 oem-hepa-guide"></div>
           <div class="field"><label>发布状态</label><select data-geo-story="${index}" data-field="status"><option value="draft" ${story.status === 'draft' ? 'selected' : ''}>草稿（不上线）</option><option value="published" ${story.status === 'published' ? 'selected' : ''}>已发布（随构建上线）</option></select></div>
           <div class="field"><label>主题分类</label><select data-geo-story="${index}" data-field="topic"><option value="craft" ${story.topic === 'craft' ? 'selected' : ''}>craft · 制造工艺</option><option value="air" ${story.topic === 'air' ? 'selected' : ''}>air · 空气方案</option><option value="design" ${story.topic === 'design' ? 'selected' : ''}>design · 设计研发</option></select></div>
           <div class="field"><label>发布日期</label><input type="date" data-geo-story="${index}" data-field="date" value="${safe(story.date || '')}"></div>
-          <div class="field full"><label>封面图片素材</label><select data-geo-story="${index}" data-field="image">${mediaKeys.map(key => `<option value="${safe(key)}" ${story.image === key ? 'selected' : ''}>${safe(key)} (${safe(state.config.media[key])})</option>`).join('')}</select></div>
+          <div class="field full"><label>封面图片素材</label><select data-geo-story="${index}" data-field="image">${extraImage}${mediaKeys.map(key => `<option value="${safe(key)}" ${story.image === key ? 'selected' : ''}>${safe(key)} (${safe(state.config.media[key])})</option>`).join('')}</select></div>
         </div><div class="geo-product-lang-grid">${languages.map(lang => {
           const local = story.locales?.[lang] || {};
           return `<div class="geo-product-lang"><h4>${lang === 'en' ? 'English · 英语' : 'Español · 西班牙语'}</h4>
@@ -253,11 +266,12 @@
             <div class="field"><label>摘要（Meta Description）</label><textarea rows="2" data-geo-story="${index}" data-lang="${lang}" data-field="description">${safe(local.description || '')}</textarea></div>
             <div class="field"><label>作者</label><input data-geo-story="${index}" data-lang="${lang}" data-field="author" value="${safe(local.author || 'atohome')}"></div>
             <div class="field"><label>封面图 Alt</label><input data-geo-story="${index}" data-lang="${lang}" data-field="imageAlt" value="${safe(local.imageAlt || '')}"></div>
-            <div class="field"><label>正文（换行分段，以 "## " 开头为小标题）</label><textarea rows="5" data-geo-story="${index}" data-lang="${lang}" data-field="body">${safe(local.body || '')}</textarea></div>
+            <div class="field"><label>正文（空行分段，"## " 开头为小标题，"- " 开头为列表项）</label><textarea rows="6" data-geo-story="${index}" data-lang="${lang}" data-field="body">${safe(local.body || '')}</textarea></div>
           </div>`;
-        }).join('')}</div></div></details>`).join('')
-      : '<p class="field-help">尚未在后台新增自定义文章。点击右上角「新增双语文章」即可起草并随下次发布自动构建上线。</p>';
-    return `<div class="geo-subbar"><div><strong>文章（Stories）管理</strong><p class="field-help">后台新增的双语文章存入 config.geo.stories，经同一发布流程进入站点构建、sitemap 与 llms.txt。</p></div><button type="button" class="button button-primary button-small" data-action="geo-add-story">+ 新增双语文章</button></div>${builtInList}<div class="geo-story-list">${customCards}</div>`;
+        }).join('')}</div></div></details>`;
+      }).join('')
+      : '<p class="field-help">尚未在后台新增自定义文章。点击「新增双语文章」或载入上方内置文章即可编辑并随下次发布自动构建上线。</p>';
+    return `<div class="geo-subbar"><div><strong>文章（Stories）管理</strong><p class="field-help">后台新增或载入修改的双语文章存入 config.geo.stories，经同一发布流程进入站点构建、sitemap 与 llms.txt。</p></div><button type="button" class="button button-primary button-small" data-action="geo-add-story">+ 新增双语文章</button></div>${builtInList}<div class="geo-story-list">${customCards}</div>`;
   }
 
   function renderRules(state) {
@@ -323,5 +337,5 @@
       `<section class="geo-section-panel" data-geo-section="preflight" ${state.geoSection === 'preflight' ? '' : 'hidden'}>${renderPreflight(diag)}</section>`;
   }
 
-  return {diagnose, render, renderRobots, countSitemap};
+  return {diagnose, render, renderRobots, countSitemap, blocksToBody};
 });

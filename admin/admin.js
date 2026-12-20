@@ -81,7 +81,7 @@
   let featuredTarget, checklistOpen=false, draftSaved=false;
   let toastTimer, activeToast;
   let locateTimer, locatedControl, locatedNotice=false;
-  let publishing=false, modalTrigger, modalRequest=null, leaving=false, loggingOut=false, pendingPublication=null;
+  let publishing=false, modalTrigger, modalRequest=null, leaving=false, loggingOut=false, pendingPublication=null, modalUploads={}, remoteBaseline={status:'idle',head:null,error:''};
   function toast(message, error=false, el=$('#toast')) {
     locatedNotice=false;
     clearTimeout(toastTimer);
@@ -180,6 +180,31 @@
   async function refreshConnection() {
     try {serverConfig=await publisher.request('config');configError='';}
     catch(error){configError=error.message;}
+    if(!configError&&serverConfig.github)await checkRemoteBaseline({silent:true});
+    else remoteBaseline={status:'idle',head:null,error:''};
+  }
+  async function checkRemoteBaseline({silent=false}={}) {
+    if(configError||!serverConfig.github)return;
+    remoteBaseline={status:'checking',head:remoteBaseline.head,error:''};
+    if(state.view==='publish')renderPublish();
+    try {
+      const result=await publisher.request('baseline');
+      const head=typeof result?.head==='string'?result.head:null;
+      if(head&&state.baseline&&head!==state.baseline)remoteBaseline={status:'stale',head,error:''};
+      else if(head)remoteBaseline={status:'current',head,error:''};
+      else remoteBaseline={status:'unavailable',head:null,error:'未返回远端分支版本'};
+      if(!silent)toast(remoteBaseline.status==='stale'?'检测到远端主分支已有新提交，请先备份后再刷新同步。':'远端基线检查完成：当前草稿与远端一致。',remoteBaseline.status==='stale');
+    } catch(error) {
+      remoteBaseline={status:'unavailable',head:null,error:error.message};
+      if(!silent)toast('远端基线检查失败：'+error.message,true);
+    }
+    if(state.view==='publish')renderPublish();
+  }
+  async function reloadLatestVersion() {
+    if(state.dirty&&!await requestModal({title:'拉取最新线上版本？',description:'当前浏览器仍有未发布的草稿修改。建议先点击「下载 JSON 备份」，确认后将清除本机旧草稿并重新加载最新线上版本。',confirmLabel:'清除旧草稿并刷新',danger:true}))return;
+    try{localStorage.removeItem(DRAFT);}catch{}
+    leaving=true;
+    location.reload();
   }
   function download(name,text,type='text/javascript') {const url=URL.createObjectURL(new Blob([text],{type:type+';charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
   function files() {return window.PublicationContent.files(state);}
@@ -235,7 +260,10 @@
     '<div class="save-banner"><div><strong>'+(state.dirty?'有尚未发布的草稿':'草稿与当前页面版本一致')+'</strong><p>编辑自动保存在此浏览器，发布前逐项核对。</p></div>'+action('publish','查看草稿')+'</div>';
   }
 
-  function productRow(item) {const en=state.locales.en.productText?.[item.id]||{},es=state.locales.es.productText?.[item.id]||{},featuredId=state.config.featuredProducts.includes(item.id);return '<tr><td><div class="table-product"><img class="table-thumb" loading="lazy" src="'+safe(imageUrl(state.config.media[item.image]))+'" alt=""><span><strong>'+safe(en.name||item.id)+'</strong><small>'+safe(item.id)+(featuredId?'<em class="mobile-rank">推荐 '+(state.config.featuredProducts.indexOf(item.id)+1)+'</em>':'')+'</small></span></div></td><td>'+safe(category(item.category))+'</td><td><span class="status-pill '+(featuredId?'':'neutral')+'">'+(featuredId?'<i class="status-dot"></i>推荐':'—')+'</span></td><td><span class="status-pill"><i class="status-dot"></i>'+(en.name&&es.name?'EN · ES':'待补充')+'</span></td><td>'+(item.price==null?'未设置':safe(item.price))+'</td><td><button class="table-action" data-action="product" data-id="'+safe(item.id)+'">编辑</button></td></tr>'}
+  function filteredProducts() {
+    return state.config.products.filter(item=>{const t=state.locales.en.productText?.[item.id]||{};return (state.filter==='all'||(state.filter==='@featured'?state.config.featuredProducts.includes(item.id):item.category===state.filter))&&(!state.query||(item.id+' '+t.name+' '+t.summary).toLowerCase().includes(state.query.toLowerCase()))});
+  }
+  function productRow(item,index,total) {const en=state.locales.en.productText?.[item.id]||{},es=state.locales.es.productText?.[item.id]||{},featuredId=state.config.featuredProducts.includes(item.id),canOrder=state.filter!=='@featured';return '<tr><td><div class="table-product"><img class="table-thumb" loading="lazy" src="'+safe(imageUrl(state.config.media[item.image]))+'" alt=""><span><strong>'+safe(en.name||item.id)+'</strong><small>'+safe(item.id)+(item.detailImages?.length?' · '+item.detailImages.length+' 张详情图':'')+(featuredId?'<em class="mobile-rank">推荐 '+(state.config.featuredProducts.indexOf(item.id)+1)+'</em>':'')+'</small></span></div></td><td>'+safe(category(item.category))+'</td><td><span class="status-pill '+(featuredId?'':'neutral')+'">'+(featuredId?'<i class="status-dot"></i>推荐':'—')+'</span></td><td><span class="status-pill"><i class="status-dot"></i>'+(en.name&&es.name?'EN · ES':'待补充')+'</span></td><td>'+(item.price==null?'未设置':safe(item.price))+'</td><td><div class="table-actions">'+(canOrder?'<button type="button" class="table-order-btn" data-action="move-product" data-id="'+safe(item.id)+'" data-direction="-1" aria-label="上移 '+safe(en.name||item.id)+'" '+(index===0?'disabled':'')+'>↑</button><button type="button" class="table-order-btn" data-action="move-product" data-id="'+safe(item.id)+'" data-direction="1" aria-label="下移 '+safe(en.name||item.id)+'" '+(index>=total-1?'disabled':'')+'>↓</button>':'')+'<button type="button" class="table-action" data-action="duplicate-product" data-id="'+safe(item.id)+'">复制</button><button type="button" class="table-action" data-action="product" data-id="'+safe(item.id)+'">编辑</button></div></td></tr>'}
   function localeEditor(path,value) {
     if(typeof value==='string'){
       const multi=value.length>100||/(description|copy|consent|privacy|terms|success|failure|empty)/i.test(path);
@@ -267,12 +295,13 @@
     ];
   }
   function renderProducts() {
-    const list=state.config.products.filter(item=>{const t=state.locales.en.productText?.[item.id]||{};return (state.filter==='all'||(state.filter==='@featured'?state.config.featuredProducts.includes(item.id):item.category===state.filter))&&(!state.query||(item.id+' '+t.name+' '+t.summary).toLowerCase().includes(state.query.toLowerCase()))});
+    const list=filteredProducts();
     const pages=Math.max(1,Math.ceil(list.length/8));state.page=Math.min(state.page,pages);
-    const shown=list.slice((state.page-1)*8,state.page*8);
+    const offset=(state.page-1)*8;
+    const shown=list.slice(offset,offset+8);
     const tabs=[['all','全部分类'],['@featured','首页推荐'],...state.config.categoryIds.map(id=>[id,category(id)])];
-    $('#view-products').innerHTML=pageHead('PRODUCT CATALOGUE','商品与分类','统一维护稳定 ID、商品详情、价格、首页推荐和英西双语内容。','<button class="button button-secondary" data-action="add-category">新增分类</button><button class="button button-primary" data-action="product">＋ 新增商品</button>')+
-    '<section class="toolbar"><input class="search-field" id="product-search" placeholder="搜索商品型号、名称" value="'+safe(state.query)+'" aria-label="搜索商品"><select id="catalog-filter" aria-label="筛选商品分类">'+tabs.map(([id,label])=>'<option value="'+safe(id)+'" '+(state.filter===id?'selected':'')+'>'+safe(label)+'</option>').join('')+'</select><small>共 '+list.length+' 件</small></section><div class="data-table-wrap"><table class="data-table"><thead><tr><th>商品</th><th>分类</th><th>首页</th><th>语言</th><th>售价</th><th>操作</th></tr></thead><tbody>'+(shown.length?shown.map(productRow).join(''):'<tr><td colspan="6"><div class="empty">没有找到符合条件的商品。</div></td></tr>')+'</tbody></table></div>'+
+    $('#view-products').innerHTML=pageHead('PRODUCT CATALOGUE','商品与分类','统一维护稳定 ID、商品详情、详情图、目录排序和英西双语内容。','<button class="button button-secondary" data-action="add-category">新增分类</button><button class="button button-primary" data-action="product">＋ 新增商品</button>')+
+    '<section class="toolbar"><input class="search-field" id="product-search" placeholder="搜索商品型号、名称" value="'+safe(state.query)+'" aria-label="搜索商品"><select id="catalog-filter" aria-label="筛选商品分类">'+tabs.map(([id,label])=>'<option value="'+safe(id)+'" '+(state.filter===id?'selected':'')+'>'+safe(label)+'</option>').join('')+'</select><small>共 '+list.length+' 件</small></section><div class="data-table-wrap"><table class="data-table"><thead><tr><th>商品</th><th>分类</th><th>首页</th><th>语言</th><th>售价</th><th>操作</th></tr></thead><tbody>'+(shown.length?shown.map((item,i)=>productRow(item,offset+i,list.length)).join(''):'<tr><td colspan="6"><div class="empty">没有找到符合条件的商品。</div></td></tr>')+'</tbody></table></div>'+
     '<div class="table-foot"><span>显示 '+(list.length?(state.page-1)*8+1:0)+'–'+Math.min(state.page*8,list.length)+' 项，共 '+list.length+' 项</span><div class="pager">'+Array.from({length:pages},(_,i)=>'<button class="'+(state.page===i+1?'is-active':'')+'" data-action="page" data-id="'+(i+1)+'">'+(i+1)+'</button>').join('')+'</div></div>'+
     '<details class="section-block category-manager"><summary>管理分类名称</summary><div class="section-header"><div><h2>分类显示名称</h2><p>分类 ID 保持稳定；英西双语名称分别维护。</p></div></div><div class="category-list">'+state.config.categoryIds.map(id=>'<div class="category-row"><code class="category-key">'+safe(id)+'</code>'+['en','es'].map(lang=>'<input data-category="'+safe(id)+'" data-lang="'+lang+'" aria-label="'+lang+' '+safe(id)+'" placeholder="'+(lang==='en'?'English':'Español')+'" value="'+safe(state.locales[lang].categories[id]||'')+'">').join('')+'<button class="icon-button" data-action="delete-category" data-id="'+safe(id)+'" aria-label="删除分类">×</button></div>').join('')+'</div></details>';
   }
@@ -557,8 +586,11 @@
     const entries=draftDifferences();
     const statusText=configError||(!connected?'部署连接未就绪':!state.baseline?'缺少生产基线':serverConfig.activeOperation?'有待核对的发布操作':'连接与基线已就绪');
     const changes=entries.map(entry=>'<article class="draft-change"><div class="form-section-header"><h3>'+safe(entry.label)+'</h3><button class="button button-secondary button-small" data-action="restore-difference" data-path="'+safe(JSON.stringify(entry.path))+'">还原此项</button></div><div class="diff-pair form-grid"><section><h4>原值</h4>'+differenceValue(entry.before,entry,'before')+'</section><section><h4>草稿值</h4>'+differenceValue(entry.after,entry,'after')+'</section></div></article>').join('');
+    const staleBaseline=remoteBaseline.status==='stale';
+    const baselineNote=staleBaseline?'远端最新 '+remoteBaseline.head.slice(0,7)+'（本机基线已过期）':remoteBaseline.status==='current'?'与远端同步（'+remoteBaseline.head.slice(0,7)+'）':remoteBaseline.status==='checking'?'正在检查远端基线…':state.baseline||'缺失，已阻止提交';
+    const baselineAlert=staleBaseline?'<div class="baseline-alert" role="alert"><strong>远端主分支已有新提交（'+safe((state.baseline||'').slice(0,7))+' → '+safe(remoteBaseline.head.slice(0,7))+'）</strong><p>直接提交会因基线冲突被拒绝。请先下载 JSON 备份，再刷新页面加载最新线上版本后合并修改。</p><div class="heading-actions"><button type="button" class="button button-secondary button-small" data-action="backup">下载 JSON 备份</button><button type="button" class="button button-primary button-small" data-action="reload-latest">刷新拉取最新线上版本</button></div></div>':'';
     $('#view-publish').innerHTML=pageHead('CLOUDFLARE PAGES · SITE PUBLISHING','站点发布','核对草稿后提交，再跟踪对应的生产部署。')+
-    '<section class="release-summary form-section"><div class="form-section-header"><div><h2>发布目标</h2><p>配置和本次引用的上传素材将合并为一次提交。</p></div><span class="status-pill '+(ready?'':'neutral')+'">'+safe(statusText)+'</span></div><div class="file-list"><div><span>目标仓库</span><code>'+safe(gh.owner&&gh.repo?gh.owner+'/'+gh.repo:'未连接')+'</code></div><div><span>目标分支</span><code>'+safe(gh.branch||'未连接')+'</code></div><div><span>Cloudflare Pages</span><code>'+safe(serverConfig.cloudflare?.project||'未连接')+'</code></div><div><span>草稿基线</span><code>'+safe(state.baseline||'缺失，已阻止提交')+'</code></div></div><div class="heading-actions"><button class="button button-primary" data-action="commit" '+(ready&&!serverConfig.activeOperation?'':'disabled')+'>提交到 GitHub</button><button class="button button-secondary" data-action="draft-preview">预览草稿</button><button class="button button-secondary" data-action="open-connections">检查连接</button></div><p class="panel-description">'+(serverConfig.activeOperation?'请先在下方核对原操作或取消未提交操作。':'提交前仍需核对改动和确认仓库；GitHub 提交成功不代表网站部署完成。')+'</p></section>'+
+    '<section class="release-summary form-section"><div class="form-section-header"><div><h2>发布目标</h2><p>配置和本次引用的上传素材将合并为一次提交。</p></div><span class="status-pill '+(staleBaseline?'warn':ready?'':'neutral')+'">'+safe(staleBaseline?'远端基线已更新':statusText)+'</span></div>'+baselineAlert+'<div class="file-list"><div><span>目标仓库</span><code>'+safe(gh.owner&&gh.repo?gh.owner+'/'+gh.repo:'未连接')+'</code></div><div><span>目标分支</span><code>'+safe(gh.branch||'未连接')+'</code></div><div><span>Cloudflare Pages</span><code>'+safe(serverConfig.cloudflare?.project||'未连接')+'</code></div><div><span>草稿基线</span><code>'+safe(baselineNote)+'</code></div></div><div class="heading-actions"><button class="button button-primary" data-action="commit" '+(ready&&!serverConfig.activeOperation&&!staleBaseline?'':'disabled')+'>提交到 GitHub</button><button class="button button-secondary" data-action="draft-preview">预览草稿</button><button class="button button-secondary" data-action="check-baseline" '+(connected&&remoteBaseline.status!=='checking'?'':'disabled')+'>检查远端基线</button><button class="button button-secondary" data-action="open-connections">检查连接</button></div><p class="panel-description">'+(serverConfig.activeOperation?'请先在下方核对原操作或取消未提交操作。':'提交前仍需核对改动和确认仓库；GitHub 提交成功不代表网站部署完成。')+'</p></section>'+
     '<section class="form-section"><div class="form-section-header"><div><h2>草稿差异 <span class="status-pill neutral">'+entries.length+' 项</span></h2><p>与最近一次已确认发布的快照比较。数组整组还原；还原前校验商品、素材与双语内容的引用关系。</p></div></div>'+(comparisonNotice?'<p class="warning" role="note">'+safe(comparisonNotice)+'</p>':'')+(changes||'<p class="panel-description">没有内容差异。</p>')+'</section>'+
     '<section class="form-section"><div class="form-section-header"><div><h2>Cloudflare Pages 部署</h2><p>状态仅对应最近一次提交的 commit SHA。</p></div><button class="button button-secondary button-small" data-action="retry-deployment">重新查询</button></div><div id="deployment-status" class="deployment-status" aria-live="polite"><div class="deployment-status-copy"><span class="status-pill neutral" data-deployment-label>尚无提交记录</span><p data-deployment-message>提交配置后，部署进展会显示在这里。</p><small data-deployment-detail></small></div><a class="button button-secondary button-small" data-deployment-link hidden target="_blank" rel="noopener noreferrer">打开部署</a></div></section>'+
     '<details class="form-section"><summary>备份与导出</summary><p>JSON 备份包含本机草稿和上传素材；ZIP 发布包包含配置、素材及图片适配信息。Pages 单文件上限为 25 MiB。</p><p>最近保存：'+safe(state.saved?new Date(state.saved).toLocaleString('zh-CN'):'尚未保存')+'</p><div class="heading-actions"><button class="button button-secondary" data-action="backup">下载 JSON 备份</button><button class="button button-secondary" data-action="export">下载发布包</button></div></details>'+
@@ -620,6 +652,7 @@
     if(state.view==='settings'&&name!=='settings') $$('[data-connection][data-key="token"]').forEach(input=>input.value='');
     state.view=name;$$('.view').forEach(el=>el.classList.remove('is-visible'));$('#view-'+name)?.classList.add('is-visible');$$('.nav-item').forEach(el=>{const active=el.dataset.view===name;el.classList.toggle('is-active',active);if(active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});$('#breadcrumb-current').textContent=titles[name]||name;
     ({dashboard:renderDashboard,products:renderProducts,home:renderHome,content:renderContent,geo:renderGeo,media:renderMedia,settings:renderSettings,publish:renderPublish}[name]||renderDashboard)();
+    if(name==='publish'&&remoteBaseline.status==='idle'&&!configError&&serverConfig.github)checkRemoteBaseline({silent:true});
     $('#nav-product-count').textContent=state.config.products.length;
     const errors=model.validate({config:state.config,locales:state.locales});
     showErrors(errors);
@@ -660,6 +693,7 @@
     else $('.nav-item.is-active')?.focus();
     modalTrigger=null;
     pendingPublication=null;
+    modalUploads={};
   }
   function requestModal({title,description,confirmLabel='确认',danger=false,notice=false,field,validate}) {
     const suspended=$('#modal-root').firstElementChild,active=document.activeElement;
@@ -698,25 +732,134 @@
     if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus()}
     else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus()}
   }
-  function productModal(id='') {
-    const item=id?copy(product(id)):{id:'new-product',category:state.config.categoryIds[0],image:Object.keys(state.config.media).find(key=>/\.webp$|\.png$|\.jpg$|\.svg$/i.test(state.config.media[key]))||'',price:null,regular:null,rating:null,reviews:null};
+  function modalMediaMap() {return {...state.config.media, ...modalUploads};}
+  function modalMediaLabel(key) {return Object.hasOwn(modalUploads,key)?'新上传 · '+key:mediaEditor.label(key);}
+  function modalImageOptions(selected) {
+    return Object.entries(modalMediaMap()).filter(([,value])=>!/\.(mp4|webm|mov)(?:[?#]|$)/i.test(value)).map(([key])=>'<option value="'+safe(key)+'" '+(selected===key?'selected':'')+'>'+safe(modalMediaLabel(key))+'</option>').join('');
+  }
+  function modalDetailImagesHtml(rows) {
+    const media=modalMediaMap();
+    return '<div class="detail-images-list" data-modal-details>'+(rows.length?rows.map((row,index)=>{
+      const src=media[row.image]?imageUrl(media[row.image]):'';
+      return '<div class="detail-image-row" data-detail-index="'+index+'"><img class="detail-image-thumb" src="'+safe(src)+'" alt=""><div class="detail-image-fields"><div class="detail-image-top"><select data-detail-field="image" data-index="'+index+'">'+modalImageOptions(row.image)+'</select><button type="button" class="table-order-btn" data-action="modal-move-detail" data-index="'+index+'" data-direction="-1" aria-label="上移详情图 '+(index+1)+'" '+(index===0?'disabled':'')+'>↑</button><button type="button" class="table-order-btn" data-action="modal-move-detail" data-index="'+index+'" data-direction="1" aria-label="下移详情图 '+(index+1)+'" '+(index>=rows.length-1?'disabled':'')+'>↓</button><button type="button" class="remove-row" data-action="modal-remove-detail" data-index="'+index+'" aria-label="删除详情图 '+(index+1)+'">×</button></div><div class="detail-image-alts"><div class="field"><label>EN 图片说明（Alt）</label><input data-detail-field="enAlt" data-index="'+index+'" value="'+safe(row.enAlt||'')+'" placeholder="English alt text"></div><div class="field"><label>ES 图片说明（Alt）</label><input data-detail-field="esAlt" data-index="'+index+'" value="'+safe(row.esAlt||'')+'" placeholder="Texto alternativo en español"></div></div></div></div>';
+    }).join(''):'<p class="field-help">暂未配置详情图；可从现有素材添加或直接上传新详情图。</p>')+'</div><div class="detail-image-actions"><button type="button" class="inline-add" data-action="modal-add-detail">＋ 添加现有详情图</button><label class="button button-secondary button-small upload-button">↑ 上传新详情图<input type="file" accept="image/jpeg,image/png,image/webp" data-modal-upload="detail"></label><span class="upload-progress" data-modal-upload-status role="status" aria-live="polite"></span></div>';
+  }
+  function readModalDetails() {
+    return [...$$('.modal .detail-image-row')].map(row=>({
+      image:row.querySelector('[data-detail-field="image"]').value,
+      enAlt:row.querySelector('[data-detail-field="enAlt"]').value.trim(),
+      esAlt:row.querySelector('[data-detail-field="esAlt"]').value.trim(),
+    }));
+  }
+  function redrawModalDetails(rows) {
+    const wrap=$('.modal [data-detail-wrap]');
+    if(wrap)wrap.innerHTML=modalDetailImagesHtml(rows);
+  }
+  function productModal(id='',cloneFrom='',presetId='') {
+    modalUploads={};
+    const sourceId=id||cloneFrom;
+    const defaultImage=Object.keys(state.config.media).find(key=>/\.webp$|\.png$|\.jpe?g$|\.svg$/i.test(state.config.media[key]))||'';
+    const item=sourceId?copy(product(sourceId)):{id:'new-product',category:state.config.categoryIds[0],image:defaultImage,price:null,regular:null,rating:null,reviews:null};
+    if(cloneFrom)item.id=presetId||(cloneFrom+'-copy');
     const isNew=!id;
-    const mediaOptions=Object.entries(state.config.media).filter(([,value])=>!/\.(mp4|webm|mov)/i.test(value)).map(([key])=>'<option value="'+safe(key)+'" '+(item.image===key?'selected':'')+'>'+safe(mediaEditor.label(key))+'</option>').join('');
     const categoryOptions=state.config.categoryIds.map(key=>'<option value="'+safe(key)+'" '+(item.category===key?'selected':'')+'>'+safe(category(key))+'</option>').join('');
-    const localeFields=lang=>{const t=state.locales[lang].productText?.[id]||{name:'',badge:'',summary:'',description:'',features:[],specifications:[]};return '<div class="modal-section"><h3>'+lang.toUpperCase()+' · '+(lang==='en'?'English':'Español')+'</h3><div class="form-grid"><div class="field"><label>商品名</label><input data-modal-locale="'+lang+'" data-field="name" value="'+safe(t.name)+'"></div><div class="field"><label>徽章</label><input data-modal-locale="'+lang+'" data-field="badge" value="'+safe(t.badge)+'"></div><div class="field full"><label>摘要</label><input data-modal-locale="'+lang+'" data-field="summary" value="'+safe(t.summary)+'"></div><div class="field full"><label>详细描述</label><textarea data-modal-locale="'+lang+'" data-field="description">'+safe(t.description)+'</textarea></div><div class="field full"><label>功能列表 · 每行一条</label><textarea data-modal-locale="'+lang+'" data-field="features">'+safe((t.features||[]).join('\n'))+'</textarea></div><div class="field full"><label>产品规格</label>'+modalSpecifications(lang,t.specifications||[])+'</div></div></div>'};
-    modal('<section class="modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-title"><header class="modal-header"><div><h2 id="product-modal-title">'+(isNew?'新增商品':'编辑商品 · '+safe(id))+'</h2><p>管理商品信息与英文、西班牙文内容。</p></div><button class="modal-close" data-action="close-modal" aria-label="关闭">×</button></header><div class="modal-body"><div class="form-grid"><div class="field"><label>稳定 ID</label><input data-modal-shared="id" value="'+safe(item.id)+'" '+(isNew?'':'readonly')+'></div><div class="field"><label>分类</label><select data-modal-shared="category">'+categoryOptions+'</select></div><div class="field"><label>商品图片</label><select data-modal-shared="image">'+mediaOptions+'</select></div><div class="field"><label>售价</label><input type="number" step="0.01" data-modal-shared="price" value="'+safe(item.price??'')+'"></div><div class="field"><label>原价</label><input type="number" step="0.01" data-modal-shared="regular" value="'+safe(item.regular??'')+'"></div><div class="field"><label>评分</label><input type="number" step="0.1" data-modal-shared="rating" value="'+safe(item.rating??'')+'"></div><div class="field"><label>评价数</label><input type="number" data-modal-shared="reviews" value="'+safe(item.reviews??'')+'"></div></div>'+localeFields('en')+localeFields('es')+'</div><footer class="modal-footer"><button class="button button-danger button-small modal-footer-start" data-action="delete-product" data-id="'+safe(id)+'" '+(isNew?'hidden':'')+'>删除商品</button><button class="button button-secondary button-small" data-action="close-modal">取消</button><button class="button button-primary button-small" data-action="save-product" data-id="'+safe(id)+'">保存商品</button></footer></section>');
+    const enSource=state.locales.en.productText?.[sourceId]||{},esSource=state.locales.es.productText?.[sourceId]||{};
+    const detailRows=(item.detailImages||[]).map((key,i)=>({image:key,enAlt:enSource.detailImageAlts?.[i]||'',esAlt:esSource.detailImageAlts?.[i]||''}));
+    const localeFields=lang=>{const t=state.locales[lang].productText?.[sourceId]||{name:'',badge:'',summary:'',description:'',features:[],specifications:[]};return '<div class="modal-section"><h3>'+lang.toUpperCase()+' · '+(lang==='en'?'English':'Español')+'</h3><div class="form-grid"><div class="field"><label>商品名</label><input data-modal-locale="'+lang+'" data-field="name" value="'+safe(t.name)+'"></div><div class="field"><label>徽章</label><input data-modal-locale="'+lang+'" data-field="badge" value="'+safe(t.badge)+'"></div><div class="field full"><label>摘要</label><input data-modal-locale="'+lang+'" data-field="summary" value="'+safe(t.summary)+'"></div><div class="field full"><label>详细描述</label><textarea data-modal-locale="'+lang+'" data-field="description">'+safe(t.description)+'</textarea></div><div class="field full"><label>功能列表 · 每行一条</label><textarea data-modal-locale="'+lang+'" data-field="features">'+safe((t.features||[]).join('\n'))+'</textarea></div><div class="field full"><label>产品规格</label>'+modalSpecifications(lang,t.specifications||[])+'</div></div></div>'};
+    const mainSrc=state.config.media[item.image]?imageUrl(state.config.media[item.image]):'';
+    modal('<section class="modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-title"><header class="modal-header"><div><h2 id="product-modal-title">'+(cloneFrom?'复制商品 · 基于 '+safe(cloneFrom):isNew?'新增商品':'编辑商品 · '+safe(id))+'</h2><p>管理商品信息、详情图与英文、西班牙文内容。</p></div><button class="modal-close" data-action="close-modal" aria-label="关闭">×</button></header><div class="modal-body"><div class="form-grid"><div class="field"><label>稳定 ID</label><input data-modal-shared="id" value="'+safe(item.id)+'" '+(isNew?'':'readonly')+'></div><div class="field"><label>分类</label><select data-modal-shared="category">'+categoryOptions+'</select></div><div class="field full"><label>商品主图</label><div class="modal-main-image"><img class="modal-image-preview" data-modal-main-preview src="'+safe(mainSrc)+'" alt=""><select data-modal-shared="image">'+modalImageOptions(item.image)+'</select><label class="button button-secondary button-small upload-button">↑ 上传新主图<input type="file" accept="image/jpeg,image/png,image/webp" data-modal-upload="main"></label></div></div><div class="field"><label>售价</label><input type="number" step="0.01" data-modal-shared="price" value="'+safe(item.price??'')+'"></div><div class="field"><label>原价</label><input type="number" step="0.01" data-modal-shared="regular" value="'+safe(item.regular??'')+'"></div><div class="field"><label>评分</label><input type="number" step="0.1" data-modal-shared="rating" value="'+safe(item.rating??'')+'"></div><div class="field"><label>评价数</label><input type="number" data-modal-shared="reviews" value="'+safe(item.reviews??'')+'"></div></div><div class="modal-section"><h3>商品详情图（detailImages）</h3><div data-detail-wrap>'+modalDetailImagesHtml(detailRows)+'</div></div>'+localeFields('en')+localeFields('es')+'</div><footer class="modal-footer"><button class="button button-danger button-small modal-footer-start" data-action="delete-product" data-id="'+safe(id)+'" '+(isNew?'hidden':'')+'>删除商品</button><button class="button button-secondary button-small" data-action="close-modal">取消</button><button class="button button-primary button-small" data-action="save-product" data-id="'+safe(id)+'">保存商品</button></footer></section>');
+  }
+  async function handleModalImageUpload(input) {
+    const file=input.files?.[0];
+    if(!file)return;
+    const targetKind=input.dataset.modalUpload,status=$('.modal [data-modal-upload-status]');
+    input.disabled=true;
+    if(status)status.textContent='正在优化并保存图片…';
+    toast('正在优化并保存图片到本机草稿…');
+    try {
+      const record=await uploads.upload(file,'image');
+      const key='upload_products_'+record.path.split('/').pop().split('.')[0].replaceAll('-','');
+      modalUploads[key]=record.path;
+      const mainSelect=$('.modal [data-modal-shared="image"]');
+      if(mainSelect){
+        const current=targetKind==='main'?key:mainSelect.value;
+        mainSelect.innerHTML=modalImageOptions(current);
+        mainSelect.value=current;
+        const preview=$('.modal [data-modal-main-preview]');
+        if(preview)preview.src=imageUrl(modalMediaMap()[current]);
+      }
+      const rows=readModalDetails();
+      if(targetKind==='detail')rows.push({image:key,enAlt:'',esAlt:''});
+      redrawModalDetails(rows);
+      if(status)status.textContent='图片已上传，保存商品后生效。';
+      toast(targetKind==='main'?'新主图已就绪，请点击「保存商品」。':'新详情图已添加到列表，请填写双语 Alt 后保存商品。');
+    } catch(error) {
+      if(status)status.textContent='上传失败：'+error.message;
+      toast('上传失败：'+error.message,true);
+    } finally {
+      input.disabled=false;
+      input.value='';
+    }
   }
   function saveProduct(button) {
     const modalEl=$('.modal'),id=button.dataset.id,shared=id?copy(product(id)):{},candidate=copy({config:state.config,locales:state.locales});
     modalEl.querySelectorAll('[data-modal-shared]').forEach(input=>{const key=input.dataset.modalShared;shared[key]=['price','regular','rating','reviews'].includes(key)?(input.value===''?null:Number(input.value)):input.value.trim()});
     if(!window.ConfigEditorModel.stableId(shared.id)){const input=modalEl.querySelector('[data-modal-shared="id"]');fieldError(input,'ID 只能使用小写字母、数字和短横线。');return}
+    const detailRows=readModalDetails();
+    for(const key of [shared.image, ...detailRows.map(r=>r.image)])if(Object.hasOwn(modalUploads,key))candidate.config.media[key]=modalUploads[key];
+    if(detailRows.length)shared.detailImages=detailRows.map(r=>r.image);
+    else delete shared.detailImages;
     if(id)Object.assign(candidate.config.products.find(item=>item.id===id),shared);else candidate.config.products.push(shared);
-    const index=candidate.config.products.length-1;
-    modalEl.querySelectorAll('[data-modal-shared]').forEach(input=>input.dataset.modelPath='config.products.'+(id?candidate.config.products.findIndex(item=>item.id===id):index)+'.'+input.dataset.modalShared);
-    ['en','es'].forEach(lang=>{const target=candidate.locales[lang].productText[shared.id]??={};modalEl.querySelectorAll('[data-modal-locale="'+lang+'"]').forEach(input=>{const key=input.dataset.field;target[key]=key==='features'?splitLines(input.value):input.value.trim();input.dataset.modelPath='locales.'+lang+'.productText.'+shared.id+'.'+key});target.specifications=readModalSpecs(lang);modalEl.querySelectorAll('[data-modal-specs="'+lang+'"] [data-modal-spec-field]').forEach(input=>input.dataset.modelPath='locales.'+lang+'.productText.'+shared.id+'.specifications.'+input.dataset.index+'.'+input.dataset.modalSpecField)});
+    const prodIndex=candidate.config.products.findIndex(item=>item.id===shared.id);
+    modalEl.querySelectorAll('[data-modal-shared]').forEach(input=>input.dataset.modelPath='config.products.'+prodIndex+'.'+input.dataset.modalShared);
+    modalEl.querySelectorAll('.detail-image-row').forEach((row,idx)=>{
+      row.querySelector('[data-detail-field="image"]').dataset.modelPath='config.products.'+prodIndex+'.detailImages.'+idx;
+      row.querySelector('[data-detail-field="enAlt"]').dataset.modelPath='locales.en.productText.'+shared.id+'.detailImageAlts.'+idx;
+      row.querySelector('[data-detail-field="esAlt"]').dataset.modelPath='locales.es.productText.'+shared.id+'.detailImageAlts.'+idx;
+    });
+    ['en','es'].forEach(lang=>{const target=candidate.locales[lang].productText[shared.id]??={};modalEl.querySelectorAll('[data-modal-locale="'+lang+'"]').forEach(input=>{const key=input.dataset.field;target[key]=key==='features'?splitLines(input.value):input.value.trim();input.dataset.modelPath='locales.'+lang+'.productText.'+shared.id+'.'+key});target.specifications=readModalSpecs(lang);if(detailRows.length)target.detailImageAlts=detailRows.map(r=>lang==='en'?r.enAlt:r.esAlt);else delete target.detailImageAlts;modalEl.querySelectorAll('[data-modal-specs="'+lang+'"] [data-modal-spec-field]').forEach(input=>input.dataset.modelPath='locales.'+lang+'.productText.'+shared.id+'.specifications.'+input.dataset.index+'.'+input.dataset.modalSpecField)});
     if(!validateSnapshot(candidate,modalEl.querySelector('.modal-body')))return;
     state.config=candidate.config;state.locales=candidate.locales;
+    modalUploads={};
     dirty();closeModal();render('products');toast('商品已保存到本地草稿。');
+  }
+  function moveProduct(el) {
+    const id=el.dataset.id,dir=Number(el.dataset.direction),list=filteredProducts(),pos=list.findIndex(item=>item.id===id),peer=list[pos+dir];
+    if(pos<0||!peer)return;
+    const from=state.config.products.findIndex(item=>item.id===id),to=state.config.products.findIndex(item=>item.id===peer.id);
+    if(from<0||to<0)return;
+    [state.config.products[from],state.config.products[to]]=[state.config.products[to],state.config.products[from]];
+    dirty({message:'已调整商品目录顺序'});
+    render('products');
+    toast('已调整商品顺序：'+(state.locales.en.productText[id]?.name||id));
+  }
+  function duplicateProduct(id) {
+    if(!product(id))return;
+    const existing=new Set(state.config.products.map(item=>item.id));
+    let candidate=id+'-copy',n=2;
+    while(existing.has(candidate)){candidate=id+'-copy-'+n;n++;}
+    productModal('',id,candidate);
+  }
+  function loadBuiltInStory(slug) {
+    const source=(Array.isArray(window.JOURNAL_ARTICLES)?window.JOURNAL_ARTICLES:[]).find(item=>item.slug===slug);
+    if(!source)return toast('未找到该内置文章。',true);
+    state.config.geo=state.config.geo||{};
+    state.config.geo.stories=Array.isArray(state.config.geo.stories)?state.config.geo.stories:[];
+    if(state.config.geo.stories.some(item=>item.slug===slug))return toast('该文章已在下方草稿列表中。');
+    const cleanImg=String(source.image||'').replace(/^\/+/,'');
+    const matchedKey=Object.entries(state.config.media).find(([,v])=>String(v).replace(/^\/+/,'')===cleanImg)?.[0];
+    const toBody=blocks=>window.GeoWorkbench?.blocksToBody?window.GeoWorkbench.blocksToBody(blocks):'';
+    state.config.geo.stories.push({
+      slug:source.slug,status:source.status||'published',topic:source.topic||'craft',date:source.date||new Date().toISOString().slice(0,10),
+      image:matchedKey||cleanImg,
+      locales:{
+        en:{title:source.locales?.en?.title||'',description:source.locales?.en?.description||'',imageAlt:source.locales?.en?.imageAlt||'',author:source.locales?.en?.author||'atohome',body:toBody(source.locales?.en?.blocks)},
+        es:{title:source.locales?.es?.title||'',description:source.locales?.es?.description||'',imageAlt:source.locales?.es?.imageAlt||'',author:source.locales?.es?.author||'atohome',body:toBody(source.locales?.es?.blocks)},
+      },
+    });
+    dirty({message:'已载入内置文章到草稿'});
+    render('geo');
+    toast('已将内置文章载入草稿，可直接编辑并在发布后覆盖。');
   }
   function readModalSpecs(lang) {return [...$('.modal [data-modal-specs="'+lang+'"]') .querySelectorAll('.spec-row')].map(row=>({label:row.querySelector('[data-modal-spec-field="label"]').value.trim(),value:row.querySelector('[data-modal-spec-field="value"]').value.trim()}))}
   function changeSpecs(el,inModal=false) {
@@ -853,6 +996,7 @@
       const entries=[...configEntries,...await window.MediaUploads.publication(media,uploads.records(),window.ATOHOME_IMAGE_DATA,Object.values(originConfig.media),snapshot.images={})];
       const result=await publisher.commit(settings,preview.message,entries,baseline,snapshot);
       state.baseline=result.sha;
+      remoteBaseline={status:'current',head:result.sha,error:''};
       state.comparison=publishedComparison;
       comparisonNotice='';
       deploymentStatus.start(result.sha);
@@ -934,7 +1078,15 @@
     if(action==='geo-thin-filter'){state.geoOnlyThin=el.dataset.id==='thin';render('geo');return}
     if(action==='geo-jump'){state.geoSection=el.dataset.section||'content';if(el.dataset.tab)state.geoContentTab=el.dataset.tab;state.geoOnlyThin=el.dataset.thin==='1';render('geo');return}
     if(action==='geo-add-story'){state.config.geo=state.config.geo||{};state.config.geo.stories=Array.isArray(state.config.geo.stories)?state.config.geo.stories:[];const n=state.config.geo.stories.length+1,today=new Date().toISOString().slice(0,10);state.config.geo.stories.push({slug:'oem-story-'+n,status:'draft',topic:'craft',date:today,image:'factoryPhoto01',locales:{en:{title:'',description:'',imageAlt:'',author:state.config.brand.name||'atohome',body:''},es:{title:'',description:'',imageAlt:'',author:state.config.brand.name||'atohome',body:''}}});dirty({message:'已新增文章草稿'});render('geo');return}
+    if(action==='geo-load-story'){loadBuiltInStory(el.dataset.id);return}
     if(action==='geo-delete-story'){if(Array.isArray(state.config.geo?.stories)){state.config.geo.stories.splice(Number(el.dataset.id),1);dirty({message:'已删除自定义文章'});render('geo')}return}
+    if(action==='check-baseline'){checkRemoteBaseline({silent:false});return}
+    if(action==='reload-latest'){reloadLatestVersion();return}
+    if(action==='move-product'){moveProduct(el);return}
+    if(action==='duplicate-product'){duplicateProduct(el.dataset.id);return}
+    if(action==='modal-add-detail'){const rows=readModalDetails(),first=Object.keys(modalMediaMap()).find(k=>!/\.(mp4|webm|mov)(?:[?#]|$)/i.test(modalMediaMap()[k]))||'';rows.push({image:first,enAlt:'',esAlt:''});redrawModalDetails(rows);return}
+    if(action==='modal-remove-detail'){const rows=readModalDetails();rows.splice(Number(el.dataset.index),1);redrawModalDetails(rows);return}
+    if(action==='modal-move-detail'){const rows=readModalDetails(),i=Number(el.dataset.index),to=i+Number(el.dataset.direction);if(rows[i]&&rows[to]){[rows[i],rows[to]]=[rows[to],rows[i]];redrawModalDetails(rows);}return}
     if(action==='settings-section'){state.settingsSection=el.dataset.id;render('settings');document.querySelector('[data-action="settings-section"][aria-pressed="true"]')?.focus({preventScroll:true});return}
     if(action==='view'&&$('.navigation-modal'))closeModal();
     if(action==='view')render(el.dataset.view);
@@ -988,7 +1140,13 @@
     $$('.nav-item').forEach(item=>item.addEventListener('click',()=>render(item.dataset.view)));
     document.addEventListener('click',click);
     document.addEventListener('input',input);
-    document.addEventListener('change',event=>{if(event.target.id==='catalog-filter'){state.filter=event.target.value;state.page=1;render('products');$('#catalog-filter').focus({preventScroll:true})}else mediaEditor.change(event)});
+    document.addEventListener('change',event=>{
+      if(event.target.id==='catalog-filter'){state.filter=event.target.value;state.page=1;render('products');$('#catalog-filter').focus({preventScroll:true});return}
+      if(event.target.matches('[data-modal-upload]')){handleModalImageUpload(event.target);return}
+      if(event.target.matches('.modal [data-modal-shared="image"]')){const img=$('.modal [data-modal-main-preview]');if(img)img.src=imageUrl(modalMediaMap()[event.target.value]||'');return}
+      if(event.target.matches('.modal [data-detail-field="image"]')){const img=event.target.closest('.detail-image-row')?.querySelector('.detail-image-thumb');if(img)img.src=imageUrl(modalMediaMap()[event.target.value]||'');return}
+      mediaEditor.change(event);
+    });
     document.addEventListener('keydown',editorKeyboard);
     document.addEventListener('submit',submitModalRequest);
     $('#preview-storefront').addEventListener('click',draftPreview);
