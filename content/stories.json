@@ -112,6 +112,185 @@
           ]
         }
       }
+    },
+    {
+      "slug": "oem-indoor-air-purifier-comparison-guide",
+      "status": "published",
+      "topic": "air",
+      "date": "2026-12-20",
+      "image": "assets/air-hero.webp",
+      "locales": {
+        "en": {
+          "title": "OEM Indoor Air Purifier Comparison Guide: 10 Models from 100 to 822 m³/h CADR",
+          "description": "Compare all 10 atohome OEM & ODM indoor air purifiers by CADR, room area, HEPA grade, voltage, humidification, UV/UVC and Tuya app control.",
+          "imageAlt": "An atohome indoor air purifier operating in a sunlit living room for OEM and ODM air care programs",
+          "author": "atohome",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Choosing the right indoor air purifier for an OEM or ODM product line starts with matching CADR, room coverage, voltage, filtration media and smart options to your target market. Below is a side-by-side specification overview of all 10 indoor air purifier and air disinfection models manufactured by atohome (Shenzhen XTS Technology Co.,Ltd.) in Shenzhen, China."
+            },
+            {
+              "type": "heading",
+              "text": "Compact & Everyday Rooms (10–35 m² · 100–120 m³/h CADR)"
+            },
+            {
+              "type": "paragraph",
+              "text": "For entry-level residential programs, bedrooms and compact apartments, the JH01 and JH02 focus on lightweight housings and straightforward fan controls."
+            },
+            {
+              "type": "list",
+              "items": [
+                "JH01 (100 m³/h CADR · 10–15 m²): 120 m³/h air volume, 220–240 V / 50–60 Hz, 47 W max, ≤35–55 dB, 1.8 kg net (2.3 kg gross), three-stage pre-filter + H11 HEPA + activated carbon, 1–8 h timer, 3,000-hour filter reminder, optional negative ions.",
+                "JH02 (120 m³/h CADR · 20–35 m²): 200 m³/h air volume, AC 220–240 V / 50 Hz, 35 W max, ≤28–55 dB, 2.78 kg net (3.3 kg gross), Sleep / Purify / Smoke Free modes, 1, 2, 8 or 12 h timer options, optional negative ions."
+              ]
+            },
+            {
+              "type": "heading",
+              "text": "Mid-Size Living Spaces (30–50 m² · 150–300 m³/h CADR)"
+            },
+            {
+              "type": "paragraph",
+              "text": "For standard living rooms and main retail price tiers, the JH05, JH08, JH06 and JH06 Pro pair three-stage H11 HEPA filtration with real-time air-quality or PM2.5 monitoring, temperature displays and 2,000-hour filter reminders."
+            },
+            {
+              "type": "list",
+              "items": [
+                "JH05 (150 m³/h CADR · 30–50 m²): AC 220–240 V / 50 Hz, ≤35 W, 3 kg net (3.52 kg gross), 330 × 180 × 560 mm, air-quality monitoring and temperature display, 1–8 h timer, optional negative ions and UV.",
+                "JH08 (280 m³/h CADR · 40–50 m²): 200 m³/h air volume, 220–240 V, ≤35 W, ≤35 dB, 3.8 kg net (4.7 kg gross), PM2.5 and temperature display, 1–8 h timer, optional negative ions and UV.",
+                "JH06 (300 m³/h CADR · 30–50 m²): AC 220–240 V / 50 Hz, ≤40 W, ≤35 dB, 4.5 kg net (5.1 kg gross), PM2.5 and temperature display, negative-ion function included, optional UV.",
+                "JH06 Pro (300 m³/h CADR · 30–50 m²): 220–240 V / 50–60 Hz, ≤40 W, ≤35 dB, 4.5 kg net (5.1 kg gross), negative ions included, optional UV sterilization, plus spray-painting support for custom brand colors."
+              ]
+            },
+            {
+              "type": "heading",
+              "text": "Large Rooms & Multi-Function Flagships (30–65 m² · 300–520 m³/h CADR)"
+            },
+            {
+              "type": "paragraph",
+              "text": "For partners targeting higher-spec retail tiers, dual-voltage markets, humidification or connected smart-home ecosystems, the JH12, JH16 and JH18 expand airflow and hardware capabilities."
+            },
+            {
+              "type": "list",
+              "items": [
+                "JH12 (300 m³/h CADR · 40–60 m²): 350 m³/h air volume, AC 220–240 V / 50–60 Hz, 47 W, 24–50 dB, 40 mm composite HEPA + carbon + PCO filter, LCD touch display with 3-color air-quality indicator, wireless remote, built-in 6 W UVC, magnetic front-door lock and front-cover safety switch.",
+                "JH16 (300 m³/h CADR · 30–65 m²): 330 m³/h air volume, dual-voltage AC 110–120 / 220–240 V (50–60 Hz), 47 W, ≤35–55 dB, three-stage H11 HEPA filtration, humidification support, 1–12 h timer, 3,000-hour filter reminder, optional negative ions and UVC.",
+                "JH18 (520 m³/h CADR · 40–60 m²): 513 m³/h air volume, 220–240 V, 47 W, ≤28–55 dB, H13 HEPA filtration, ultrasonic atomization humidification, built-in UV light, negative ions, Tuya app control, 8.2 kg net (9 kg gross), container loading 306 units (20GP) / 750 units (40HQ)."
+              ]
+            },
+            {
+              "type": "heading",
+              "text": "Commercial & Unoccupied Disinfection (40–100 m² · 822 m³/h CADR)"
+            },
+            {
+              "type": "paragraph",
+              "text": "The UV Air Sterilizer is an 80 W air disinfection unit equipped with 20 W × 2 UV lamps (AC 220 V / 50 Hz), 75 million ions/s negative-ion output, a particulate CADR of 822 m³/h for 40–100 m² (100 m³), infrared dust sensor, infrared remote control and a 1–24 h timer. Its UV + ozone mode must only be operated in completely unoccupied rooms, followed by 30 minutes of ventilation before re-entry."
+            },
+            {
+              "type": "heading",
+              "text": "Quick Selection Summary for OEM & ODM Buyers"
+            },
+            {
+              "type": "list",
+              "items": [
+                "Dual-voltage & 110–120 V markets: JH16 (AC 110–120 / 220–240 V, 50–60 Hz).",
+                "Custom-color private-label lines: JH06 Pro (spray-painted custom colors, 300 m³/h CADR).",
+                "Smart-home & H13 HEPA flagship tier: JH18 (520 m³/h CADR, H13 HEPA, Tuya app, ultrasonic humidification, UV).",
+                "Built-in UVC & LCD touch controls: JH12 (6 W UVC, 40 mm composite HEPA + carbon + PCO filter, 24–50 dB)."
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "To request samples, technical drawings or OEM/ODM quotation details for any model, email info.atohome@gmail.com or send your required product and configuration options (WiFi, N-ion, UVC) through our enquiry form."
+            }
+          ]
+        },
+        "es": {
+          "title": "Guía comparativa OEM de purificadores de aire: 10 modelos de 100 a 822 m³/h CADR",
+          "description": "Compara los 10 purificadores de aire interiores OEM y ODM de atohome por CADR, superficie, filtro HEPA, tensión, humidificación, UVC y control Tuya.",
+          "imageAlt": "Purificador de aire interior atohome en un salón luminoso para programas OEM y ODM",
+          "author": "atohome",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Elegir el purificador de aire interior adecuado para una línea OEM u ODM comienza por ajustar el CADR, la superficie recomendada, la tensión eléctrica, el grado de filtración y las funciones adicionales a cada mercado. A continuación presentamos una comparativa técnica de los 10 modelos fabricados por atohome (Shenzhen XTS Technology Co.,Ltd.) en Shenzhen, China."
+            },
+            {
+              "type": "heading",
+              "text": "Estancias compactas y uso diario (10–35 m² · 100–120 m³/h CADR)"
+            },
+            {
+              "type": "paragraph",
+              "text": "Para gamas de entrada, dormitorios y apartamentos compactos, los modelos JH01 y JH02 priorizan un formato ligero y controles de ventilación sencillos."
+            },
+            {
+              "type": "list",
+              "items": [
+                "JH01 (100 m³/h CADR · 10–15 m²): flujo de aire de 120 m³/h, 220–240 V / 50–60 Hz, 47 W máx., ≤35–55 dB, 1,8 kg neto (2,3 kg bruto), filtración de tres etapas con prefiltro, HEPA H11 y carbón activado, temporizador de 1–8 h, aviso de filtro a las 3.000 h e iones negativos opcionales.",
+                "JH02 (120 m³/h CADR · 20–35 m²): caudal de 200 m³/h, AC 220–240 V / 50 Hz, 35 W máx., ≤28–55 dB, 2,78 kg neto (3,3 kg bruto), modos Sueño, Purificar y Sin humo, temporizador de 1, 2, 8 o 12 h e iones negativos opcionales."
+              ]
+            },
+            {
+              "type": "heading",
+              "text": "Salones y estancias medianas (30–50 m² · 150–300 m³/h CADR)"
+            },
+            {
+              "type": "paragraph",
+              "text": "Para salones y gamas intermedias, JH05, JH08, JH06 y JH06 Pro combinan filtración HEPA H11 en tres etapas con monitorización de calidad del aire o PM2.5, indicador de temperatura y aviso de cambio de filtro cada 2.000 h."
+            },
+            {
+              "type": "list",
+              "items": [
+                "JH05 (150 m³/h CADR · 30–50 m²): AC 220–240 V / 50 Hz, ≤35 W, 3 kg neto (3,52 kg bruto), 330 × 180 × 560 mm, control en tiempo real de calidad del aire y temperatura, temporizador de 1–8 h, iones negativos y UV opcionales.",
+                "JH08 (280 m³/h CADR · 40–50 m²): caudal de 200 m³/h, 220–240 V, ≤35 W, ≤35 dB, 3,8 kg neto (4,7 kg bruto), indicador de PM2.5 y temperatura, temporizador de 1–8 h, iones negativos y UV opcionales.",
+                "JH06 (300 m³/h CADR · 30–50 m²): AC 220–240 V / 50 Hz, ≤40 W, ≤35 dB, 4,5 kg neto (5,1 kg bruto), indicador de PM2.5 y temperatura, función de iones negativos incluida y UV opcional.",
+                "JH06 Pro (300 m³/h CADR · 30–50 m²): 220–240 V / 50–60 Hz, ≤40 W, ≤35 dB, 4,5 kg neto (5,1 kg bruto), iones negativos incluidos, esterilización UV opcional y pintura pulverizada para colores personalizados."
+              ]
+            },
+            {
+              "type": "heading",
+              "text": "Estancias amplias y modelos insignia multifunción (30–65 m² · 300–520 m³/h CADR)"
+            },
+            {
+              "type": "paragraph",
+              "text": "Para mercados de doble voltaje, humidificación o ecosistemas de hogar conectado, JH12, JH16 y JH18 amplían el caudal y el conjunto de funciones."
+            },
+            {
+              "type": "list",
+              "items": [
+                "JH12 (300 m³/h CADR · 40–60 m²): caudal de 350 m³/h, AC 220–240 V / 50–60 Hz, 47 W, 24–50 dB, filtro compuesto de 40 mm (HEPA, carbón y PCO), pantalla LCD táctil con indicador tricolor, mando inalámbrico, UVC de 6 W integrada, cierre magnético frontal e interruptor de seguridad.",
+                "JH16 (300 m³/h CADR · 30–65 m²): caudal de 330 m³/h, doble tensión AC 110–120 / 220–240 V (50–60 Hz), 47 W, ≤35–55 dB, filtración HEPA H11 en tres etapas, función de humidificación, temporizador de 1–12 h, aviso de filtro a las 3.000 h e iones negativos y UVC opcionales.",
+                "JH18 (520 m³/h CADR · 40–60 m²): caudal de 513 m³/h, 220–240 V, 47 W, ≤28–55 dB, filtración HEPA H13, humidificación ultrasónica, luz UV integrada, iones negativos, control mediante aplicación Tuya, 8,2 kg neto (9 kg bruto) y carga por contenedor de 306 unidades (20GP) / 750 unidades (40HQ)."
+              ]
+            },
+            {
+              "type": "heading",
+              "text": "Desinfección de aire para estancias grandes desocupadas (40–100 m² · 822 m³/h CADR)"
+            },
+            {
+              "type": "paragraph",
+              "text": "El Esterilizador de aire UV es un equipo de 80 W con lámparas UV de 20 W × 2 (CA 220 V / 50 Hz), emisión de 75 millones de iones/s, CADR de partículas de 822 m³/h para 40–100 m² (100 m³), sensor de polvo por infrarrojos, mando a distancia y temporizador de 1–24 h. Su modo UV + ozono solo debe utilizarse en estancias completamente desocupadas, ventilando 30 minutos antes de volver a entrar."
+            },
+            {
+              "type": "heading",
+              "text": "Resumen rápido de selección para compradores OEM y ODM"
+            },
+            {
+              "type": "list",
+              "items": [
+                "Mercados de 110–120 V y doble voltaje: JH16 (AC 110–120 / 220–240 V, 50–60 Hz).",
+                "Personalización de color de carcasa: JH06 Pro (pintura pulverizada a medida, 300 m³/h CADR).",
+                "Gama alta con HEPA H13 y hogar conectado: JH18 (520 m³/h CADR, HEPA H13, app Tuya, humidificación ultrasónica y UV).",
+                "UVC integrada y control táctil LCD: JH12 (UVC 6 W, filtro compuesto de 40 mm HEPA + carbón + PCO, 24–50 dB)."
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "Para solicitar muestras, fichas técnicas o presupuesto OEM/ODM de cualquiera de estos modelos, escríbenos a info.atohome@gmail.com o envía tus requisitos (WiFi, iones negativos, UVC) mediante nuestro formulario de consulta."
+            }
+          ]
+        }
+      }
     }
   ]
 }
