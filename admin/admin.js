@@ -57,6 +57,11 @@
       ['scope','选择范围','按页面、商品、分类分组，直接找到对应内容。','.section-tabs [aria-pressed="true"]'],
       ['edit','展开编辑','展开内容区或填写分类名称，输入会自动保存到本机草稿。','[data-content-section]:not([hidden]) summary, [data-content-section]:not([hidden]) input'],
     ]},
+    geo:{title:'按页面检查 GEO 与发布前体检',steps:[
+      ['content','编辑可抓取内容','按页面类型维护双语 Meta、分类描述、公司实体、商品摘要与文章。','[data-action="geo-section"][data-id="content"]'],
+      ['rules','核对技术规则','检查 robots、canonical/hreflang、结构化数据与 llms.txt 开关。','[data-action="geo-section"][data-id="rules"]'],
+      ['preflight','运行发布前体检','查看实时错误、优化建议与产物预览，确认无高危拦截后再发布。','[data-action="geo-section"][data-id="preflight"]'],
+    ]},
     media:{title:'按使用位置管理素材',steps:[
       ['groups','选择分组','首页、商品、工厂和品牌素材分别查找。','.media-tabs [aria-pressed="true"]'],
       ['upload','上传新素材','上传仅加入当前素材分组；需要再在对应编辑页选择引用。','[data-library-upload]'],
@@ -144,16 +149,24 @@
     toast(comparisonNotice||'已恢复本机保存的未发布修改。',Boolean(comparisonNotice),$('#draft-recovery'));
   }
   function tokenSettings() {return {...(serverConfig.github||{}),revision:serverConfig.revision};}
+  let adminIdentity = {login: '读取账号中', githubId: '—', avatar: '?'};
+  function syncAdminIdentityNodes() {
+    const loginEl = $('#admin-github-login');
+    const idEl = $('#admin-github-id');
+    const avatarEl = $('#admin-avatar');
+    if (loginEl) loginEl.textContent = adminIdentity.login;
+    if (idEl) idEl.textContent = adminIdentity.githubId;
+    if (avatarEl) avatarEl.textContent = adminIdentity.avatar;
+    $$('[data-admin-login]').forEach(el => { el.textContent = adminIdentity.login; });
+    $$('[data-admin-id]').forEach(el => { el.textContent = adminIdentity.githubId; });
+    $$('[data-admin-avatar]').forEach(el => { el.textContent = adminIdentity.avatar; });
+  }
   function renderAdminIdentity(identity) {
     const login = typeof identity?.githubLogin === 'string' && identity.githubLogin ? identity.githubLogin : '账号名暂不可用';
     const githubId = typeof identity?.githubId === 'string' && /^\d+$/.test(identity.githubId) ? identity.githubId : '—';
     const avatar = login === '账号名暂不可用' ? '?' : login.slice(0, 1).toUpperCase();
-    const loginEl = $('#admin-github-login');
-    const idEl = $('#admin-github-id');
-    const avatarEl = $('#admin-avatar');
-    if (loginEl) loginEl.textContent = login;
-    if (idEl) idEl.textContent = githubId;
-    if (avatarEl) avatarEl.textContent = avatar;
+    adminIdentity = {login, githubId, avatar};
+    syncAdminIdentityNodes();
   }
   async function loadAdminIdentity() {
     try {
@@ -340,6 +353,7 @@
     if(home){panel.innerHTML='';renderChecklist(errors);return}
     $('#featured-count').textContent='';
     const guide=pageGuides[state.view];
+    if(!guide){toggle.hidden=true;panel.hidden=true;panel.innerHTML='';return}
     panel.innerHTML='<div class="page-guide-heading"><h2 id="page-guide-title">'+guide.title+'</h2><button type="button" class="button-link" data-action="toggle-checklist">收起</button></div><ol>'+guide.steps.map(([id,label,description])=>'<li><div><strong>'+label+'</strong><p>'+description+'</p></div><button type="button" class="button-link" data-action="locate-guide" data-id="'+id+'" aria-label="定位：'+label+'">定位</button></li>').join('')+'</ol>';
   }
   function locateGuide(id) {
@@ -596,7 +610,8 @@
 
   function sectionTabs(items,selected,action) {return '<div class="section-tabs">'+Object.entries(items).map(([id,label])=>'<button data-action="'+action+'" data-id="'+id+'" aria-pressed="'+(selected===id)+'">'+label+'</button>').join('')+'</div>'}
   function navigationModal() {
-    modal('<section class="modal navigation-modal" role="dialog" aria-modal="true" aria-label="后台导航"><header class="modal-header"><h2>atohome</h2><button class="modal-close" data-action="close-modal" aria-label="关闭导航">×</button></header><nav>'+Object.entries(titles).filter(([view])=>view!=='geo'||state.canManageGeo).map(([view,label])=>action(view,label)).join('')+'</nav><footer class="modal-footer"><button class="quiet-button" data-action="logout">退出后台</button></footer></section>');
+    modal('<section class="modal navigation-modal" role="dialog" aria-modal="true" aria-label="后台导航"><header class="modal-header"><h2>atohome</h2><button class="modal-close" data-action="close-modal" aria-label="关闭导航">×</button></header><nav>'+Object.entries(titles).filter(([view])=>view!=='geo'||state.canManageGeo).map(([view,label])=>action(view,label)).join('')+'</nav><footer class="modal-footer"><div class="admin-identity" aria-label="当前登录 GitHub 用户"><span class="admin-avatar" data-admin-avatar aria-hidden="true">?</span><span class="admin-identity-text"><strong data-admin-login></strong><small>GitHub ID · <span data-admin-id>—</span></small></span></div><button class="quiet-button" data-action="logout">退出后台</button></footer></section>');
+    syncAdminIdentityNodes();
   }
   function render(name=state.view) {
     if (name === 'geo' && !geoAction()) name = 'dashboard';
@@ -731,12 +746,12 @@
   async function addCategory() {
     const raw=await requestModal({title:'新增商品分类',description:'分类标识只支持小写字母、数字和短横线，创建后可分别编辑双语名称。',confirmLabel:'创建分类',field:{label:'分类标识',placeholder:'例如：humidifier'},validate:value=>!window.ConfigEditorModel.stableId(value.trim())?'请使用小写字母、数字和短横线。':state.config.categoryIds.includes(value.trim())?'该分类已存在，请使用其他标识。':''});
     if(raw===null)return;
-    const id=raw.trim();state.config.categoryIds.push(id);state.locales.en.categories[id]=id;state.locales.es.categories[id]=id;dirty();render('products');toast('分类已添加到本地草稿。');
+    const id=raw.trim();state.config.categoryIds.push(id);state.locales.en.categories[id]=id;state.locales.es.categories[id]=id;if(state.locales.en.copy?.catalog?.categoryDescriptions)state.locales.en.copy.catalog.categoryDescriptions[id]='Explore OEM & ODM '+id+' models.';if(state.locales.es.copy?.catalog?.categoryDescriptions)state.locales.es.copy.catalog.categoryDescriptions[id]='Explora los modelos OEM y ODM de '+id+'.';dirty();render('products');toast('分类已添加到本地草稿。');
   }
   async function deleteCategory(id) {
     if(state.config.products.some(item=>item.category===id))return toast('该分类仍有商品，请先调整商品分类。',true);
     if(!await requestModal({title:'删除分类？',description:'分类 '+id+' 及其英文、西班牙文名称将从草稿中移除。',confirmLabel:'删除分类',danger:true}))return;
-    state.config.categoryIds=state.config.categoryIds.filter(item=>item!==id);removePath(state.locales.en,'categories.'+id);removePath(state.locales.es,'categories.'+id);dirty();render('products');
+    state.config.categoryIds=state.config.categoryIds.filter(item=>item!==id);removePath(state.locales.en,'categories.'+id);removePath(state.locales.es,'categories.'+id);removePath(state.locales.en,'copy.catalog.categoryDescriptions.'+id);removePath(state.locales.es,'copy.catalog.categoryDescriptions.'+id);dirty();render('products');
   }
   function chooseFeatured() {
     const selected=[...new Set(state.config.featuredProducts)].filter(id=>product(id));

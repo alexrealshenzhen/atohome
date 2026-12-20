@@ -201,7 +201,10 @@
         const catDescs = locales[lang].copy?.catalog?.categoryDescriptions;
         if (catDescs !== undefined) {
           if (!object(catDescs)) add('locales.' + lang + '.copy.catalog.categoryDescriptions', '分类页描述必须为对象。', true);
-          else for (const id of ['all', ...categories]) if (typeof catDescs[id] !== 'string' || !catDescs[id].trim()) add('locales.' + lang + '.copy.catalog.categoryDescriptions.' + id, '请填写分类页描述。');
+          else {
+            for (const id of ['all', ...categories]) if (typeof catDescs[id] !== 'string' || !catDescs[id].trim()) add('locales.' + lang + '.copy.catalog.categoryDescriptions.' + id, '请填写分类页描述。');
+            for (const id of Object.keys(catDescs)) if (!['all', ...categories].includes(id)) add('locales.' + lang + '.copy.catalog.categoryDescriptions.' + id, '分类已不存在，请同步删除旧描述。');
+          }
         }
         for (const id of Object.keys(locales[lang].categories || {})) if (!['all', 'favorites', ...categories].includes(id)) add('locales.' + lang + '.categories.' + id, '分类已不存在，请同步删除旧名称。');
         for (const id of Object.keys(locales[lang].productText || {})) if (!productIds.includes(id)) add('locales.' + lang + '.productText.' + id, '商品已不存在，请同步删除旧文案。');
