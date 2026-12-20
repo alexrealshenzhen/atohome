@@ -87,7 +87,9 @@ test('both homepages contain readable translated body copy and crawlable links w
     const org = homeGraph.find(item => item['@type'] === 'Organization');
     assert.equal(org.legalName, 'Shenzhen XTS Technology Co.,Ltd.');
     assert.equal(org.telephone, '+86-13637463575');
+    assert.equal(org.image, search.absolute(config.media.factoryPhoto01));
     assert.equal(org.address?.addressLocality, 'Shenzhen');
+    assert.equal(org.address?.postalCode, '518118');
     assert.equal(org.sameAs?.length, 4);
     const site = homeGraph.find(item => item['@type'] === 'WebSite');
     assert.equal(site.name, config.brand.name);

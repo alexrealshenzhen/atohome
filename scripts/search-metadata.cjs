@@ -21,6 +21,7 @@ function organization(config) {
     name: config.brand.name,
     url: origin + '/',
     logo: absolute(config.media.appleTouchIcon || config.media.atohomeLogo),
+    image: absolute(config.media.factoryPhoto01 || config.media.heroLifestyle || config.media.appleTouchIcon),
     email: config.newsletter.contactEmail,
     ...(details ? {
       legalName: 'Shenzhen XTS Technology Co.,Ltd.',
@@ -30,6 +31,7 @@ function organization(config) {
         streetAddress: '1-3/F, No.350 Jinlian Road, Tianxin Community, Pingshan Sub-district Office, Pingshan District',
         addressLocality: 'Shenzhen',
         addressRegion: 'Guangdong',
+        postalCode: '518118',
         addressCountry: 'CN',
       },
       sameAs: socialProfiles,
