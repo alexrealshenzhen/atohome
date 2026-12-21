@@ -164,3 +164,41 @@ test('JSON backup and expert JSON retain the comparison snapshot',async()=>{
   const backup=JSON.parse(await blobs.at(-1).text());
   assert.equal(backup.comparison.config.brand.name,'Saved comparison');
 });
+
+test('older-schema clean local cache syncs cleanly to newer deployed page without invalid-structure error',()=>{
+  const app=createAdmin();
+  const {ui,storage,nodes}=app;
+  ui.state.baseline='new-live-sha';
+  const oldSnapshot=plainSnapshot(ui.state);
+  delete oldSnapshot.config.geo.structuredData.organizationDetails;
+  delete oldSnapshot.config.geo.structuredData.faq;
+  delete oldSnapshot.config.geo.llms;
+  delete oldSnapshot.config.geo.stories;
+  oldSnapshot.config.brand.name='Old cached brand';
+  storage.set(draftKey,JSON.stringify({config:oldSnapshot.config,locales:oldSnapshot.locales,comparison:clone(oldSnapshot),baseline:'old-sha',dirty:false}));
+  ui.load();
+  assert.equal(ui.state.config.brand.name,'atohome');
+  assert.equal(ui.state.baseline,'new-live-sha');
+  assert.equal(ui.state.dirty,false);
+  assert.equal(storage.has(draftKey),false);
+  assert.doesNotMatch(nodes.get('#toast')?.textContent||'',/结构无效/);
+});
+
+test('older-schema unpublished draft migrates additive fields and preserves only real user diffs',()=>{
+  const app=createAdmin();
+  const {ui,storage,nodes}=app;
+  const oldBase=plainSnapshot(ui.state);
+  delete oldBase.config.geo;
+  for(const lang of ['en','es'])delete oldBase.locales[lang].copy.catalog.categoryDescriptions;
+  const oldDraft=clone(oldBase);
+  oldDraft.config.brand.name='Unpublished Legacy Edit';
+  storage.set(draftKey,JSON.stringify({config:oldDraft.config,locales:oldDraft.locales,comparison:oldBase,baseline:'legacy-base-sha',dirty:true}));
+  ui.load();
+  assert.equal(ui.state.dirty,true);
+  assert.equal(ui.state.config.brand.name,'Unpublished Legacy Edit');
+  assert.equal(ui.state.baseline,'legacy-base-sha');
+  assert.ok(ui.state.config.geo?.llms?.enabled===true);
+  assert.deepEqual(ui.draftDifferences().map(entry=>entry.path),[['config','brand','name']]);
+  assert.doesNotMatch(nodes.get('#toast')?.textContent||'',/结构无效/);
+  assert.match(nodes.get('#draft-recovery')?.textContent||'',/自动补齐新版配置字段/);
+});

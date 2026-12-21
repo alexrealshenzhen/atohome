@@ -133,3 +133,52 @@ test('editor validates the fixed bilingual FAQ without requiring retired technol
   assert.ok(paths.includes('locales.en.copy.faq.questions.0.answer'));
   assert.ok(paths.includes('locales.es.copy.faq.questions'));
 });
+
+test('migrate backfills additive schema fields for legacy v2 drafts without mutating input or accepting corrupt objects', () => {
+  // 1. Pre-3168958 draft (missing organizationDetails, faq, llms, stories, categoryDescriptions) with a custom category
+  const pre316 = fresh();
+  delete pre316.config.geo.structuredData.organizationDetails;
+  delete pre316.config.geo.structuredData.faq;
+  delete pre316.config.geo.llms;
+  delete pre316.config.geo.stories;
+  pre316.config.brand.name = 'Draft Brand';
+  for (const lang of ['en', 'es']) delete pre316.locales[lang].copy.catalog.categoryDescriptions;
+  const frozenPre316 = structuredClone(pre316);
+  assert.equal(model.canRestore(pre316), false);
+  const migrated316 = model.migrate(pre316);
+  assert.equal(migrated316.migrated, true);
+  assert.deepEqual(pre316, frozenPre316, 'migrate must not mutate its input');
+  assert.equal(migrated316.snapshot.config.brand.name, 'Draft Brand');
+  assert.deepEqual(model.validate(migrated316.snapshot), []);
+  assert.equal(model.canRestore(migrated316.snapshot), true);
+
+  // 2. Pre-92af39a draft (no config.geo at all, plus a custom category & deleted baseline category)
+  const preGeo = fresh();
+  delete preGeo.config.geo;
+  preGeo.config.categoryIds = preGeo.config.categoryIds.filter(id => id !== 'filters').concat('humidifiers');
+  preGeo.config.products = preGeo.config.products.filter(p => p.category !== 'filters');
+  preGeo.config.featuredProducts = preGeo.config.featuredProducts.filter(id => preGeo.config.products.some(p => p.id === id));
+  for (const lang of ['en', 'es']) {
+    delete preGeo.locales[lang].categories.filters;
+    preGeo.locales[lang].categories.humidifiers = lang === 'en' ? 'Humidifiers' : 'Humidificadores';
+    for (const id of Object.keys(preGeo.locales[lang].productText)) {
+      if (!preGeo.config.products.some(p => p.id === id)) delete preGeo.locales[lang].productText[id];
+    }
+    delete preGeo.locales[lang].copy.catalog.categoryDescriptions;
+  }
+  assert.equal(model.canRestore(preGeo), false);
+  const migratedGeo = model.migrate(preGeo);
+  assert.equal(migratedGeo.migrated, true);
+  assert.deepEqual(model.validate(migratedGeo.snapshot), []);
+  assert.equal(Object.hasOwn(migratedGeo.snapshot.locales.en.copy.catalog.categoryDescriptions, 'filters'), false);
+  assert.ok(migratedGeo.snapshot.locales.en.copy.catalog.categoryDescriptions.humidifiers.length > 0);
+
+  // 3. Corrupt, incomplete, wrong-type, or unsafe objects must never become restorable
+  const wrongGeo = fresh();
+  wrongGeo.config.geo = 'invalid-string';
+  const unsafe = JSON.parse(JSON.stringify(preGeo).replace('{', '{"__proto__":{"polluted":true},'));
+  for (const bad of [null, {}, {config: {products: []}, locales: initial.locales}, {config: initial.config, locales: {en: {}, es: {}}}, wrongGeo, unsafe]) {
+    const res = model.migrate(bad);
+    assert.equal(model.canRestore(res.snapshot), false);
+  }
+});

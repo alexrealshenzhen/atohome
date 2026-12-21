@@ -8,6 +8,15 @@
 })(typeof window === 'object' ? window : globalThis, () => {
   const languages = ['en', 'es'];
   const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+  const cloneValue = value => typeof structuredClone === 'function' ? structuredClone(value) : JSON.parse(JSON.stringify(value));
+  const unsafeKeys = new Set(['__proto__', 'prototype', 'constructor', 'token', 'github']);
+  function hasUnsafeKey(value) {
+    if (!value || typeof value !== 'object') return false;
+    for (const [key, item] of Object.entries(value)) {
+      if (unsafeKeys.has(key) || hasUnsafeKey(item)) return true;
+    }
+    return false;
+  }
   const get = (value, path) => path.split('.').reduce((node, key) => node?.[key], value);
   const tokenNames = value => [...String(value).matchAll(/\{([a-zA-Z][a-zA-Z0-9]*)\}/g)].map(match => match[1]);
   const tokens = value => tokenNames(value).sort().join(',');
@@ -249,7 +258,89 @@
       if (config.inquiry?.endpoint !== config.newsletter?.endpoint) add('config.inquiry.endpoint', '两种表单必须使用相同服务地址。');
       return errors;
     }
-    return {fieldError, validate, canRestore: snapshot => !validate(snapshot).some(error => error.fatal)};
+    function migrate(snapshot) {
+      if (!object(snapshot) || !object(snapshot.config) || !object(snapshot.locales) || !languages.every(lang => object(snapshot.locales[lang]))) {
+        return {snapshot, migrated: false, added: []};
+      }
+      if (hasUnsafeKey(snapshot)) return {snapshot, migrated: false, added: []};
+      const coreConfig = ['brand', 'format', 'media', 'products', 'categoryIds', 'featuredProducts', 'factoryGallery', 'newsletter', 'inquiry'];
+      const coreLocale = ['meta', 'categories', 'productText', 'copy', 'info', 'format'];
+      if (!coreConfig.every(key => Object.hasOwn(snapshot.config, key)) || !Array.isArray(snapshot.config.products) || !Array.isArray(snapshot.config.categoryIds) || !languages.every(lang => coreLocale.every(key => Object.hasOwn(snapshot.locales[lang], key)))) {
+        return {snapshot, migrated: false, added: []};
+      }
+      const next = cloneValue(snapshot);
+      const added = [];
+      function fillMissing(target, template, path, skipKeys = new Set()) {
+        if (!object(target) || !object(template)) return;
+        for (const [key, item] of Object.entries(template)) {
+          if (skipKeys.has(key)) continue;
+          const full = path ? path + '.' + key : key;
+          if (target[key] === undefined) {
+            target[key] = cloneValue(item);
+            added.push(full);
+          } else if (object(target[key]) && object(item)) {
+            fillMissing(target[key], item, full);
+          }
+        }
+      }
+      // Backfill additive schema fields introduced across v2 storefront updates without altering existing draft values.
+      if (object(baseline.config?.geo)) {
+        if (next.config.geo === undefined) {
+          next.config.geo = cloneValue(baseline.config.geo);
+          added.push('config.geo');
+        } else if (object(next.config.geo)) {
+          fillMissing(next.config.geo, baseline.config.geo, 'config.geo');
+        }
+      }
+      const categories = next.config.categoryIds.filter(stableId);
+      for (const lang of languages) {
+        const copyNode = next.locales[lang]?.copy;
+        const baseCopy = baseline.locales[lang]?.copy;
+        if (!object(copyNode) || !object(baseCopy)) continue;
+        if (object(baseCopy.catalog)) {
+          if (copyNode.catalog === undefined) {
+            const freshCatalog = cloneValue(baseCopy.catalog);
+            delete freshCatalog.categoryDescriptions;
+            copyNode.catalog = freshCatalog;
+            added.push('locales.' + lang + '.copy.catalog');
+          } else if (object(copyNode.catalog)) {
+            fillMissing(copyNode.catalog, baseCopy.catalog, 'locales.' + lang + '.copy.catalog', new Set(['categoryDescriptions']));
+          }
+          if (object(copyNode.catalog) && object(baseCopy.catalog.categoryDescriptions)) {
+            const fallback = typeof copyNode.catalog.description === 'string' && copyNode.catalog.description.trim() ? copyNode.catalog.description : (baseCopy.catalog.description || '');
+            if (copyNode.catalog.categoryDescriptions === undefined) {
+              const descriptions = {};
+              for (const id of ['all', ...categories]) descriptions[id] = baseCopy.catalog.categoryDescriptions[id] || fallback;
+              copyNode.catalog.categoryDescriptions = descriptions;
+              added.push('locales.' + lang + '.copy.catalog.categoryDescriptions');
+            } else if (object(copyNode.catalog.categoryDescriptions)) {
+              for (const id of ['all', ...categories]) {
+                if (copyNode.catalog.categoryDescriptions[id] === undefined && (baseCopy.catalog.categoryDescriptions[id] || fallback)) {
+                  copyNode.catalog.categoryDescriptions[id] = baseCopy.catalog.categoryDescriptions[id] || fallback;
+                  added.push('locales.' + lang + '.copy.catalog.categoryDescriptions.' + id);
+                }
+              }
+            }
+          }
+        }
+        if (object(baseCopy.companyPages)) {
+          if (copyNode.companyPages === undefined) {
+            copyNode.companyPages = cloneValue(baseCopy.companyPages);
+            added.push('locales.' + lang + '.copy.companyPages');
+          } else if (object(copyNode.companyPages)) {
+            fillMissing(copyNode.companyPages, baseCopy.companyPages, 'locales.' + lang + '.copy.companyPages');
+          }
+        }
+        if (object(copyNode.productPage) && object(baseCopy.productPage)) {
+          fillMissing(copyNode.productPage, baseCopy.productPage, 'locales.' + lang + '.copy.productPage');
+        }
+        if (object(copyNode.hero?.controls) && object(baseCopy.hero?.controls)) {
+          fillMissing(copyNode.hero.controls, baseCopy.hero.controls, 'locales.' + lang + '.copy.hero.controls');
+        }
+      }
+      return {snapshot: added.length ? next : snapshot, migrated: added.length > 0, added};
+    }
+    return {fieldError, validate, migrate, canRestore: snapshot => !validate(snapshot).some(error => error.fatal)};
   }
   return {create, address, tokens, tokenNames, allowedPlaceholders, stableId};
 });

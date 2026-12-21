@@ -123,30 +123,47 @@
     return draftSaved;
   }
   function clean() { featuredTarget=null;state.dirty=false;$('#draft-state').classList.remove('is-dirty');$('#draft-state').querySelector('span:last-child').textContent='已同步';$('#nav-draft-dot').hidden=true; }
+  function restoreDraftSnapshot(candidate) {
+    if(model.canRestore(candidate))return {snapshot:candidate,migrated:false};
+    if(typeof model.migrate==='function'){
+      const upgraded=model.migrate(candidate);
+      if(upgraded.migrated&&model.canRestore(upgraded.snapshot))return {snapshot:upgraded.snapshot,migrated:true};
+    }
+    return null;
+  }
   function load() {
     let draft;
     try {
       const raw=localStorage.getItem(DRAFT);
       if(!raw)return;
       draft=JSON.parse(raw);
-      if(!model.canRestore(draft))return toast('本机草稿结构无效，原草稿保留。请在专家工具中下载恢复后修正。',true);
     } catch {
       return toast('本机草稿无法读取，未删除原始数据。',true);
     }
-    const hasComparison=model.canRestore(draft.comparison);
-    state.comparison=hasComparison?copy({config:draft.comparison.config,locales:draft.comparison.locales}):copy({config:originConfig,locales:originLocales});
-    comparisonNotice=typeof draft.comparisonNotice==='string'?draft.comparisonNotice:hasComparison?'':'旧本机草稿没有比较快照，现按当前页面静态配置比较；服务器 SHA 未更改，这不代表草稿已发布。';
-    if(hasComparison&&Object.hasOwn(draft,'baseline'))state.baseline=typeof draft.baseline==='string'?draft.baseline:null;
+    const restored=restoreDraftSnapshot(draft);
+    if(!restored)return toast('本机草稿结构无效，原草稿保留。请在专家工具中下载恢复后修正。',true);
+    const recoveredComparison=draft.comparison?restoreDraftSnapshot(draft.comparison):null;
+    const hasComparison=Boolean(recoveredComparison);
     if(draft.dirty===false){
+      if(restored.migrated||(window.PUBLICATION_BASELINE&&draft.baseline===window.PUBLICATION_BASELINE)){
+        try{localStorage.removeItem(DRAFT);}catch{}
+        return;
+      }
+      state.comparison=hasComparison?copy({config:recoveredComparison.snapshot.config,locales:recoveredComparison.snapshot.locales}):copy({config:originConfig,locales:originLocales});
+      comparisonNotice=typeof draft.comparisonNotice==='string'?draft.comparisonNotice:hasComparison?'':'旧本机草稿没有比较快照，现按当前页面静态配置比较；服务器 SHA 未更改，这不代表草稿已发布。';
+      if(hasComparison&&Object.hasOwn(draft,'baseline'))state.baseline=typeof draft.baseline==='string'?draft.baseline:null;
       if(hasComparison){state.config=copy(state.comparison.config);state.locales=copy(state.comparison.locales);state.saved=draft.saved;}
       if(comparisonNotice)toast(comparisonNotice,true,$('#draft-recovery'));
       return;
     }
-    state.config=draft.config;
-    state.locales=draft.locales;
+    state.comparison=hasComparison?copy({config:recoveredComparison.snapshot.config,locales:recoveredComparison.snapshot.locales}):copy({config:originConfig,locales:originLocales});
+    comparisonNotice=typeof draft.comparisonNotice==='string'?draft.comparisonNotice:hasComparison?'':'旧本机草稿没有比较快照，现按当前页面静态配置比较；服务器 SHA 未更改，这不代表草稿已发布。';
+    if(hasComparison&&Object.hasOwn(draft,'baseline'))state.baseline=typeof draft.baseline==='string'?draft.baseline:null;
+    state.config=restored.snapshot.config;
+    state.locales=restored.snapshot.locales;
     state.saved=draft.saved;
     state.dirty=true;
-    toast(comparisonNotice||'已恢复本机保存的未发布修改。',Boolean(comparisonNotice),$('#draft-recovery'));
+    toast(comparisonNotice||(restored.migrated?'已恢复本机未发布修改，并自动补齐新版配置字段。':'已恢复本机保存的未发布修改。'),Boolean(comparisonNotice),$('#draft-recovery'));
   }
   function tokenSettings() {return {...(serverConfig.github||{}),revision:serverConfig.revision};}
   let adminIdentity = {login: '读取账号中', githubId: '—', avatar: '?'};
@@ -190,6 +207,17 @@
     try {
       const result=await publisher.request('baseline');
       const head=typeof result?.head==='string'?result.head:null;
+      if(!state.dirty&&head&&window.PUBLICATION_BASELINE&&head===window.PUBLICATION_BASELINE&&state.baseline!==head){
+        state.config=copy(originConfig);
+        state.locales={en:copy(originLocales.en),es:copy(originLocales.es)};
+        state.comparison=copy({config:originConfig,locales:originLocales});
+        state.baseline=head;
+        comparisonNotice='';
+        try{localStorage.removeItem(DRAFT);}catch{}
+        remoteBaseline={status:'current',head,error:''};
+        render(state.view);
+        return;
+      }
       if(head&&state.baseline&&head!==state.baseline)remoteBaseline={status:'stale',head,error:''};
       else if(head)remoteBaseline={status:'current',head,error:''};
       else remoteBaseline={status:'unavailable',head:null,error:'未返回远端分支版本'};
@@ -1034,15 +1062,21 @@
   async function applyBackup(text) {
     let candidate;
     try{candidate=JSON.parse(text)}catch{toast('JSON 格式错误，现有草稿未改动。',true);return}
+    if(typeof model.migrate==='function')candidate=model.migrate(candidate).snapshot;
     if(!validateSnapshot(candidate))return;
     const hasComparison=Object.hasOwn(candidate,'comparison');
-    if(hasComparison&&!model.canRestore(candidate.comparison))return toast('比较快照结构无效，现有草稿未改动。',true);
+    let comparison=candidate.comparison;
+    if(hasComparison){
+      const restoredComparison=restoreDraftSnapshot(comparison);
+      if(!restoredComparison)return toast('比较快照结构无效，现有草稿未改动。',true);
+      comparison=restoredComparison.snapshot;
+    }
     if(!await backup())return;
     try{
       const mapping=await uploads.restore(candidate.uploads||[]);
       for(const [key,path] of Object.entries(candidate.config.media))if(mapping.has(path))candidate.config.media[key]=mapping.get(path);
       await window.MediaUploads.publication(candidate.config.media,uploads.records(),window.ATOHOME_IMAGE_DATA,Object.values(originConfig.media));
-      featuredTarget=null;state.config=candidate.config;state.locales=candidate.locales;if(hasComparison){state.comparison=copy({config:candidate.comparison.config,locales:candidate.comparison.locales});comparisonNotice='';}else comparisonNotice='此备份没有比较快照，已保留此设备当前比较快照；跨设备发布差异未知，不代表备份已发布。';state.baseline=typeof candidate.baseline==='string'?candidate.baseline:null;dirty({message:'已导入本地备份'});render(state.view);toast(hasComparison?'校验通过；已备份原草稿并导入。':comparisonNotice,true);
+      featuredTarget=null;state.config=candidate.config;state.locales=candidate.locales;if(hasComparison){state.comparison=copy({config:comparison.config,locales:comparison.locales});comparisonNotice='';}else comparisonNotice='此备份没有比较快照，已保留此设备当前比较快照；跨设备发布差异未知，不代表备份已发布。';state.baseline=typeof candidate.baseline==='string'?candidate.baseline:null;dirty({message:'已导入本地备份'});render(state.view);toast(hasComparison?'校验通过；已备份原草稿并导入。':comparisonNotice,true);
     }catch(error){toast('导入失败，当前草稿未改动：'+error.message,true)}
   }
   function importBackup(file) {
