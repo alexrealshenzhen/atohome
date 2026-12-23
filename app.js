@@ -54,7 +54,9 @@ function applyConfiguration() {
     }
     const validPrices = [product.price, product.regular].every(value => value === null || (typeof value === 'number' && Number.isFinite(value) && value >= 0));
     if (!validPrices || (product.price === null && product.regular !== null)) configurationError(`Invalid price for "${product.id}"`);
-    const validRating = (product.rating === null && product.reviews === null) || [product.rating, product.reviews].every(value => typeof value === 'string');
+    const validRating = (product.rating === null && product.reviews === null) ||
+      (Number.isFinite(product.rating) && product.rating >= 0 && product.rating <= 5 &&
+       Number.isInteger(product.reviews) && product.reviews >= 0);
     if (!validRating) configurationError(`Invalid rating for "${product.id}"`);
     if (!Array.isArray(product.specifications) || !product.specifications.every(row => typeof row.label === 'string' && typeof row.value === 'string')) configurationError(`Invalid specifications for "${product.id}"`);
     if (!Array.isArray(product.features) || !product.features.every(value => typeof value === 'string')) configurationError(`Invalid features for "${product.id}"`);

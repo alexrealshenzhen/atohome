@@ -15,6 +15,33 @@ const text = html => html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '').repl
 before(() => build({outDir: output}));
 after(() => fs.rmSync(output, {recursive: true, force: true}));
 
+for (const disabled of ['includeProducts', 'includeCollections']) {
+  test(`GEO counts match ${disabled}=false and public files exclude draft copy`, t => {
+    const geo = require('../admin/geo-workbench.js');
+    const target = fs.mkdtempSync(path.join(root, 'artifacts/geo-rules-'));
+    t.after(() => fs.rmSync(target, {recursive:true, force:true}));
+    const source = path.join(root, 'site.config.js');
+    const original = fs.readFileSync;
+    const marker = 'internal-story-body-qa';
+    const draft = {slug:'draft-story-qa', topic:'craft', status:'draft', locales:{en:{body:marker}}};
+    const script = original(source,'utf8') + `\nwindow.SITE_CONFIG.geo.stories.push(${JSON.stringify(draft)});\nwindow.SITE_CONFIG.geo.sitemap.${disabled}=false;`;
+    t.mock.method(fs, 'readFileSync', (file, ...args) => file === source ? script : original(file, ...args));
+    const result = build({outDir:target});
+    const readFile = file => original(path.join(target,file),'utf8');
+    const sitemap = readFile('sitemap.xml');
+    const template = JSON.parse(readFile('admin/publication-template.json'));
+    assert.ok(template.config.geo.stories.some(item => item.locales.en.body === marker));
+    assert.equal(sitemap.match(/<loc>/g).length, geo.countSitemap(template.config, result.publishedArticles).total);
+    for (const prefix of ['', '/es']) {
+      assert.equal(sitemap.includes(`<loc>${search.origin}${prefix}/products/</loc>`), disabled !== 'includeCollections');
+      assert.equal(sitemap.includes(`<loc>${search.origin}${prefix}/products/jh01/</loc>`), disabled !== 'includeProducts');
+    }
+    for (const file of ['site.config.js','journal-data.js','llms.txt','llms-full.txt','sitemap.xml']) {
+      assert.ok(!readFile(file).includes(marker) && !readFile(file).includes(draft.slug), file);
+    }
+  });
+}
+
 test('static category paths lead from each homepage to every product without JavaScript', () => {
   for (const language of ['en', 'es']) {
     const prefix = language === 'es' ? 'es/' : '';

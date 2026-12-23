@@ -188,6 +188,10 @@
         reference(item.image, path + '.image');
         const detailImages = item.detailImages === undefined ? null : list(item.detailImages, path + '.detailImages');
         if (detailImages) detailImages.forEach((key, index) => reference(key, path + '.detailImages.' + index, 'image'));
+        if (item.price === null && item.regular !== null) add(path + '.price', '填写原价时必须同时填写售价。');
+        if ((item.rating === null) !== (item.reviews === null)) {
+          add(path + (item.rating === null ? '.rating' : '.reviews'), '评分和评价数须同时填写或同时留空。');
+        }
         for (const key of ['price', 'regular', 'rating', 'reviews']) {
           const value = item[key];
           if (value !== null && (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || key === 'rating' && value > 5 || key === 'reviews' && !Number.isInteger(value))) add(path + '.' + key, key === 'rating' ? '评分应为 0–5 或留空。' : '请填写非负数或留空；评价数需为整数。');
@@ -206,13 +210,22 @@
             add(prefix + '.detailImageAlts', '未设置详情图时不应保留多余的详情图说明。');
           }
           list(text.features, prefix + '.features').forEach((feature, index) => { if (typeof feature !== 'string' || !feature.trim()) add(prefix + '.features.' + index, '产品特点不能为空。'); });
-          list(text.specifications, prefix + '.specifications').forEach((spec, index) => {
+          const specifications = list(text.specifications, prefix + '.specifications');
+          // product-view.metrics selects the same row indices in both languages using English labels.
+          if (lang === 'en') {
+            const labels = new Set(specifications.map(row => row?.label));
+            if (labels.has('Applicable area')) {
+              if (!labels.has('CADR')) add(prefix + '.specifications', item.id + ' 的英文概览规格缺少 CADR。');
+              if (!labels.has('Net weight') && !labels.has('Net / gross weight')) add(prefix + '.specifications', item.id + ' 的英文概览规格需包含 Net weight 或 Net / gross weight。');
+            }
+          }
+          specifications.forEach((spec, index) => {
             if (!object(spec)) return add(prefix + '.specifications.' + index, '规格必须为对象。', true);
             for (const key of ['label', 'value']) if (typeof spec?.[key] !== 'string' || !spec[key].trim()) add(prefix + '.specifications.' + index + '.' + key, '请填写规格名称及内容，或删除整行。');
           });
         }
       });
-      const featured = list(config.featuredProducts, 'config.featuredProducts');
+      const featured = list(config.featuredProducts, 'config.featuredProducts', true);
       featured.forEach((id, i) => { if (!productIds.includes(id) || featured.indexOf(id) !== i) add('config.featuredProducts.' + i, '推荐商品必须存在且不重复。'); });
       for (const lang of languages) {
         for (const id of ['all', 'favorites', ...categories]) if (typeof locales[lang].categories?.[id] !== 'string' || !locales[lang].categories[id].trim()) add('locales.' + lang + '.categories.' + id, '请填写分类名称。');

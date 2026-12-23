@@ -82,6 +82,38 @@ test('missing purifier net weight fails explicitly instead of substituting anoth
   }), /Missing overview specifications for product: jh01/);
 });
 
+test('editor and storefront agree on paired numeric ratings and optional prices', () => {
+  const base = require('../scripts/build-site.cjs').loadConfiguration();
+  const model = require('../admin/config-model.js').create(base);
+  for (const [fields, valid] of [
+    [{rating:4.8, reviews:10, price:80, regular:99}, true],
+    [{rating:null, reviews:null, price:null, regular:null}, true],
+    [{rating:4.8}, false], [{reviews:10}, false], [{regular:99, price:null}, false],
+    [{rating:5.1, reviews:1}, false], [{rating:4, reviews:1.5}, false],
+  ]) {
+    const draft = structuredClone(base);
+    const change = config => Object.assign(config.products[0], fields);
+    change(draft.config);
+    assert.equal(model.validate(draft).length === 0, valid, JSON.stringify(fields));
+    if (valid) assert.doesNotThrow(() => validate(change));
+    else assert.throws(() => validate(change), /Invalid (rating|price)/);
+  }
+});
+
+test('editor checks overview requirements before either language is built', () => {
+  const base = require('../scripts/build-site.cjs').loadConfiguration();
+  const model = require('../admin/config-model.js').create(base);
+  for (const label of ['CADR', 'Net / gross weight']) {
+    const draft = structuredClone(base);
+    const specs = draft.locales.en.productText.jh01.specifications;
+    specs.find(row => row.label === label).label += ' (updated)';
+    assert.ok(model.validate(draft).some(error => error.path.startsWith('locales.en.productText.jh01.specifications')));
+  }
+  const single = structuredClone(base);
+  single.locales.en.productText.jh01.specifications.find(row => row.label === 'Net / gross weight').label = 'Net weight';
+  assert.deepEqual(model.validate(single), []);
+});
+
 test('existing products remain valid without invented detail art', () => {
   assert.doesNotThrow(() => validate());
 });

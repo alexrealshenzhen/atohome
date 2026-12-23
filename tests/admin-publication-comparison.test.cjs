@@ -44,10 +44,10 @@ function createAdmin({storage=new Map(),onCommit=async()=>({sha:'published-sha'}
   let source=read('admin/admin.js');
   const initCall='  init();';
   assert.ok(source.includes(initCall),'test hook insertion point is present');
-  const expose=['  window.__adminTest={','    state,remember,load,backup,commit,publishCommit,reconcilePublication,reset,draftDifferences,renderPublish,expertTools,finishModalRequest,','    get pendingPublication(){return pendingPublication;},','    get comparisonNotice(){return comparisonNotice;},',"    setServer(value,error=''){serverConfig=value;configError=error;},",'  };'].join('\n');
+  const expose=['  window.__adminTest={','    state,remember,load,backup,commit,publishCommit,reconcilePublication,reset,draftDifferences,renderPublish,expertTools,finishModalRequest,render,saveProduct,deleteProduct,publisher,','    get pendingPublication(){return pendingPublication;},','    get comparisonNotice(){return comparisonNotice;},',"    setServer(value,error=''){serverConfig=value;configError=error;},",'  };'].join('\n');
   source=source.replace(initCall,expose);
   vm.runInContext(source,context);
-  return {ui:browserWindow.__adminTest,storage,serverConfig,nodes,listeners,blobs};
+  return {ui:browserWindow.__adminTest,storage,serverConfig,node,nodes,listeners,blobs};
 }
 
 const plainSnapshot=state=>({config:clone(state.config),locales:clone(state.locales)});
@@ -146,13 +146,80 @@ test('legacy local draft uses static origin comparison without changing server S
   legacy.config.brand.name='Legacy draft edit';
   storage.set(draftKey,JSON.stringify(legacy));
   ui.load();
-  assert.equal(ui.state.baseline,'static-page-sha');
+  assert.equal(ui.state.baseline,'legacy-draft-sha');
   assert.equal(ui.state.comparison.config.brand.name,'atohome');
   assert.match(ui.comparisonNotice,/不代表草稿已发布/);
   ui.remember();
   const saved=JSON.parse(storage.get(draftKey));
   assert.deepEqual(saved.comparison,plain(ui.state.comparison));
-  assert.equal(saved.baseline,'static-page-sha');
+  assert.equal(saved.baseline,'legacy-draft-sha');
+});
+
+test('a missing original baseline never inherits the page SHA, even with a comparison',()=>{
+  for (const hasComparison of [true,false]) {
+    const {ui,storage,serverConfig}=createAdmin();
+    ui.setServer(serverConfig);
+    ui.state.baseline='b'.repeat(40);
+    const draft={...plainSnapshot(ui.state),dirty:true};
+    if(hasComparison)draft.comparison=plainSnapshot(ui.state);
+    draft.config.brand.name='Keep this edit';
+    storage.set(draftKey,JSON.stringify(draft));
+    ui.load();
+    assert.equal(ui.state.config.brand.name,'Keep this edit');
+    assert.equal(ui.state.baseline,null);
+    ui.commit();
+    assert.equal(ui.pendingPublication,null);
+  }
+});
+
+test('reentering publication checks the remote again and prevents stale submissions',async()=>{
+  const {ui,nodes,serverConfig}=createAdmin();
+  ui.setServer(serverConfig);
+  ui.state.baseline='a'.repeat(40);
+  let calls=0;
+  ui.publisher.request=async path=>{
+    assert.equal(path,'baseline');
+    return {head:(++calls===1?'a':'b').repeat(40)};
+  };
+  ui.render('publish');
+  await new Promise(setImmediate);
+  assert.match(nodes.get('#view-publish').innerHTML,/与远端同步/);
+  ui.render('dashboard');
+  ui.render('publish');
+  await new Promise(setImmediate);
+  assert.equal(calls,2);
+  assert.match(nodes.get('#view-publish').innerHTML,/远端主分支已有新提交/);
+  assert.match(nodes.get('#view-publish').innerHTML,/data-action="commit" disabled/);
+  ui.commit();
+  assert.equal(ui.pendingPublication,null);
+});
+
+test('the last featured product cannot be removed from the catalog or omitted from a backup',async()=>{
+  const {ui,nodes}=createAdmin();
+  const draft=plainSnapshot(ui.state);
+  draft.config.featuredProducts=[];
+  assert.ok(ConfigEditorModel.create(ui.state).validate(draft).some(e=>e.path==='config.featuredProducts'));
+  ui.state.config.featuredProducts=['jh01'];
+  await ui.deleteProduct('jh01');
+  assert.deepEqual(plain(ui.state.config.featuredProducts),['jh01']);
+  assert.ok(ui.state.config.products.some(p=>p.id==='jh01'));
+  assert.match(nodes.get('#toast').textContent,/推荐/);
+});
+
+test('saving JH18 with no remaining detail rows removes images and both alt lists',()=>{
+  const {ui,node}=createAdmin();
+  const before=plainSnapshot(ui.state);
+  for(const lang of ['en','es']) {
+    const rows=before.locales[lang].productText.jh18.specifications;
+    node(`.modal [data-modal-specs="${lang}"]`).querySelectorAll=()=>rows.map(row=>({
+      querySelector:selector=>({value:selector.includes('label')?row.label:row.value}),
+    }));
+  }
+  assert.ok(before.config.products.find(p=>p.id==='jh18').detailImages.length);
+  ui.saveProduct({dataset:{id:'jh18'}});
+  delete before.config.products.find(p=>p.id==='jh18').detailImages;
+  for(const lang of ['en','es'])delete before.locales[lang].productText.jh18.detailImageAlts;
+  assert.deepEqual(plainSnapshot(ui.state),before);
 });
 
 test('JSON backup and expert JSON retain the comparison snapshot',async()=>{

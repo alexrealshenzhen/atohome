@@ -144,6 +144,8 @@
     if(!restored)return toast('本机草稿结构无效，原草稿保留。请在专家工具中下载恢复后修正。',true);
     const recoveredComparison=draft.comparison?restoreDraftSnapshot(draft.comparison):null;
     const hasComparison=Boolean(recoveredComparison);
+    // A comparison is for displaying changes only, never for inferring the original commit.
+    const originalBaseline=typeof draft.baseline==='string'&&draft.baseline.trim()?draft.baseline:null;
     if(draft.dirty===false){
       if(restored.migrated||(window.PUBLICATION_BASELINE&&draft.baseline===window.PUBLICATION_BASELINE)){
         try{localStorage.removeItem(DRAFT);}catch{}
@@ -151,14 +153,14 @@
       }
       state.comparison=hasComparison?copy({config:recoveredComparison.snapshot.config,locales:recoveredComparison.snapshot.locales}):copy({config:originConfig,locales:originLocales});
       comparisonNotice=typeof draft.comparisonNotice==='string'?draft.comparisonNotice:hasComparison?'':'旧本机草稿没有比较快照，现按当前页面静态配置比较；服务器 SHA 未更改，这不代表草稿已发布。';
-      if(hasComparison&&Object.hasOwn(draft,'baseline'))state.baseline=typeof draft.baseline==='string'?draft.baseline:null;
+      if(hasComparison)state.baseline=originalBaseline;
       if(hasComparison){state.config=copy(state.comparison.config);state.locales=copy(state.comparison.locales);state.saved=draft.saved;}
       if(comparisonNotice)toast(comparisonNotice,true,$('#draft-recovery'));
       return;
     }
     state.comparison=hasComparison?copy({config:recoveredComparison.snapshot.config,locales:recoveredComparison.snapshot.locales}):copy({config:originConfig,locales:originLocales});
     comparisonNotice=typeof draft.comparisonNotice==='string'?draft.comparisonNotice:hasComparison?'':'旧本机草稿没有比较快照，现按当前页面静态配置比较；服务器 SHA 未更改，这不代表草稿已发布。';
-    if(hasComparison&&Object.hasOwn(draft,'baseline'))state.baseline=typeof draft.baseline==='string'?draft.baseline:null;
+    state.baseline=originalBaseline;
     state.config=restored.snapshot.config;
     state.locales=restored.snapshot.locales;
     state.saved=draft.saved;
@@ -202,10 +204,12 @@
   }
   async function checkRemoteBaseline({silent=false}={}) {
     if(configError||!serverConfig.github)return;
-    remoteBaseline={status:'checking',head:remoteBaseline.head,error:''};
+    const check={status:'checking',head:remoteBaseline.head,error:''};
+    remoteBaseline=check;
     if(state.view==='publish')renderPublish();
     try {
       const result=await publisher.request('baseline');
+      if(remoteBaseline!==check)return;
       const head=typeof result?.head==='string'?result.head:null;
       if(!state.dirty&&head&&window.PUBLICATION_BASELINE&&head===window.PUBLICATION_BASELINE&&state.baseline!==head){
         state.config=copy(originConfig);
@@ -218,12 +222,13 @@
         render(state.view);
         return;
       }
-      if(head&&state.baseline&&head!==state.baseline)remoteBaseline={status:'stale',head,error:''};
-      else if(head)remoteBaseline={status:'current',head,error:''};
-      else remoteBaseline={status:'unavailable',head:null,error:'未返回远端分支版本'};
-      if(!silent)toast(remoteBaseline.status==='stale'?'检测到远端主分支已有新提交，请先备份后再刷新同步。':'远端基线检查完成：当前草稿与远端一致。',remoteBaseline.status==='stale');
+      if(!head)throw new Error('未返回远端分支版本');
+      const status=!state.baseline?'missing':head===state.baseline?'current':'stale';
+      remoteBaseline={status,head,error:''};
+      if(!silent)toast(status==='missing'?'草稿缺少原始基线，不能直接提交。':status==='stale'?'检测到远端主分支已有新提交，请先备份后再刷新同步。':'远端基线检查完成：当前草稿与远端一致。',status!=='current');
     } catch(error) {
-      remoteBaseline={status:'unavailable',head:null,error:error.message};
+      if(remoteBaseline!==check)return;
+      remoteBaseline={status:'unavailable',head:check.head,error:error.message};
       if(!silent)toast('远端基线检查失败：'+error.message,true);
     }
     if(state.view==='publish')renderPublish();
@@ -609,13 +614,16 @@
     }).join("");
     modal('<section class="modal draft-preview" role="dialog" aria-modal="true" aria-labelledby="draft-preview-title"><header class="modal-header"><div><h2 id="draft-preview-title">'+safe(brand)+' · 草稿预览</h2><p>仅预览首页首图和推荐商品；完整交互请在发布后核对线上网站。</p></div><button class="modal-close" data-action="close-modal" aria-label="关闭草稿预览">×</button></header><div class="modal-body" lang="'+safe(language)+'"><p class="panel-description">品牌：'+safe(brand)+" · 默认语言："+safe(language==="es"?"Español":"English")+'</p><section class="overview-hero">'+(heroImage?'<img src="'+safe(heroImage)+'" alt="'+content(hero.heroCaption||brand)+'">':"")+"<div><small>"+content(slide.eyebrow)+"</small><h2>"+content([slide.title,slide.title2].filter(Boolean).join(" "))+"</h2><p>"+content(hero.description||slide.description)+'</p></div></section><section class="section-block"><h3>'+content(locale.copy.trending?.title||"首页推荐商品")+'</h3><div class="product-grid">'+(products||"<p>尚未选择推荐商品。</p>")+'</div></section></div><footer class="modal-footer"><a class="button button-secondary" href="https://atohome.cn/" target="_blank" rel="noopener noreferrer">打开线上网站</a><button class="button button-primary" data-action="close-modal">返回编辑</button></footer></section>');
   }
+  function baselineStale() {
+    return Boolean(state.baseline&&remoteBaseline.head&&state.baseline!==remoteBaseline.head);
+  }
   function renderPublish() {
-    const gh=tokenSettings(),connected=Boolean(!configError&&gh.owner&&gh.repo&&gh.branch&&serverConfig.cloudflare),ready=connected&&Boolean(state.baseline);
+    const gh=tokenSettings(),connected=Boolean(!configError&&gh.owner&&gh.repo&&gh.branch&&serverConfig.cloudflare),ready=connected&&Boolean(state.baseline)&&remoteBaseline.status!=='checking';
     const entries=draftDifferences();
     const statusText=configError||(!connected?'部署连接未就绪':!state.baseline?'缺少生产基线':serverConfig.activeOperation?'有待核对的发布操作':'连接与基线已就绪');
     const changes=entries.map(entry=>'<article class="draft-change"><div class="form-section-header"><h3>'+safe(entry.label)+'</h3><button class="button button-secondary button-small" data-action="restore-difference" data-path="'+safe(JSON.stringify(entry.path))+'">还原此项</button></div><div class="diff-pair form-grid"><section><h4>原值</h4>'+differenceValue(entry.before,entry,'before')+'</section><section><h4>草稿值</h4>'+differenceValue(entry.after,entry,'after')+'</section></div></article>').join('');
-    const staleBaseline=remoteBaseline.status==='stale';
-    const baselineNote=staleBaseline?'远端最新 '+remoteBaseline.head.slice(0,7)+'（本机基线已过期）':remoteBaseline.status==='current'?'与远端同步（'+remoteBaseline.head.slice(0,7)+'）':remoteBaseline.status==='checking'?'正在检查远端基线…':state.baseline||'缺失，已阻止提交';
+    const staleBaseline=baselineStale();
+    const baselineNote=!state.baseline?'缺失，已阻止提交':staleBaseline?'远端最新 '+remoteBaseline.head.slice(0,7)+'（本机基线已过期）':remoteBaseline.status==='current'?'与远端同步（'+remoteBaseline.head.slice(0,7)+'）':remoteBaseline.status==='checking'?'正在检查远端基线…':remoteBaseline.status==='unavailable'?'远端检查失败，请重试':state.baseline;
     const baselineAlert=staleBaseline?'<div class="baseline-alert" role="alert"><strong>远端主分支已有新提交（'+safe((state.baseline||'').slice(0,7))+' → '+safe(remoteBaseline.head.slice(0,7))+'）</strong><p>直接提交会因基线冲突被拒绝。请先下载 JSON 备份，再刷新页面加载最新线上版本后合并修改。</p><div class="heading-actions"><button type="button" class="button button-secondary button-small" data-action="backup">下载 JSON 备份</button><button type="button" class="button button-primary button-small" data-action="reload-latest">刷新拉取最新线上版本</button></div></div>':'';
     $('#view-publish').innerHTML=pageHead('CLOUDFLARE PAGES · SITE PUBLISHING','站点发布','核对草稿后提交，再跟踪对应的生产部署。')+
     '<section class="release-summary form-section"><div class="form-section-header"><div><h2>发布目标</h2><p>配置和本次引用的上传素材将合并为一次提交。</p></div><span class="status-pill '+(staleBaseline?'warn':ready?'':'neutral')+'">'+safe(staleBaseline?'远端基线已更新':statusText)+'</span></div>'+baselineAlert+'<div class="file-list"><div><span>目标仓库</span><code>'+safe(gh.owner&&gh.repo?gh.owner+'/'+gh.repo:'未连接')+'</code></div><div><span>目标分支</span><code>'+safe(gh.branch||'未连接')+'</code></div><div><span>Cloudflare Pages</span><code>'+safe(serverConfig.cloudflare?.project||'未连接')+'</code></div><div><span>草稿基线</span><code>'+safe(baselineNote)+'</code></div></div><div class="heading-actions"><button class="button button-primary" data-action="commit" '+(ready&&!serverConfig.activeOperation&&!staleBaseline?'':'disabled')+'>提交到 GitHub</button><button class="button button-secondary" data-action="draft-preview">预览草稿</button><button class="button button-secondary" data-action="check-baseline" '+(connected&&remoteBaseline.status!=='checking'?'':'disabled')+'>检查远端基线</button><button class="button button-secondary" data-action="open-connections">检查连接</button></div><p class="panel-description">'+(serverConfig.activeOperation?'请先在下方核对原操作或取消未提交操作。':'提交前仍需核对改动和确认仓库；GitHub 提交成功不代表网站部署完成。')+'</p></section>'+
@@ -676,11 +684,12 @@
   function render(name=state.view) {
     if (name === 'geo' && !geoAction()) name = 'dashboard';
     clearGuideTarget();
+    const enteringPublish=name==='publish'&&state.view!=='publish';
     if(name!==state.view)checklistOpen=false;
     if(state.view==='settings'&&name!=='settings') $$('[data-connection][data-key="token"]').forEach(input=>input.value='');
     state.view=name;$$('.view').forEach(el=>el.classList.remove('is-visible'));$('#view-'+name)?.classList.add('is-visible');$$('.nav-item').forEach(el=>{const active=el.dataset.view===name;el.classList.toggle('is-active',active);if(active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});$('#breadcrumb-current').textContent=titles[name]||name;
     ({dashboard:renderDashboard,products:renderProducts,home:renderHome,content:renderContent,geo:renderGeo,media:renderMedia,settings:renderSettings,publish:renderPublish}[name]||renderDashboard)();
-    if(name==='publish'&&remoteBaseline.status==='idle'&&!configError&&serverConfig.github)checkRemoteBaseline({silent:true});
+    if(enteringPublish&&!configError&&serverConfig.github)checkRemoteBaseline({silent:true});
     $('#nav-product-count').textContent=state.config.products.length;
     const errors=model.validate({config:state.config,locales:state.locales});
     showErrors(errors);
@@ -837,7 +846,8 @@
     for(const key of [shared.image, ...detailRows.map(r=>r.image)])if(Object.hasOwn(modalUploads,key))candidate.config.media[key]=modalUploads[key];
     if(detailRows.length)shared.detailImages=detailRows.map(r=>r.image);
     else delete shared.detailImages;
-    if(id)Object.assign(candidate.config.products.find(item=>item.id===id),shared);else candidate.config.products.push(shared);
+    if(id)candidate.config.products[candidate.config.products.findIndex(item=>item.id===id)]=shared;
+    else candidate.config.products.push(shared);
     const prodIndex=candidate.config.products.findIndex(item=>item.id===shared.id);
     modalEl.querySelectorAll('[data-modal-shared]').forEach(input=>input.dataset.modelPath='config.products.'+prodIndex+'.'+input.dataset.modalShared);
     modalEl.querySelectorAll('.detail-image-row').forEach((row,idx)=>{
@@ -900,6 +910,9 @@
   }
   async function deleteProduct(id) {
     if(!id||!product(id))return;
+    if(state.config.featuredProducts.includes(id)&&!featured().some(item=>item.id!==id)){
+      return toast('这是最后一件首页推荐商品，请先在「首页内容」更换推荐商品。',true);
+    }
     if(!await requestModal({title:'删除商品？',description:'商品 '+id+' 将从草稿和首页推荐中移除，英文与西班牙文文案也会一并删除。',confirmLabel:'删除商品',danger:true}))return;
     state.config.products=state.config.products.filter(item=>item.id!==id);state.config.featuredProducts=state.config.featuredProducts.filter(item=>item!==id);delete state.locales.en.productText[id];delete state.locales.es.productText[id];dirty();closeModal();render('products');toast('商品已从草稿移除。');
   }
@@ -1004,6 +1017,8 @@
     const settings=tokenSettings();
     if(configError||!settings.owner||!serverConfig.cloudflare)return toast('请先在站点设置中连接 Cloudflare 与 GitHub。',true);
     if(!state.baseline)return toast('草稿缺少生产基线，请先备份，再从最新生产版本恢复编辑。',true);
+    if(remoteBaseline.status==='checking')return toast('正在检查远端基线，请稍候。');
+    if(baselineStale())return toast('草稿基线已过期，请先备份并同步最新版本。',true);
     const activeUploads=window.MediaUploads.referencedRecords(state.config.media,uploads.records());
     const preview=publishPreview({config:state.config,locales:state.locales},activeUploads.length);
     pendingPublication={settings,preview};

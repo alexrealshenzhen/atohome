@@ -11,7 +11,7 @@ const productView = require('../product-view.js');
 const catalog = require('../catalog-view.js');
 const search = require('./search-metadata.cjs');
 const root = path.resolve(__dirname, '..');
-const publicFiles = ['catalog-view.js', 'catalog-page.js', 'catalog.css', 'glass.css', 'index.html', 'styles.css', 'product-page.css', 'product-page.js', 'product-view.js', 'image-data.js', 'image-assets.js', 'app.js', 'slideshow.js', 'i18n.js', 'google-form.js', 'inquiry.js', 'factory-gallery.js', 'site.config.js', 'journal-core.js', 'journal.js', 'journal.css', 'robots.txt', 'sitemap.xml', '_headers', '_routes.json'];
+const publicFiles = ['catalog-view.js', 'catalog-page.js', 'catalog.css', 'glass.css', 'index.html', 'styles.css', 'product-page.css', 'product-page.js', 'product-view.js', 'image-data.js', 'image-assets.js', 'app.js', 'slideshow.js', 'i18n.js', 'google-form.js', 'inquiry.js', 'factory-gallery.js', 'journal-core.js', 'journal.js', 'journal.css', 'robots.txt', 'sitemap.xml', '_headers', '_routes.json'];
 const adminFiles = ['index.html', 'admin.css', 'config-model.js', 'publication-content.js', 'server-publisher.js', 'publication-baseline.js', 'media-uploads.js', 'publish-preview.js', 'media-editor.js', 'geo-workbench.js', 'download-archive.js', 'access-session.js', 'deployment-status.js', 'admin.js'];
 const {origin} = search;
 
@@ -312,6 +312,8 @@ function build({outDir = path.join(root, '_site'), data} = {}) {
     fs.writeFileSync(path.join(target, 'llms-full.txt'), llmsFullManifest(config, locales, articles));
   }
   config.media = Object.fromEntries(Object.entries(config.media).map(([key, value]) => [key, value.startsWith('assets/') ? '/' + value : value]));
+  // Only the admin config and publication template retain unpublished story overrides.
+  if (Array.isArray(geoRules.stories)) geoRules.stories = geoRules.stories.filter(story => story.status === 'published');
   fs.writeFileSync(path.join(target, 'site.config.js'), `'use strict';\nwindow.SITE_CONFIG = ${JSON.stringify(config, null, 2)};\n`);
   fs.writeFileSync(path.join(target, 'journal-data.js'), `'use strict';\nwindow.JOURNAL_ARTICLES = ${JSON.stringify(articles).replace(/</g, '\\u003c')};\n`);
   const urls = [];
@@ -398,8 +400,9 @@ function build({outDir = path.join(root, '_site'), data} = {}) {
   const sitemapUrls = urls.filter(url => {
     if ([origin + '/', origin + '/es/'].includes(url)) return true;
     const pathname = new URL(url).pathname;
-    if (/\/products\//.test(pathname)) return sitemapRules.includeProducts !== false;
-    if (/\/collections\//.test(pathname)) return sitemapRules.includeCollections !== false;
+    // The bilingual /products/ index is the all-products collection, not a detail page.
+    if (/^\/(?:es\/)?(?:products\/$|collections\/)/.test(pathname)) return sitemapRules.includeCollections !== false;
+    if (/^\/(?:es\/)?products\//.test(pathname)) return sitemapRules.includeProducts !== false;
     if (/\/stories\//.test(pathname)) return sitemapRules.includeStories !== false;
     return true;
   });
